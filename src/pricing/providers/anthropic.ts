@@ -9,6 +9,13 @@ export const anthropicPricing: ProviderPricing = {
     cacheReadPer1MTokens: 1,
     cacheWritePer1MTokens: 12.5,
   },
+  // Claude Mythos 5 — same capabilities/pricing as Fable 5 (Project Glasswing)
+  "claude-mythos-5": {
+    inputPer1MTokens: 10,
+    outputPer1MTokens: 50,
+    cacheReadPer1MTokens: 1,
+    cacheWritePer1MTokens: 12.5,
+  },
   // Claude Opus 4.8 — 1M context at standard pricing (no long-context premium)
   "claude-opus-4-8": {
     inputPer1MTokens: 5,

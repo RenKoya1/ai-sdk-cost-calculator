@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Embedding model pricing: OpenAI `text-embedding-3-small` / `-3-large` /
   `-ada-002`, Cohere `embed-v4.0` / `embed-english-v3.0` /
   `embed-multilingual-v3.0`, Mistral `mistral-embed` / `codestral-embed`.
+- Anthropic `claude-mythos-5` (Project Glasswing; same pricing as Fable 5).
+  Verified OpenAI / Anthropic / Google flagship pricing against current
+  official docs — no discrepancies found.
 
 ### Fixed
 
