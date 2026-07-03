@@ -293,26 +293,45 @@ The following tool names are detected by default:
 
 ## Image Generation Costs
 
-Calculate costs for image generation models like DALL-E and Imagen.
+Calculate costs for image generation models (GPT Image, DALL-E, Imagen).
 
 ```typescript
 const cost = calculateCost({
-  model: "dall-e-3",
-  usage: { promptTokens: 0, completionTokens: 0, totalTokens: 0 },
-  imageGenerations: 2,        // Number of images
-  imageSize: "hd-1024x1024",  // Size/quality for pricing lookup
+  model: "gpt-image-2",
+  usage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
+  imageGenerations: 2,          // Number of images
+  imageSize: "high-1024x1024",  // {quality}-{size}; omit → medium 1024x1024
 });
 
-console.log(cost.imageGenerationCost);  // $0.16 for 2 HD images
+console.log(cost.imageGenerationCost); // $0.422 for 2 high-quality images
 ```
 
+The GPT Image models price per image by **quality** (`low`/`medium`/`high`) and
+**size** (`1024x1024`, `1024x1536`, `1536x1024`). Pass `imageSize` as
+`"{quality}-{size}"` (e.g. `"high-1536x1024"`). A bare size (`"1024x1024"`) or
+omitting `imageSize` bills at medium quality. For image **edits**, reference
+images are billed as image input tokens — pass `imageInputTokens` to charge them
+at the model's image input rate.
+
 ### Image Generation Pricing
+
+GPT Image — per image, USD (`low` / `medium` / `high`):
+
+| Model             | 1024x1024              | 1024x1536 · 1536x1024   | Image out /1M |
+| ----------------- | ---------------------- | ----------------------- | ------------- |
+| gpt-image-2       | 0.006 / 0.053 / 0.211  | 0.005 / 0.041 / 0.165   | $30           |
+| gpt-image-1.5     | 0.009 / 0.034 / 0.133  | 0.013 / 0.050 / 0.200   | $32           |
+| gpt-image-1 ⚠️     | 0.011 / 0.042 / 0.167  | 0.016 / 0.063 / 0.250   | $40           |
+| gpt-image-1-mini  | 0.005 / 0.011 / 0.036  | 0.006 / 0.015 / 0.052   | $8            |
+
+⚠️ `gpt-image-1` deprecates 2026-10-23. Source: [OpenAI image generation guide](https://developers.openai.com/api/docs/guides/image-generation).
+
+Legacy / other providers — per image (flat by size):
 
 | Provider   | Model             | Default (/image) | Size Options                                      |
 | ---------- | ----------------- | ---------------- | ------------------------------------------------- |
 | **OpenAI** | DALL-E 3          | $0.04            | 1024x1024: $0.04, 1024x1792: $0.08, hd-*: $0.08-$0.12 |
 | **OpenAI** | DALL-E 2          | $0.02            | 1024x1024: $0.02, 512x512: $0.018, 256x256: $0.016 |
-| **OpenAI** | gpt-image-1       | $0.04            | 1024x1024: $0.04, 1536x1024: $0.08                |
 | **Google** | Imagen 3          | $0.04            | 1024x1024: $0.04, 1536x1536: $0.08                |
 | **Google** | Imagen 3 Fast     | $0.02            | 1024x1024: $0.02, 1536x1536: $0.04                |
 

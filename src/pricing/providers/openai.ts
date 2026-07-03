@@ -417,66 +417,82 @@ export const openaiPricing: ProviderPricing = {
       "256x256": 0.016,
     },
   },
-  // GPT Image Models
-  // gpt-image-2 (Apr 2026): text in $5/1M, image out $30/1M
-  // Per-image at 1024x1024: low $0.006, medium $0.053, high $0.211
+  // GPT Image Models — dedicated image generation.
+  // Per-image cost = imageGenerationPricing[imageSize]. Keys are quality-prefixed
+  // (`low-`/`medium-`/`high-`) per size; bare `{size}` and `auto` alias medium
+  // (the API's default quality). Token rates (text/image input) bill the prompt
+  // and any reference images for edits; image OUTPUT is captured per-image, not
+  // via output tokens, so outputPer1MTokens stays 0.
+  // Source: https://developers.openai.com/api/docs/guides/image-generation (Jul 2026)
+  //
+  // gpt-image-2 (Apr 2026): text in $5, image in $8, image out $30 /1M.
   "gpt-image-2": {
     inputPer1MTokens: 5,
     outputPer1MTokens: 0,
+    cacheReadPer1MTokens: 1.25,
+    imageInputPer1MTokens: 8,
     imageGenerationPerImage: 0.053, // Default: medium 1024x1024
     imageGenerationPricing: {
-      "low-1024x1024": 0.006,
-      "1024x1024": 0.053,
-      "high-1024x1024": 0.211,
+      "low-1024x1024": 0.006, "1024x1024": 0.053, "medium-1024x1024": 0.053, "high-1024x1024": 0.211,
+      "low-1024x1536": 0.005, "1024x1536": 0.041, "medium-1024x1536": 0.041, "high-1024x1536": 0.165,
+      "low-1536x1024": 0.005, "1536x1024": 0.041, "medium-1536x1024": 0.041, "high-1536x1024": 0.165,
       "auto": 0.053,
     },
   },
+  // gpt-image-1.5: text in $5, image in $8, image out $32 /1M.
   "gpt-image-1.5": {
     inputPer1MTokens: 5,
-    outputPer1MTokens: 10,
+    outputPer1MTokens: 0,
     cacheReadPer1MTokens: 1.25,
-    imageGenerationPerImage: 0.04,
+    imageInputPer1MTokens: 8,
+    imageGenerationPerImage: 0.034, // Default: medium 1024x1024
     imageGenerationPricing: {
-      "1024x1024": 0.04,
-      "1536x1024": 0.08,
-      "1024x1536": 0.08,
-      "auto": 0.04,
+      "low-1024x1024": 0.009, "1024x1024": 0.034, "medium-1024x1024": 0.034, "high-1024x1024": 0.133,
+      "low-1024x1536": 0.013, "1024x1536": 0.050, "medium-1024x1536": 0.050, "high-1024x1536": 0.200,
+      "low-1536x1024": 0.013, "1536x1024": 0.050, "medium-1536x1024": 0.050, "high-1536x1024": 0.200,
+      "auto": 0.034,
     },
   },
+  // chatgpt-image-latest tracks the latest GPT Image model (currently 1.5-class).
   "chatgpt-image-latest": {
     inputPer1MTokens: 5,
-    outputPer1MTokens: 10,
+    outputPer1MTokens: 0,
     cacheReadPer1MTokens: 1.25,
-    imageGenerationPerImage: 0.04,
+    imageInputPer1MTokens: 8,
+    imageGenerationPerImage: 0.034,
     imageGenerationPricing: {
-      "1024x1024": 0.04,
-      "1536x1024": 0.08,
-      "1024x1536": 0.08,
-      "auto": 0.04,
+      "low-1024x1024": 0.009, "1024x1024": 0.034, "medium-1024x1024": 0.034, "high-1024x1024": 0.133,
+      "low-1024x1536": 0.013, "1024x1536": 0.050, "medium-1024x1536": 0.050, "high-1024x1536": 0.200,
+      "low-1536x1024": 0.013, "1536x1024": 0.050, "medium-1536x1024": 0.050, "high-1536x1024": 0.200,
+      "auto": 0.034,
     },
   },
+  // gpt-image-1: text in $5, image out $40 /1M. Deprecating 2026-10-23.
   "gpt-image-1": {
     inputPer1MTokens: 5,
     outputPer1MTokens: 0,
     cacheReadPer1MTokens: 1.25,
-    imageGenerationPerImage: 0.04,
+    imageInputPer1MTokens: 10,
+    imageGenerationPerImage: 0.042, // Default: medium 1024x1024
     imageGenerationPricing: {
-      "1024x1024": 0.04,
-      "1536x1024": 0.08,
-      "1024x1536": 0.08,
-      "auto": 0.04,
+      "low-1024x1024": 0.011, "1024x1024": 0.042, "medium-1024x1024": 0.042, "high-1024x1024": 0.167,
+      "low-1024x1536": 0.016, "1024x1536": 0.063, "medium-1024x1536": 0.063, "high-1024x1536": 0.250,
+      "low-1536x1024": 0.016, "1536x1024": 0.063, "medium-1536x1024": 0.063, "high-1536x1024": 0.250,
+      "auto": 0.042,
     },
   },
+  // gpt-image-1-mini: text in $2, image in $2.50, image out $8 /1M.
   "gpt-image-1-mini": {
     inputPer1MTokens: 2,
     outputPer1MTokens: 0,
     cacheReadPer1MTokens: 0.2,
-    imageGenerationPerImage: 0.02,
+    imageInputPer1MTokens: 2.5,
+    imageGenerationPerImage: 0.011, // Default: medium 1024x1024
     imageGenerationPricing: {
-      "1024x1024": 0.02,
-      "1536x1024": 0.04,
-      "1024x1536": 0.04,
-      "auto": 0.02,
+      "low-1024x1024": 0.005, "1024x1024": 0.011, "medium-1024x1024": 0.011, "high-1024x1024": 0.036,
+      "low-1024x1536": 0.006, "1024x1536": 0.015, "medium-1024x1536": 0.015, "high-1024x1536": 0.052,
+      "low-1536x1024": 0.006, "1536x1024": 0.015, "medium-1536x1024": 0.015, "high-1536x1024": 0.052,
+      "auto": 0.011,
     },
   },
 };
