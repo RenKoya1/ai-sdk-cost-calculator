@@ -77,12 +77,19 @@ export interface StreamCostOptions {
   onCost?: (cost: CostBreakdown, usage: LanguageModelUsage) => void;
 }
 
-export async function calculateStreamCost<T extends { usage: LanguageModelUsage }>(
+export async function calculateStreamCost<
+  T extends { usage: LanguageModelUsage | PromiseLike<LanguageModelUsage> },
+>(
   streamResult: T | Promise<T>,
   options: StreamCostOptions
 ): Promise<CostBreakdown & { usage: LanguageModelUsage }> {
   const result = await streamResult;
-  const usage = result.usage;
+  // streamText / streamObject expose `usage` as a Promise that resolves when
+  // the stream finishes; generateText exposes it as a plain value. `await`
+  // handles both — awaiting a non-thenable returns it unchanged. Without this,
+  // a streamText result's Promise usage reaches calculateCost unresolved and
+  // silently prices to $0.
+  const usage = await result.usage;
 
   let cost = calculateCost({
     model: options.model,
