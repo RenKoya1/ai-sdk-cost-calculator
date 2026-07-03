@@ -320,6 +320,22 @@ export const xaiPricing: ProviderPricing = {
     outputPer1MTokens: 0,
     imageGenerationPerImage: 0.07,
   },
+  // Grok Voice — realtime speech-to-speech (AI SDK experimental_realtime).
+  // PRICING UNCONFIRMED: xAI has not published grok-voice audio rates. Values
+  // below are placeholders; text rates mirror grok-4-fast, audio rates are rough
+  // estimates. TODO: replace with official numbers once documented.
+  "grok-voice": {
+    inputPer1MTokens: 0.2,
+    outputPer1MTokens: 0.5,
+    audioInputPer1MTokens: 3,
+    audioOutputPer1MTokens: 12,
+  },
+  "grok-voice-latest": {
+    inputPer1MTokens: 0.2,
+    outputPer1MTokens: 0.5,
+    audioInputPer1MTokens: 3,
+    audioOutputPer1MTokens: 12,
+  },
   // Grok Beta (legacy)
   "grok-beta": {
     inputPer1MTokens: 5,

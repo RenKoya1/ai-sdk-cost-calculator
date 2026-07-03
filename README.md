@@ -336,6 +336,79 @@ onFinish: tracker.onFinish("gpt-4o", undefined, {
 
 **Default Image Generation Tool Names**: `generate_image`, `generateImage`, `image_generation`, `imageGeneration`, `create_image`, `createImage`, `dall_e`, `dalle`, `imagen`, `stable_diffusion`, `text_to_image`, `textToImage`
 
+## Realtime / Live Sessions
+
+Realtime and Live models (AI SDK `experimental_useRealtime`, OpenAI Realtime,
+Gemini Live, xAI Grok Voice) report usage split by modality — text, audio,
+image, and video tokens are each billed at different rates, and some providers
+offer per-minute billing as an alternative to per-token.
+
+Use `calculateRealtimeCost` for a one-shot total, or `createRealtimeCostTracker`
+to accumulate cost across a session as usage events stream in.
+
+```typescript
+import { calculateRealtimeCost } from "ai-sdk-cost-calculator";
+
+const cost = calculateRealtimeCost({
+  model: "gemini-3.1-flash-live-preview",
+  usage: {
+    inputTextTokens: 1_000,
+    inputAudioTokens: 12_000,   // billed at the audio input rate ($3/1M)
+    inputImageTokens: 500,      // billed at the image input rate ($1/1M)
+    outputTextTokens: 800,
+    outputAudioTokens: 6_000,   // billed at the audio output rate ($12/1M)
+  },
+  webSearchRequests: 3,         // Google Search grounding ($14/1k)
+});
+
+console.log(cost.audioInputCost, cost.audioOutputCost, cost.totalCost);
+```
+
+### Per-minute billing
+
+Live APIs may bill audio and image/video by wall-clock minutes instead of
+tokens. Supply the `*Minutes` fields and the matching modality is billed at
+`minutes × rate`. Still pass the modality token counts so those tokens are
+excluded from the text charge.
+
+```typescript
+const cost = calculateRealtimeCost({
+  model: "gemini-3.1-flash-live-preview",
+  usage: {
+    inputAudioTokens: 100_000,
+    inputAudioMinutes: 10,      // 10 min × $0.005 = $0.05 (instead of per-token)
+    outputAudioTokens: 50_000,
+    outputAudioMinutes: 5,      // 5 min × $0.018 = $0.09
+  },
+});
+```
+
+### Session tracking
+
+```typescript
+import { createRealtimeCostTracker } from "ai-sdk-cost-calculator";
+
+const tracker = createRealtimeCostTracker({
+  model: "gpt-realtime",
+  costMultiplier: 1.2, // optional markup
+});
+
+// Feed each realtime usage event (a delta) as it arrives:
+tracker.addUsage({ inputAudioTokens: 2_000, outputAudioTokens: 1_000 });
+tracker.addUsage({ inputAudioTokens: 1_500, outputAudioTokens: 800 });
+
+console.log(tracker.getTotalCost().totalCost);
+console.log(tracker.getTotalUsage()); // accumulated per-modality tokens/minutes
+```
+
+Wire it into the AI SDK realtime hook by forwarding usage events from the
+session to `tracker.addUsage`.
+
+**Realtime models with modality pricing**: `gemini-3.1-flash-live-preview`,
+`gemini-2.5-flash-native-audio-preview-12-2025`, `gemini-3.5-live-translate-preview`,
+`gpt-realtime`, `gpt-realtime-2`, `gpt-realtime-mini`, `gpt-4o-realtime-preview`,
+`grok-voice` (pricing unconfirmed).
+
 ## API Reference
 
 ### `calculateCost(options)`

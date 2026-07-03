@@ -1,0 +1,222 @@
+import type { LanguageModel, LanguageModelUsage } from "ai";
+import { calculateCost } from "../core/calculator";
+import type {
+  CostBreakdown,
+  RequestCountOptions,
+} from "../core/types";
+import type { ModelPricing } from "../pricing";
+import { addCostBreakdowns, emptyCostBreakdown, multiplyCostBreakdown } from "../shared/cost";
+
+/**
+ * Per-modality usage from a realtime / Live session (AI SDK
+ * `experimental_useRealtime`, OpenAI Realtime, Gemini Live, xAI Grok Voice).
+ *
+ * Realtime providers report token counts split by modality rather than as a
+ * single input/output pair. Every field is optional — supply only what the
+ * provider reports. Amounts are treated as raw counts (not cumulative), so pass
+ * a single session total to {@link calculateRealtimeCost} or per-event deltas to
+ * {@link createRealtimeCostTracker}.
+ */
+export interface RealtimeUsage {
+  /** Non-cached text input tokens. */
+  inputTextTokens?: number;
+  /** Audio input tokens (billed at the model's audio input rate). */
+  inputAudioTokens?: number;
+  /** Image input tokens (billed at the model's image input rate, if any). */
+  inputImageTokens?: number;
+  /** Video input tokens (billed at the model's video input rate, if any). */
+  inputVideoTokens?: number;
+  /** Cached input tokens (billed at the cache-read rate). */
+  inputCachedTokens?: number;
+  /** Text output tokens. */
+  outputTextTokens?: number;
+  /** Audio output tokens (billed at the model's audio output rate). */
+  outputAudioTokens?: number;
+
+  /**
+   * Per-minute billing overrides (Live API alternative to per-token). When set
+   * AND the model has the matching per-minute rate, that modality is billed at
+   * minutes × rate. Still supply the modality token counts above so they are
+   * excluded from the text charge.
+   */
+  inputAudioMinutes?: number;
+  outputAudioMinutes?: number;
+  inputImageMinutes?: number;
+  inputVideoMinutes?: number;
+}
+
+/** Map a {@link RealtimeUsage} to the `LanguageModelUsage` shape the core
+ * calculator consumes: modality tokens collapse into the input/output totals,
+ * and modality detail is preserved via `inputTokenDetails`/`outputTokenDetails`
+ * so the calculator can split them back out at their per-modality rates. */
+function realtimeToUsage(usage: RealtimeUsage): LanguageModelUsage {
+  const inputText = usage.inputTextTokens ?? 0;
+  const inputAudio = usage.inputAudioTokens ?? 0;
+  const inputImage = usage.inputImageTokens ?? 0;
+  const inputVideo = usage.inputVideoTokens ?? 0;
+  const cacheRead = usage.inputCachedTokens ?? 0;
+  const outputText = usage.outputTextTokens ?? 0;
+  const outputAudio = usage.outputAudioTokens ?? 0;
+
+  const noCacheTokens = inputText + inputAudio + inputImage + inputVideo;
+  const inputTokens = noCacheTokens + cacheRead;
+  // Audio output tokens are a subset of the output total (the calculator splits
+  // them back out via audioOutputTokens), so textTokens holds the full output.
+  const textTokens = outputText + outputAudio;
+  const outputTokens = textTokens;
+
+  return {
+    inputTokens,
+    outputTokens,
+    totalTokens: inputTokens + outputTokens,
+    inputTokenDetails: {
+      noCacheTokens,
+      cacheReadTokens: cacheRead,
+      cacheWriteTokens: 0,
+    },
+    outputTokenDetails: {
+      textTokens,
+      reasoningTokens: 0,
+    },
+  };
+}
+
+export interface RealtimeCostOptions extends RequestCountOptions {
+  /** Model id string or an AI SDK `LanguageModel` (its `modelId` is used). */
+  model: LanguageModel | string;
+  usage: RealtimeUsage;
+  customPricing?: ModelPricing;
+  /** Multiply all cost values by this factor (e.g., 1.5 for 150% markup). */
+  costMultiplier?: number;
+}
+
+/**
+ * Compute the cost of a realtime / Live session from its per-modality usage.
+ * A thin wrapper over {@link calculateCost} that translates {@link RealtimeUsage}
+ * into token + minute billing inputs.
+ */
+export function calculateRealtimeCost(
+  options: RealtimeCostOptions,
+): CostBreakdown {
+  const { model, usage, customPricing, costMultiplier, ...requestCounts } =
+    options;
+
+  let cost = calculateCost({
+    model,
+    usage: realtimeToUsage(usage),
+    customPricing,
+    ...requestCounts,
+    audioInputTokens: usage.inputAudioTokens ?? 0,
+    imageInputTokens: usage.inputImageTokens ?? 0,
+    videoInputTokens: usage.inputVideoTokens ?? 0,
+    audioOutputTokens: usage.outputAudioTokens ?? 0,
+    audioInputMinutes: usage.inputAudioMinutes ?? 0,
+    audioOutputMinutes: usage.outputAudioMinutes ?? 0,
+    imageInputMinutes: usage.inputImageMinutes ?? 0,
+    videoInputMinutes: usage.inputVideoMinutes ?? 0,
+  });
+
+  if (costMultiplier != null) {
+    cost = multiplyCostBreakdown(cost, costMultiplier);
+  }
+
+  return cost;
+}
+
+export interface RealtimeCostTracker {
+  /** Add a usage delta (e.g., from a realtime session usage event). */
+  addUsage(usage: RealtimeUsage): CostBreakdown;
+  /** Accumulated cost across all added usage. */
+  getTotalCost(): CostBreakdown;
+  /** Accumulated per-modality usage across the session. */
+  getTotalUsage(): Required<RealtimeUsage>;
+  /** Number of usage events added. */
+  getEventCount(): number;
+  reset(): void;
+}
+
+export interface CreateRealtimeCostTrackerOptions {
+  model: LanguageModel | string;
+  customPricing?: ModelPricing;
+  costMultiplier?: number;
+}
+
+function emptyRealtimeTotals(): Required<RealtimeUsage> {
+  return {
+    inputTextTokens: 0,
+    inputAudioTokens: 0,
+    inputImageTokens: 0,
+    inputVideoTokens: 0,
+    inputCachedTokens: 0,
+    outputTextTokens: 0,
+    outputAudioTokens: 0,
+    inputAudioMinutes: 0,
+    outputAudioMinutes: 0,
+    inputImageMinutes: 0,
+    inputVideoMinutes: 0,
+  };
+}
+
+/**
+ * Accumulate cost across a realtime session. Feed each usage event (a delta) to
+ * `addUsage`; cost is computed per event so per-minute and modality rates apply
+ * correctly, then summed. Mirrors {@link createCostTracker} for realtime usage.
+ */
+export function createRealtimeCostTracker(
+  options: CreateRealtimeCostTrackerOptions,
+): RealtimeCostTracker {
+  const { model, customPricing, costMultiplier } = options;
+
+  let cost = emptyCostBreakdown();
+  let totals = emptyRealtimeTotals();
+  let eventCount = 0;
+
+  const add = (key: keyof RealtimeUsage, value: number | undefined): void => {
+    totals[key] += value ?? 0;
+  };
+
+  return {
+    addUsage(usage: RealtimeUsage): CostBreakdown {
+      const delta = calculateRealtimeCost({
+        model,
+        usage,
+        customPricing,
+        costMultiplier,
+      });
+      cost = addCostBreakdowns(cost, delta);
+
+      add("inputTextTokens", usage.inputTextTokens);
+      add("inputAudioTokens", usage.inputAudioTokens);
+      add("inputImageTokens", usage.inputImageTokens);
+      add("inputVideoTokens", usage.inputVideoTokens);
+      add("inputCachedTokens", usage.inputCachedTokens);
+      add("outputTextTokens", usage.outputTextTokens);
+      add("outputAudioTokens", usage.outputAudioTokens);
+      add("inputAudioMinutes", usage.inputAudioMinutes);
+      add("outputAudioMinutes", usage.outputAudioMinutes);
+      add("inputImageMinutes", usage.inputImageMinutes);
+      add("inputVideoMinutes", usage.inputVideoMinutes);
+      eventCount++;
+
+      return delta;
+    },
+
+    getTotalCost(): CostBreakdown {
+      return cost;
+    },
+
+    getTotalUsage(): Required<RealtimeUsage> {
+      return { ...totals };
+    },
+
+    getEventCount(): number {
+      return eventCount;
+    },
+
+    reset(): void {
+      cost = emptyCostBreakdown();
+      totals = emptyRealtimeTotals();
+      eventCount = 0;
+    },
+  };
+}

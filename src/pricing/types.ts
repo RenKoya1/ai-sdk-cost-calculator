@@ -12,6 +12,22 @@ export interface ModelPricing {
   audioInputPer1MTokens?: number;
   audioOutputPer1MTokens?: number;
 
+  // Realtime / Live modality input pricing. On realtime models, image and video
+  // input tokens are often billed at a different rate than text input (e.g.
+  // Gemini Live: text $0.75, image/video $1.00 per 1M). Charged only when the
+  // caller supplies imageInputTokens / videoInputTokens.
+  imageInputPer1MTokens?: number;
+  videoInputPer1MTokens?: number;
+
+  // Per-minute billing (realtime / Live API alternative to per-token). When the
+  // caller supplies the matching *Minutes modifier, the modality is billed at
+  // minutes × rate instead of tokens × per-1M rate. The modality token counts
+  // are still used to exclude those tokens from the text charge.
+  audioInputPerMinute?: number;
+  audioOutputPerMinute?: number;
+  imageInputPerMinute?: number;
+  videoInputPerMinute?: number;
+
   // Context cache storage (Gemini): charged per hour the cache exists.
   // Caller supplies token-hours via cacheStorageTokenHours.
   cacheStoragePer1MTokensPerHour?: number;

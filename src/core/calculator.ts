@@ -95,6 +95,12 @@ export function calculateCost(options: CalculateCostOptions): CostBreakdown {
     imageSize,
     audioInputTokens = 0,
     audioOutputTokens = 0,
+    imageInputTokens = 0,
+    videoInputTokens = 0,
+    audioInputMinutes = 0,
+    audioOutputMinutes = 0,
+    imageInputMinutes = 0,
+    videoInputMinutes = 0,
     cacheStorageTokenHours = 0,
   } = options;
 
@@ -115,28 +121,60 @@ export function calculateCost(options: CalculateCostOptions): CostBreakdown {
     usageDetails.totalInputTokens,
   );
 
-  // Audio tokens (when caller specifies them) are subsets of noCacheTokens
-  // and textTokens — split out and priced at audio rates if model has them.
-  // If model has no audio rate, fall back to regular input/output rate
-  // (no split) by treating audio counts as 0.
-  const hasAudioInRate = pricing.audioInputPer1MTokens != null;
-  const hasAudioOutRate = pricing.audioOutputPer1MTokens != null;
-  const billableAudioIn = hasAudioInRate
-    ? Math.min(audioInputTokens, usageDetails.noCacheTokens)
-    : 0;
-  const billableAudioOut = hasAudioOutRate
-    ? Math.min(audioOutputTokens, usageDetails.textTokens)
-    : 0;
+  // Modality billing (realtime / Live). Each input modality (audio/image/video)
+  // is a subset of noCacheTokens; audio output is a subset of textTokens. When
+  // the model has a rate for a modality and the caller supplies its token count,
+  // those tokens are split out of the text charge and billed at the modality
+  // rate — or, when a per-minute rate + minutes are supplied, at minutes × rate.
+  // If the model has no rate for a modality, its tokens fall back to the regular
+  // input/output rate (no split), matching legacy audio behavior.
+  const modalityCharge = (
+    callerTokens: number,
+    remainingPool: number,
+    per1M: number | undefined,
+    minutes: number,
+    perMinute: number | undefined,
+  ): { billableTokens: number; cost: number } => {
+    const usePerMinute = minutes > 0 && perMinute != null;
+    const billed = usePerMinute || per1M != null;
+    if (!billed) return { billableTokens: 0, cost: 0 };
+    const billableTokens = Math.min(callerTokens, Math.max(0, remainingPool));
+    const cost = usePerMinute
+      ? minutes * perMinute!
+      : costFromTokens(billableTokens, per1M ?? 0);
+    return { billableTokens, cost };
+  };
 
-  const inputCost = costFromTokens(
-    usageDetails.noCacheTokens - billableAudioIn,
-    effectivePricing.inputPer1MTokens,
+  // Drain input modalities from the noCache pool sequentially so overlapping
+  // caller counts can never bill more tokens than actually exist.
+  let inputPool = usageDetails.noCacheTokens;
+  const audioIn = modalityCharge(
+    audioInputTokens, inputPool,
+    pricing.audioInputPer1MTokens, audioInputMinutes, pricing.audioInputPerMinute,
+  );
+  inputPool -= audioIn.billableTokens;
+  const imageIn = modalityCharge(
+    imageInputTokens, inputPool,
+    pricing.imageInputPer1MTokens, imageInputMinutes, pricing.imageInputPerMinute,
+  );
+  inputPool -= imageIn.billableTokens;
+  const videoIn = modalityCharge(
+    videoInputTokens, inputPool,
+    pricing.videoInputPer1MTokens, videoInputMinutes, pricing.videoInputPerMinute,
+  );
+  inputPool -= videoIn.billableTokens;
+
+  const audioOut = modalityCharge(
+    audioOutputTokens, usageDetails.textTokens,
+    pricing.audioOutputPer1MTokens, audioOutputMinutes, pricing.audioOutputPerMinute,
   );
 
-  const audioInputCost = costFromTokens(
-    billableAudioIn,
-    pricing.audioInputPer1MTokens ?? 0,
-  );
+  // Remaining pool after modality splits is the text input charge.
+  const inputCost = costFromTokens(inputPool, effectivePricing.inputPer1MTokens);
+
+  const audioInputCost = audioIn.cost;
+  const imageInputCost = imageIn.cost;
+  const videoInputCost = videoIn.cost;
 
   const cacheReadCost = costFromTokens(
     usageDetails.cacheReadTokens,
@@ -195,17 +233,14 @@ export function calculateCost(options: CalculateCostOptions): CostBreakdown {
   // image tokens are priced at imageOutputPer1MTokens, audio at audioOutputPer1MTokens.
   const textOutputTokens = Math.max(
     0,
-    usageDetails.textTokens - imageOutputTokens - billableAudioOut,
+    usageDetails.textTokens - imageOutputTokens - audioOut.billableTokens,
   );
   const outputCost = costFromTokens(
     textOutputTokens,
     effectivePricing.outputPer1MTokens,
   );
 
-  const audioOutputCost = costFromTokens(
-    billableAudioOut,
-    pricing.audioOutputPer1MTokens ?? 0,
-  );
+  const audioOutputCost = audioOut.cost;
 
   // Per-1k request fees: count × (per1kPrice / 1000). Web search has an
   // additional fixed-token charge handled below.
@@ -236,6 +271,8 @@ export function calculateCost(options: CalculateCostOptions): CostBreakdown {
     reasoningCost,
     audioInputCost,
     audioOutputCost,
+    imageInputCost,
+    videoInputCost,
     webSearchCost,
     googleMapsCost,
     xSearchCost,
@@ -278,6 +315,8 @@ const FORMAT_LABELS: Record<CostComponentField, string> = {
   reasoningCost: "Reasoning:    ",
   audioInputCost: "Audio In:     ",
   audioOutputCost: "Audio Out:    ",
+  imageInputCost: "Image In:     ",
+  videoInputCost: "Video In:     ",
   webSearchCost: "Web Search:   ",
   googleMapsCost: "Google Maps:  ",
   xSearchCost: "X Search:     ",
@@ -291,6 +330,8 @@ const FORMAT_LABELS: Record<CostComponentField, string> = {
 const FORMAT_ORDER: CostComponentField[] = [
   "inputCost",
   "audioInputCost",
+  "imageInputCost",
+  "videoInputCost",
   "cacheReadCost",
   "cacheWriteCost",
   "cacheStorageCost",

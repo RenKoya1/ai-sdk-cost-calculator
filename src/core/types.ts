@@ -12,6 +12,8 @@ export const COST_COMPONENT_FIELDS = [
   "reasoningCost",
   "audioInputCost",
   "audioOutputCost",
+  "imageInputCost",
+  "videoInputCost",
   "webSearchCost",
   "googleMapsCost",
   "xSearchCost",
@@ -74,6 +76,28 @@ export interface CostModifierOptions {
    * and subtracted from the regular output charge.
    */
   audioOutputTokens?: number;
+  /**
+   * Image input tokens (realtime / Live). Subset of usage.inputTokens
+   * (noCacheTokens). When provided AND the model has imageInputPer1MTokens,
+   * charged at the image rate and subtracted from the regular input charge.
+   */
+  imageInputTokens?: number;
+  /**
+   * Video input tokens (realtime / Live). Subset of usage.inputTokens
+   * (noCacheTokens). When provided AND the model has videoInputPer1MTokens,
+   * charged at the video rate and subtracted from the regular input charge.
+   */
+  videoInputTokens?: number;
+  /**
+   * Per-minute billing (realtime / Live). When supplied and the model has the
+   * matching per-minute rate, that modality is billed at minutes × rate instead
+   * of tokens × per-1M rate. Still pass the modality token counts so they are
+   * excluded from the text charge.
+   */
+  audioInputMinutes?: number;
+  audioOutputMinutes?: number;
+  imageInputMinutes?: number;
+  videoInputMinutes?: number;
   /**
    * Token-hours of context cache storage. token-hours = cached_tokens × hours.
    * Charged at cacheStoragePer1MTokensPerHour (Gemini context caching).

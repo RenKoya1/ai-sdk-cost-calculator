@@ -39,6 +39,16 @@ export {
   type FinishResultWithCost,
 } from "./integrations/ai-sdk";
 
+// Realtime / Live session integration
+export {
+  calculateRealtimeCost,
+  createRealtimeCostTracker,
+  type RealtimeUsage,
+  type RealtimeCostOptions,
+  type RealtimeCostTracker,
+  type CreateRealtimeCostTrackerOptions,
+} from "./integrations/realtime";
+
 // Auto-detection utilities
 export {
   detectRequestsFromResult,
