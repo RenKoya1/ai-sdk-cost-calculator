@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.1.0] - 2026-07-04
+
+### Added
+
+- Embedding cost support for AI SDK 7 `embed()` / `embedMany()`:
+  `calculateEmbeddingCost()`, `getEmbeddingCost()`, and
+  `createEmbeddingCostTracker()`. These map `EmbeddingModelUsage` (`{ tokens }`)
+  onto the calculator and bill input-only.
+- Embedding model pricing: OpenAI `text-embedding-3-small` / `-3-large` /
+  `-ada-002`, Cohere `embed-v4.0` / `embed-english-v3.0` /
+  `embed-multilingual-v3.0`, Mistral `mistral-embed` / `codestral-embed`.
+
+### Fixed
+
+- Embedding pricing entries (e.g. `gemini-embedding-2`, `pplx-embed-*`) were
+  unreachable: passing an embedding `usage` (`{ tokens }`, no `inputTokens`) to
+  `calculateCost` silently produced `$0`. `calculateEmbeddingCost` now prices
+  them correctly.
+
 ## [7.0.0] - 2026-06-29
 
 ### Changed

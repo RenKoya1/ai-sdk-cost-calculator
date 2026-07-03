@@ -495,4 +495,19 @@ export const openaiPricing: ProviderPricing = {
       "auto": 0.011,
     },
   },
+
+  // Embeddings (input-only; embeddings have no output tokens).
+  // Prices stable since 2024. https://openai.com/api/pricing/
+  "text-embedding-3-small": {
+    inputPer1MTokens: 0.02,
+    outputPer1MTokens: 0,
+  },
+  "text-embedding-3-large": {
+    inputPer1MTokens: 0.13,
+    outputPer1MTokens: 0,
+  },
+  "text-embedding-ada-002": {
+    inputPer1MTokens: 0.1,
+    outputPer1MTokens: 0,
+  },
 };

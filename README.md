@@ -11,6 +11,7 @@ Cost calculator for [Vercel AI SDK](https://sdk.vercel.ai/) token usage. Calcula
 - **Web search pricing**: Calculate costs for grounding/search features
 - **Google Maps pricing**: Calculate costs for Google Maps API requests
 - **Image generation pricing**: Calculate costs for DALL-E, Imagen, and other image models
+- **Embedding pricing**: Calculate `embed()` / `embedMany()` costs with `calculateEmbeddingCost()`
 - **Auto-detection**: Automatically detect web search/maps/image generation tool calls from results
 - **Long context pricing**: Automatic tier-based pricing (e.g., Claude Sonnet 4.5 >200K tokens)
 - **Prompt caching**: Separate pricing for cache reads and writes
@@ -427,6 +428,45 @@ session to `tracker.addUsage`.
 `gemini-2.5-flash-native-audio-preview-12-2025`, `gemini-3.5-live-translate-preview`,
 `gpt-realtime`, `gpt-realtime-2`, `gpt-realtime-mini`, `gpt-4o-realtime-preview`,
 `grok-voice` (pricing unconfirmed).
+
+## Embeddings
+
+`embed()` and `embedMany()` report usage as `{ tokens }` (AI SDK
+`EmbeddingModelUsage`), a shape `calculateCost` cannot price. Use
+`calculateEmbeddingCost` — embeddings are billed input-only.
+
+```typescript
+import { embedMany } from "ai";
+import { openai } from "@ai-sdk/openai";
+import { calculateEmbeddingCost } from "ai-sdk-cost-calculator";
+
+const { embeddings, usage } = await embedMany({
+  model: openai.textEmbedding("text-embedding-3-small"),
+  values: chunks,
+});
+
+const cost = calculateEmbeddingCost({
+  model: "text-embedding-3-small",
+  usage, // or a raw token count
+});
+console.log(cost.totalCost);
+```
+
+Accumulate across many calls with `createEmbeddingCostTracker`:
+
+```typescript
+import { createEmbeddingCostTracker } from "ai-sdk-cost-calculator";
+
+const tracker = createEmbeddingCostTracker({ model: "text-embedding-3-small" });
+tracker.addUsage(result1.usage);
+tracker.addUsage(result2.usage);
+console.log(tracker.getTotalCost().totalCost, tracker.getTotalTokens());
+```
+
+**Embedding models with pricing**: OpenAI `text-embedding-3-small` /
+`text-embedding-3-large` / `text-embedding-ada-002`, Google `gemini-embedding-2`,
+Cohere `embed-v4.0` / `embed-english-v3.0` / `embed-multilingual-v3.0`, Mistral
+`mistral-embed` / `codestral-embed`, Perplexity `pplx-embed-*`.
 
 ## API Reference
 

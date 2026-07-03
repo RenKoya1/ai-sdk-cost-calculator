@@ -195,4 +195,13 @@ export const mistralPricing: ProviderPricing = {
     inputPer1MTokens: 0.2,
     outputPer1MTokens: 0.6,
   },
+  // Embeddings (input-only; embeddings have no output tokens).
+  "mistral-embed": {
+    inputPer1MTokens: 0.1,
+    outputPer1MTokens: 0,
+  },
+  "codestral-embed": {
+    inputPer1MTokens: 0.15,
+    outputPer1MTokens: 0,
+  },
 };

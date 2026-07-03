@@ -49,6 +49,17 @@ export {
   type CreateRealtimeCostTrackerOptions,
 } from "./integrations/realtime";
 
+// Embedding integration (embed / embedMany)
+export {
+  calculateEmbeddingCost,
+  getEmbeddingCost,
+  createEmbeddingCostTracker,
+  type EmbeddingUsageInput,
+  type EmbeddingCostOptions,
+  type EmbeddingCostTracker,
+  type CreateEmbeddingCostTrackerOptions,
+} from "./integrations/embedding";
+
 // Auto-detection utilities
 export {
   detectRequestsFromResult,

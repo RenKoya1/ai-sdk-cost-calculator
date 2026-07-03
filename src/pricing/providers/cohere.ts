@@ -65,4 +65,17 @@ export const coherePricing: ProviderPricing = {
     inputPer1MTokens: 0.5,
     outputPer1MTokens: 1.5,
   },
+  // Embeddings (input-only; text embedding rate). https://cohere.com/pricing
+  "embed-v4.0": {
+    inputPer1MTokens: 0.12,
+    outputPer1MTokens: 0,
+  },
+  "embed-english-v3.0": {
+    inputPer1MTokens: 0.1,
+    outputPer1MTokens: 0,
+  },
+  "embed-multilingual-v3.0": {
+    inputPer1MTokens: 0.1,
+    outputPer1MTokens: 0,
+  },
 };
