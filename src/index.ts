@@ -78,6 +78,15 @@ export {
   type CreateTranscriptionCostTrackerOptions,
 } from "./integrations/transcription";
 
+// Video (experimental_generateVideo) integration
+export {
+  calculateVideoCost,
+  createVideoCostTracker,
+  type VideoCostOptions,
+  type VideoCostTracker,
+  type CreateVideoCostTrackerOptions,
+} from "./integrations/video";
+
 // Auto-detection utilities
 export {
   detectRequestsFromResult,

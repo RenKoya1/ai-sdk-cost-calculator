@@ -280,8 +280,10 @@ export function calculateCost(options: CalculateCostOptions): CostBreakdown {
     documentSearchCost,
     collectionsSearchCost,
     imageGenerationCost,
-    // Speech/transcription are billed via calculateSpeechCost /
-    // calculateTranscriptionCost (different usage shapes), never here.
+    // Speech/transcription/video are billed via their dedicated helpers
+    // (calculateSpeechCost / calculateTranscriptionCost / calculateVideoCost),
+    // which take different usage shapes — never priced here.
+    videoGenerationCost: 0,
     speechCost: 0,
     transcriptionCost: 0,
     additionalCost: 0,
@@ -328,6 +330,7 @@ const FORMAT_LABELS: Record<CostComponentField, string> = {
   documentSearchCost: "Doc Search:   ",
   collectionsSearchCost: "Collections:  ",
   imageGenerationCost: "Image Gen:    ",
+  videoGenerationCost: "Video Gen:    ",
   speechCost: "Speech (TTS): ",
   transcriptionCost: "Transcribe:   ",
   additionalCost: "Additional:   ",
@@ -351,6 +354,7 @@ const FORMAT_ORDER: CostComponentField[] = [
   "documentSearchCost",
   "collectionsSearchCost",
   "imageGenerationCost",
+  "videoGenerationCost",
   "speechCost",
   "transcriptionCost",
   "additionalCost",

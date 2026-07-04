@@ -28,6 +28,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `gpt-4o-transcribe` / `gpt-4o-mini-transcribe`, Groq `whisper-large-v3` /
   `whisper-large-v3-turbo`. New `CostBreakdown` fields `speechCost` /
   `transcriptionCost`.
+- Video generation (`experimental_generateVideo`) cost support:
+  `calculateVideoCost()` + `createVideoCostTracker()`, billed per second or per
+  video (the result carries no `usage`). New pricing fields
+  `videoGenerationPerSecond` / `videoGenerationPerVideo`, `CostBreakdown` field
+  `videoGenerationCost`, and Google Veo 2/3/3.1 models.
 
 ### Fixed
 

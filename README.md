@@ -13,6 +13,7 @@ Cost calculator for [Vercel AI SDK](https://sdk.vercel.ai/) token usage. Calcula
 - **Image generation pricing**: Calculate costs for DALL-E, Imagen, and other image models
 - **Embedding pricing**: Calculate `embed()` / `embedMany()` costs with `calculateEmbeddingCost()`
 - **Speech & transcription**: Calculate `generateSpeech()` (TTS) and `transcribe()` (STT) costs
+- **Video generation**: Calculate `experimental_generateVideo()` costs (per-second / per-video)
 - **Auto-detection**: Automatically detect web search/maps/image generation tool calls from results
 - **Long context pricing**: Automatic tier-based pricing (e.g., Claude Sonnet 4.5 >200K tokens)
 - **Prompt caching**: Separate pricing for cache reads and writes
@@ -507,6 +508,37 @@ across many calls.
 **Models with pricing**: OpenAI `tts-1` / `tts-1-hd` / `gpt-4o-mini-tts`,
 `whisper-1` / `gpt-4o-transcribe` / `gpt-4o-mini-transcribe`, Groq
 `whisper-large-v3` / `whisper-large-v3-turbo`, Google Gemini TTS models.
+
+## Video Generation
+
+`experimental_generateVideo()` returns no `usage` — video length lives in
+`providerMetadata`. Cost is billed per second (Google Veo) or per video, from
+the `duration` and `n` you requested.
+
+```typescript
+import { experimental_generateVideo as generateVideo } from "ai";
+import { vertex } from "@ai-sdk/google-vertex";
+import { calculateVideoCost } from "ai-sdk-cost-calculator";
+
+const { videos } = await generateVideo({
+  model: vertex.video("veo-3.0-generate-001"),
+  prompt: "A cat walking on a treadmill",
+  duration: 8,
+});
+
+const cost = calculateVideoCost({
+  model: "veo-3.0-generate-001",
+  seconds: 8,
+  videos: videos.length,
+});
+```
+
+Use `createVideoCostTracker` to accumulate across calls, and `customPricing`
+(with `videoGenerationPerSecond` or `videoGenerationPerVideo`) for models not
+in the registry.
+
+**Models with pricing**: Google `veo-2.0-generate-001` ($0.35/s), `veo-3.0` /
+`veo-3.1` (`-generate-001` $0.40/s, `-fast-generate-001` $0.15/s).
 
 ## API Reference
 

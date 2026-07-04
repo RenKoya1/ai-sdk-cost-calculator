@@ -541,8 +541,34 @@ export const googlePricing: ProviderPricing = {
     outputPer1MTokens: 0,
     imageGenerationPerImage: 0.02,
   },
-  // TODO: Add video and music generation models with new pricing types
-  // Veo 3/3.1 - Video generation: $0.40-0.75 per second (requires videoGenerationPerSecond)
-  // Lyria 2 - Music generation: $0.06 per 30 seconds (requires musicGenerationPer30Seconds)
-  // Lyria RealTime - Music streaming: Free (experimental)
+  // Veo — video generation (experimental_generateVideo), billed per second.
+  // Priced via calculateVideoCost. Higher resolutions/audio can cost more on
+  // some tiers; these are the standard per-second rates.
+  "veo-2.0-generate-001": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    videoGenerationPerSecond: 0.35,
+  },
+  "veo-3.0-generate-001": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    videoGenerationPerSecond: 0.4, // includes audio
+  },
+  "veo-3.0-fast-generate-001": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    videoGenerationPerSecond: 0.15,
+  },
+  "veo-3.1-generate-001": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    videoGenerationPerSecond: 0.4, // includes audio
+  },
+  "veo-3.1-fast-generate-001": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    videoGenerationPerSecond: 0.15,
+  },
+  // TODO: Music generation (Lyria 2 — $0.06 per 30 seconds) needs a new
+  // per-duration music pricing type; not yet a first-class AI SDK modality.
 };

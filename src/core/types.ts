@@ -21,6 +21,7 @@ export const COST_COMPONENT_FIELDS = [
   "documentSearchCost",
   "collectionsSearchCost",
   "imageGenerationCost",
+  "videoGenerationCost",
   "speechCost",
   "transcriptionCost",
   "additionalCost",

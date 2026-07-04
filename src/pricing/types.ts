@@ -69,6 +69,13 @@ export interface ModelPricing {
   imageGenerationPerImage?: number; // Default cost per image
   imageGenerationPricing?: ImageGenerationPricing; // Detailed pricing by size/quality
 
+  // Video generation pricing (experimental_generateVideo). Most models bill per
+  // second of generated video (Google Veo); some bill a flat rate per video.
+  // Charged by calculateVideoCost from the caller-supplied duration/count, since
+  // GenerateVideoResult carries no usage object.
+  videoGenerationPerSecond?: number;
+  videoGenerationPerVideo?: number;
+
   // Native image output pricing - for models where image tokens are in completionTokens
   // (e.g., Gemini image models via generateText)
   // When set, image tokens are subtracted from text output and priced at this rate
