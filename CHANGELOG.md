@@ -19,6 +19,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Anthropic `claude-mythos-5` (Project Glasswing; same pricing as Fable 5).
   Verified OpenAI / Anthropic / Google flagship pricing against current
   official docs — no discrepancies found.
+- Speech (`generateSpeech` / TTS) and transcription (`transcribe` / STT) cost
+  support: `calculateSpeechCost()`, `calculateTranscriptionCost()`, and their
+  trackers. These result types carry no `usage`, so cost is derived from input
+  characters/tokens (speech) or `durationInSeconds`/tokens (transcription).
+- New pricing fields `speechPer1MCharacters` and `transcriptionPerMinute`, plus
+  models: OpenAI `tts-1` / `tts-1-hd` / `gpt-4o-mini-tts` / `whisper-1` /
+  `gpt-4o-transcribe` / `gpt-4o-mini-transcribe`, Groq `whisper-large-v3` /
+  `whisper-large-v3-turbo`. New `CostBreakdown` fields `speechCost` /
+  `transcriptionCost`.
 
 ### Fixed
 

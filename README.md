@@ -12,6 +12,7 @@ Cost calculator for [Vercel AI SDK](https://sdk.vercel.ai/) token usage. Calcula
 - **Google Maps pricing**: Calculate costs for Google Maps API requests
 - **Image generation pricing**: Calculate costs for DALL-E, Imagen, and other image models
 - **Embedding pricing**: Calculate `embed()` / `embedMany()` costs with `calculateEmbeddingCost()`
+- **Speech & transcription**: Calculate `generateSpeech()` (TTS) and `transcribe()` (STT) costs
 - **Auto-detection**: Automatically detect web search/maps/image generation tool calls from results
 - **Long context pricing**: Automatic tier-based pricing (e.g., Claude Sonnet 4.5 >200K tokens)
 - **Prompt caching**: Separate pricing for cache reads and writes
@@ -467,6 +468,45 @@ console.log(tracker.getTotalCost().totalCost, tracker.getTotalTokens());
 `text-embedding-3-large` / `text-embedding-ada-002`, Google `gemini-embedding-2`,
 Cohere `embed-v4.0` / `embed-english-v3.0` / `embed-multilingual-v3.0`, Mistral
 `mistral-embed` / `codestral-embed`, Perplexity `pplx-embed-*`.
+
+## Speech (TTS) & Transcription (STT)
+
+`generateSpeech()` and `transcribe()` results carry no `usage` object, so cost
+is derived from the input. TTS is billed per input character (`tts-1`) or per
+token (`gpt-4o-mini-tts`); transcription is billed per minute of audio
+(`whisper-1`, using the result's `durationInSeconds`) or per token
+(`gpt-4o-transcribe`).
+
+```typescript
+import { generateSpeech, transcribe } from "ai";
+import { openai } from "@ai-sdk/openai";
+import {
+  calculateSpeechCost,
+  calculateTranscriptionCost,
+} from "ai-sdk-cost-calculator";
+
+// Text-to-speech — billed per input character
+const text = "Hello, world!";
+await generateSpeech({ model: openai.speech("tts-1"), text });
+const ttsCost = calculateSpeechCost({ model: "tts-1", text });
+
+// Speech-to-text — billed per minute of audio
+const transcript = await transcribe({
+  model: openai.transcription("whisper-1"),
+  audio,
+});
+const sttCost = calculateTranscriptionCost({
+  model: "whisper-1",
+  durationInSeconds: transcript.durationInSeconds,
+});
+```
+
+Use `createSpeechCostTracker` / `createTranscriptionCostTracker` to accumulate
+across many calls.
+
+**Models with pricing**: OpenAI `tts-1` / `tts-1-hd` / `gpt-4o-mini-tts`,
+`whisper-1` / `gpt-4o-transcribe` / `gpt-4o-mini-transcribe`, Groq
+`whisper-large-v3` / `whisper-large-v3-turbo`, Google Gemini TTS models.
 
 ## API Reference
 

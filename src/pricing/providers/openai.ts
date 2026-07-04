@@ -510,4 +510,40 @@ export const openaiPricing: ProviderPricing = {
     inputPer1MTokens: 0.1,
     outputPer1MTokens: 0,
   },
+
+  // Text-to-speech. tts-1/tts-1-hd bill per input character (stable since 2023);
+  // gpt-4o-mini-tts bills per token (text in + audio out).
+  "tts-1": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    speechPer1MCharacters: 15,
+  },
+  "tts-1-hd": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    speechPer1MCharacters: 30,
+  },
+  "gpt-4o-mini-tts": {
+    inputPer1MTokens: 0.6,
+    outputPer1MTokens: 0,
+    audioOutputPer1MTokens: 12,
+  },
+
+  // Transcription. whisper-1 bills per minute of audio (stable since 2023);
+  // gpt-4o-transcribe models bill per token (audio in + text out).
+  "whisper-1": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    transcriptionPerMinute: 0.006,
+  },
+  "gpt-4o-transcribe": {
+    inputPer1MTokens: 2.5,
+    outputPer1MTokens: 10,
+    audioInputPer1MTokens: 6,
+  },
+  "gpt-4o-mini-transcribe": {
+    inputPer1MTokens: 1.25,
+    outputPer1MTokens: 5,
+    audioInputPer1MTokens: 3,
+  },
 };

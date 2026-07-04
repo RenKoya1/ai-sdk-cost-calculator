@@ -54,4 +54,15 @@ export const groqPricing: ProviderPricing = {
     outputPer1MTokens: 0.99,
     reasoningPer1MTokens: 0.99,
   },
+  // Whisper transcription — billed per hour of audio (converted to per minute).
+  "whisper-large-v3": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    transcriptionPerMinute: 0.00185, // $0.111/hour
+  },
+  "whisper-large-v3-turbo": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    transcriptionPerMinute: 0.00066667, // $0.04/hour
+  },
 };

@@ -12,6 +12,18 @@ export interface ModelPricing {
   audioInputPer1MTokens?: number;
   audioOutputPer1MTokens?: number;
 
+  // Text-to-speech billed per input character (OpenAI tts-1 = $15/1M chars,
+  // tts-1-hd = $30/1M). Used by calculateSpeechCost when the model has no
+  // per-token audio rate. Token-based TTS (gpt-4o-mini-tts, Gemini TTS) uses
+  // inputPer1MTokens + audioOutputPer1MTokens instead.
+  speechPer1MCharacters?: number;
+
+  // Transcription billed per minute of audio (OpenAI whisper-1 = $0.006/min,
+  // Groq whisper models per hour ÷ 60). Used by calculateTranscriptionCost.
+  // Token-based transcription (gpt-4o-transcribe) uses audioInputPer1MTokens +
+  // outputPer1MTokens instead.
+  transcriptionPerMinute?: number;
+
   // Realtime / Live modality input pricing. On realtime models, image and video
   // input tokens are often billed at a different rate than text input (e.g.
   // Gemini Live: text $0.75, image/video $1.00 per 1M). Charged only when the

@@ -60,6 +60,24 @@ export {
   type CreateEmbeddingCostTrackerOptions,
 } from "./integrations/embedding";
 
+// Speech (generateSpeech / TTS) integration
+export {
+  calculateSpeechCost,
+  createSpeechCostTracker,
+  type SpeechCostOptions,
+  type SpeechCostTracker,
+  type CreateSpeechCostTrackerOptions,
+} from "./integrations/speech";
+
+// Transcription (transcribe / STT) integration
+export {
+  calculateTranscriptionCost,
+  createTranscriptionCostTracker,
+  type TranscriptionCostOptions,
+  type TranscriptionCostTracker,
+  type CreateTranscriptionCostTrackerOptions,
+} from "./integrations/transcription";
+
 // Auto-detection utilities
 export {
   detectRequestsFromResult,
