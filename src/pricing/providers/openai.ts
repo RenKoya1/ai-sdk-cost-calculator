@@ -2,7 +2,9 @@ import type { ProviderPricing } from "../types";
 
 // Source: https://openai.com/api/pricing/ (via pricepertoken.com 2026)
 export const openaiPricing: ProviderPricing = {
-  // GPT-5.6 Series (limited preview 2026-06-26; cache writes billed at 1.25x input)
+  // GPT-5.6 Series — GA 2026-07-09 (preview 2026-06-26). 1M context, no
+  // long-context premium. Cache reads 90% off; cache writes 1.25x input
+  // (explicit opt-in caching, min 30-minute TTL).
   "gpt-5.6-sol": {
     inputPer1MTokens: 5,
     outputPer1MTokens: 30,

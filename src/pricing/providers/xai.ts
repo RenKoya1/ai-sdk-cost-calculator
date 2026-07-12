@@ -1,6 +1,6 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://docs.x.ai/docs/models, https://costgoat.com/pricing/grok-api (Jan 2026)
+// Source: https://docs.x.ai/developers/models, https://costgoat.com/pricing/grok-api (Jul 2026)
 // Tool Pricing (per 1,000 calls):
 // - Web Search: $5
 // - X Search: $5
@@ -9,6 +9,40 @@ import type { ProviderPricing } from "../types";
 // - Collections Search: $2.50
 // - View Image/Video: Token-based only (no additional charge)
 export const xaiPricing: ProviderPricing = {
+  // Grok 4.5 — flagship since 2026-07-08. 500K context; xAI notes requests
+  // above 200K total tokens bill at a higher rate, but has not published the
+  // rates, so standard rates apply here until they do.
+  "grok-4.5": {
+    inputPer1MTokens: 2,
+    outputPer1MTokens: 6,
+    cacheReadPer1MTokens: 0.5,
+    webSearchPer1kRequests: 5,
+    xSearchPer1kRequests: 5,
+    codeExecutionPer1kRequests: 5,
+    documentSearchPer1kRequests: 5,
+    collectionsSearchPer1kRequests: 2.5,
+  },
+  "grok-4.5-latest": {
+    inputPer1MTokens: 2,
+    outputPer1MTokens: 6,
+    cacheReadPer1MTokens: 0.5,
+    webSearchPer1kRequests: 5,
+    xSearchPer1kRequests: 5,
+    codeExecutionPer1kRequests: 5,
+    documentSearchPer1kRequests: 5,
+    collectionsSearchPer1kRequests: 2.5,
+  },
+  // grok-build-latest aliases Grok 4.5 (xAI's recommended coding model)
+  "grok-build-latest": {
+    inputPer1MTokens: 2,
+    outputPer1MTokens: 6,
+    cacheReadPer1MTokens: 0.5,
+    webSearchPer1kRequests: 5,
+    xSearchPer1kRequests: 5,
+    codeExecutionPer1kRequests: 5,
+    documentSearchPer1kRequests: 5,
+    collectionsSearchPer1kRequests: 2.5,
+  },
   // Grok 4.3 (200K context, same pricing in higher context)
   "grok-4.3": {
     inputPer1MTokens: 1.25,

@@ -1,6 +1,9 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://docs.anthropic.com/en/docs/about-claude/pricing (Jun 2026)
+// Source: https://platform.claude.com/docs/en/about-claude/pricing (Jul 2026)
+// Long context: Fable 5, Mythos 5, Opus 4.8/4.7/4.6, Sonnet 5, and Sonnet 4.6
+// include the full 1M context window at standard pricing (no >200K premium).
+// Sonnet 4.5 keeps the legacy 1M-context beta premium above 200K.
 export const anthropicPricing: ProviderPricing = {
   // Claude Fable 5 — most capable model, 1M context (no long-context premium)
   "claude-fable-5": {
@@ -29,11 +32,6 @@ export const anthropicPricing: ProviderPricing = {
     outputPer1MTokens: 15,
     cacheReadPer1MTokens: 0.3,
     cacheWritePer1MTokens: 3.75,
-    longContextThreshold: 200000,
-    longContextInputPer1MTokens: 6,
-    longContextOutputPer1MTokens: 22.5,
-    longContextCacheReadPer1MTokens: 0.6,
-    longContextCacheWritePer1MTokens: 7.5,
   },
   // Claude Opus 4.7
   "claude-opus-4-7": {
@@ -41,11 +39,6 @@ export const anthropicPricing: ProviderPricing = {
     outputPer1MTokens: 25,
     cacheReadPer1MTokens: 0.5,
     cacheWritePer1MTokens: 6.25,
-    longContextThreshold: 200000,
-    longContextInputPer1MTokens: 10,
-    longContextOutputPer1MTokens: 37.5,
-    longContextCacheReadPer1MTokens: 1.0,
-    longContextCacheWritePer1MTokens: 12.5,
   },
   // Claude Opus 4.6
   "claude-opus-4-6": {
@@ -53,11 +46,6 @@ export const anthropicPricing: ProviderPricing = {
     outputPer1MTokens: 25,
     cacheReadPer1MTokens: 0.5,
     cacheWritePer1MTokens: 6.25,
-    longContextThreshold: 200000,
-    longContextInputPer1MTokens: 10,
-    longContextOutputPer1MTokens: 37.5,
-    longContextCacheReadPer1MTokens: 1.0,
-    longContextCacheWritePer1MTokens: 12.5,
   },
   // Claude Sonnet 4.6
   "claude-sonnet-4-6": {
@@ -65,11 +53,6 @@ export const anthropicPricing: ProviderPricing = {
     outputPer1MTokens: 15,
     cacheReadPer1MTokens: 0.3,
     cacheWritePer1MTokens: 3.75,
-    longContextThreshold: 200000,
-    longContextInputPer1MTokens: 6,
-    longContextOutputPer1MTokens: 22.5,
-    longContextCacheReadPer1MTokens: 0.6,
-    longContextCacheWritePer1MTokens: 7.5,
   },
   // Claude Opus 4.5
   "claude-opus-4-5": {
