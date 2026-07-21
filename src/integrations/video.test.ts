@@ -25,7 +25,7 @@ describe("calculateVideoCost", () => {
       model: "veo-3.0-fast-generate-001",
       duration: 10,
     });
-    expect(cost.totalCost).toBeCloseTo(1.5, 9); // 10 * 0.15
+    expect(cost.totalCost).toBeCloseTo(1, 9); // 10 * 0.10 (720p rate)
   });
 
   it("uses flat per-video pricing when no per-second rate", () => {

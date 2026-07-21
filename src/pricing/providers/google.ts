@@ -11,6 +11,19 @@ import type { ProviderPricing } from "../types";
 // Audio rates and cache storage rates: caller must supply audioInputTokens /
 // audioOutputTokens / cacheStorageTokenHours to engage these line items.
 export const googlePricing: ProviderPricing = {
+  // Gemini 3.6 Flash - newest Flash flagship
+  // Input: $1.50/1M, Output (incl. thinking): $7.50/1M
+  // Cache read: $0.15/1M, Cache storage: $1.00/1M/hour
+  // Grounding: $14/1k Search and Maps (5k free/month shared across Gemini 3)
+  "gemini-3.6-flash": {
+    inputPer1MTokens: 1.5,
+    outputPer1MTokens: 7.5,
+    cacheReadPer1MTokens: 0.15,
+    cacheStoragePer1MTokensPerHour: 1,
+    reasoningPer1MTokens: 7.5,
+    webSearchPer1kRequests: 14,
+    googleMapsPer1kRequests: 14,
+  },
   // Gemini 3.1 Pro Preview - with long context pricing
   // Grounding: Gemini 3 family shares 5,000 free/month, then $14/1k for both Search and Maps
   // Output price includes thinking tokens. Cache storage: $4.50/1M tokens/hour
@@ -147,6 +160,31 @@ export const googlePricing: ProviderPricing = {
     reasoningPer1MTokens: 9,
     webSearchPer1kRequests: 14,
     googleMapsPer1kRequests: 14,
+  },
+  // Gemini 3.5 Flash-Lite - cost-efficient GA model
+  // Input: $0.30/1M (text/image/video/audio — single rate), Output (incl. thinking): $2.50/1M
+  // Cache read: $0.03/1M, Cache storage: $1.00/1M/hour
+  // Grounding: $14/1k Search and Maps (5k free/month shared across Gemini 3)
+  "gemini-3.5-flash-lite": {
+    inputPer1MTokens: 0.3,
+    audioInputPer1MTokens: 0.3,
+    outputPer1MTokens: 2.5,
+    cacheReadPer1MTokens: 0.03,
+    cacheStoragePer1MTokensPerHour: 1,
+    reasoningPer1MTokens: 2.5,
+    webSearchPer1kRequests: 14,
+    googleMapsPer1kRequests: 14,
+  },
+  // Gemini Omni Flash Preview - video generation/editing model
+  // Input: $1.50/1M (text/image/video/audio). Text output: $9/1M (incl. thinking)
+  // Video output: $17.50/1M tokens at 5,792 tokens per second of 720p video
+  // ≈ $0.10 per second — billed here via videoGenerationPerSecond
+  "gemini-omni-flash-preview": {
+    inputPer1MTokens: 1.5,
+    audioInputPer1MTokens: 1.5,
+    outputPer1MTokens: 9,
+    reasoningPer1MTokens: 9,
+    videoGenerationPerSecond: 0.1,
   },
   // Gemini 3.1 Flash Image Preview - Native image generation (grounding: $14/1k, no Maps)
   // Input: $0.50/1M tokens (text/image), Text+thinking output: $3/1M, Image output: $60/1M
@@ -514,10 +552,28 @@ export const googlePricing: ProviderPricing = {
     outputPer1MTokens: 21,
     audioOutputPer1MTokens: 21,
   },
-  // Gemini Embedding 2 (GA 2026-04-22) - text embeddings ($0.20/1M input)
+  // Gemini Embedding 2 (GA 2026-04-22) - multimodal embeddings
+  // Text: $0.20/1M. Image: $0.45/1M ($0.00012/image). Audio: $6.50/1M
+  // ($0.00016/sec). Video: $12.00/1M ($0.00079/frame).
   "gemini-embedding-2": {
     inputPer1MTokens: 0.2,
     outputPer1MTokens: 0,
+    imageInputPer1MTokens: 0.45,
+    audioInputPer1MTokens: 6.5,
+    videoInputPer1MTokens: 12,
+  },
+  // Gemini Embedding (text-only) - $0.15/1M input
+  "gemini-embedding-001": {
+    inputPer1MTokens: 0.15,
+    outputPer1MTokens: 0,
+  },
+  // Gemini 2.5 Computer Use Preview - browser control agents
+  "gemini-2.5-computer-use-preview-10-2025": {
+    inputPer1MTokens: 1.25,
+    outputPer1MTokens: 10,
+    longContextThreshold: 200000,
+    longContextInputPer1MTokens: 2.5,
+    longContextOutputPer1MTokens: 15,
   },
   // Gemini Robotics ER 1.6 Preview
   "gemini-robotics-er-1.6-preview": {
@@ -557,9 +613,18 @@ export const googlePricing: ProviderPricing = {
   "veo-3.0-fast-generate-001": {
     inputPer1MTokens: 0,
     outputPer1MTokens: 0,
-    videoGenerationPerSecond: 0.15,
+    videoGenerationPerSecond: 0.1, // 720p; $0.12 1080p, $0.30 4k
   },
+  // Veo 3.1 — Standard: $0.40/s (720p/1080p), $0.60/s (4k)
+  // Fast: $0.10/s (720p), $0.12/s (1080p), $0.30/s (4k)
+  // Lite: $0.05/s (720p), $0.08/s (1080p); 4k not supported
+  // Defaults below are the 720p rates.
   "veo-3.1-generate-001": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    videoGenerationPerSecond: 0.4, // includes audio
+  },
+  "veo-3.1-generate-preview": {
     inputPer1MTokens: 0,
     outputPer1MTokens: 0,
     videoGenerationPerSecond: 0.4, // includes audio
@@ -567,8 +632,19 @@ export const googlePricing: ProviderPricing = {
   "veo-3.1-fast-generate-001": {
     inputPer1MTokens: 0,
     outputPer1MTokens: 0,
-    videoGenerationPerSecond: 0.15,
+    videoGenerationPerSecond: 0.1,
   },
-  // TODO: Music generation (Lyria 2 — $0.06 per 30 seconds) needs a new
-  // per-duration music pricing type; not yet a first-class AI SDK modality.
+  "veo-3.1-fast-generate-preview": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    videoGenerationPerSecond: 0.1,
+  },
+  "veo-3.1-lite-generate-preview": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    videoGenerationPerSecond: 0.05,
+  },
+  // TODO: Music generation (Lyria 3 — lyria-3-clip-preview $0.04/song 30s,
+  // lyria-3-pro-preview $0.08/song full) needs a per-request music pricing
+  // type; not yet a first-class AI SDK modality.
 };
