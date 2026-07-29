@@ -78,6 +78,10 @@ export const openrouterPricing: ProviderPricing = {
     cacheReadPer1MTokens: 2,
     webSearchPer1kRequests: 10,
   },
+  "moonshotai/kimi-k2.7-code": {
+    inputPer1MTokens: 0.71,
+    outputPer1MTokens: 3.5,
+  },
   "moonshotai/kimi-k3": {
     inputPer1MTokens: 3,
     outputPer1MTokens: 15,

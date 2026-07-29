@@ -11,6 +11,13 @@ export const moonshotPricing: ProviderPricing = {
     cacheReadPer1MTokens: 0.3,
     reasoningPer1MTokens: 15,
   },
+  // Kimi K2.7 Code — agentic coding model, 256K context
+  // $0.95/$4.00 per 1M, cache hit $0.30; batch = 60% of real-time rate
+  "kimi-k2.7-code": {
+    inputPer1MTokens: 0.95,
+    outputPer1MTokens: 4,
+    cacheReadPer1MTokens: 0.3,
+  },
   // Kimi K2.6 (native Moonshot API id)
   "kimi-k2.6": {
     inputPer1MTokens: 0.75,
