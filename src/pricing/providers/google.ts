@@ -349,7 +349,7 @@ export const googlePricing: ProviderPricing = {
   "gemini-2.0-flash": {
     inputPer1MTokens: 0.1,
     outputPer1MTokens: 0.4,
-    cacheReadPer1MTokens: 0.01,
+    cacheReadPer1MTokens: 0.025,
     reasoningPer1MTokens: 0.4,
     webSearchPer1kRequests: 14,
     googleMapsPer1kRequests: 7,
@@ -575,7 +575,19 @@ export const googlePricing: ProviderPricing = {
     longContextInputPer1MTokens: 2.5,
     longContextOutputPer1MTokens: 15,
   },
-  // Gemini Robotics ER 1.6 Preview
+  // Gemini Robotics ER 2 Preview (2026-07-30; replaces ER 1.6)
+  "gemini-robotics-er-2-preview": {
+    inputPer1MTokens: 2,
+    outputPer1MTokens: 10,
+    cacheReadPer1MTokens: 0.2,
+    cacheStoragePer1MTokensPerHour: 1,
+  },
+  // Gemini Robotics ER 2 Streaming Preview (2026-07-30; no caching)
+  "gemini-robotics-er-2-streaming-preview": {
+    inputPer1MTokens: 2,
+    outputPer1MTokens: 10,
+  },
+  // Gemini Robotics ER 1.6 Preview (shutdown 2026-08-31)
   "gemini-robotics-er-1.6-preview": {
     inputPer1MTokens: 1,
     audioInputPer1MTokens: 2,
