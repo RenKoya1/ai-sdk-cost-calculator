@@ -1,27 +1,50 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://openai.com/api/pricing/ (via pricepertoken.com 2026)
+// Source: https://developers.openai.com/api/docs/pricing (2026-08-11)
 export const openaiPricing: ProviderPricing = {
-  // GPT-5.6 Series — GA 2026-07-09 (preview 2026-06-26). 1M context, no
-  // long-context premium. Cache reads 90% off; cache writes 1.25x input
-  // (explicit opt-in caching, min 30-minute TTL).
+  // GPT-5.6 Series — GA 2026-07-09 (preview 2026-06-26). 1M context with a
+  // >272K-input long-context premium (2x input / 1.5x output on the whole
+  // request). Terra/Luna price cuts effective 2026-07-30. Cache reads 90% off;
+  // cache writes 1.25x input (explicit opt-in caching, min 30-minute TTL).
   "gpt-5.6-sol": {
     inputPer1MTokens: 5,
     outputPer1MTokens: 30,
     cacheReadPer1MTokens: 0.5,
     cacheWritePer1MTokens: 6.25,
+    longContextThreshold: 272000,
+    longContextInputPer1MTokens: 10,
+    longContextOutputPer1MTokens: 45,
+    longContextCacheReadPer1MTokens: 1,
+    longContextCacheWritePer1MTokens: 12.5,
   },
   "gpt-5.6-terra": {
-    inputPer1MTokens: 2.5,
-    outputPer1MTokens: 15,
-    cacheReadPer1MTokens: 0.25,
-    cacheWritePer1MTokens: 3.125,
+    inputPer1MTokens: 2,
+    outputPer1MTokens: 12,
+    cacheReadPer1MTokens: 0.2,
+    cacheWritePer1MTokens: 2.5,
+    longContextThreshold: 272000,
+    longContextInputPer1MTokens: 4,
+    longContextOutputPer1MTokens: 18,
+    longContextCacheReadPer1MTokens: 0.4,
+    longContextCacheWritePer1MTokens: 5,
   },
   "gpt-5.6-luna": {
-    inputPer1MTokens: 1,
-    outputPer1MTokens: 6,
-    cacheReadPer1MTokens: 0.1,
-    cacheWritePer1MTokens: 1.25,
+    inputPer1MTokens: 0.2,
+    outputPer1MTokens: 1.2,
+    cacheReadPer1MTokens: 0.02,
+    cacheWritePer1MTokens: 0.25,
+    longContextThreshold: 272000,
+    longContextInputPer1MTokens: 0.4,
+    longContextOutputPer1MTokens: 1.8,
+    longContextCacheReadPer1MTokens: 0.04,
+    longContextCacheWritePer1MTokens: 0.5,
+  },
+  // GPT-5.6 Cyber — approval-gated offensive/defensive security (2026-08-07)
+  "gpt-5.6-cyber": {
+    inputPer1MTokens: 12.5,
+    outputPer1MTokens: 75,
+    cacheReadPer1MTokens: 1.25,
+    cacheWritePer1MTokens: 15.625,
   },
   // GPT-5.5 Series
   "gpt-5.5": {
@@ -94,6 +117,13 @@ export const openaiPricing: ProviderPricing = {
     cacheReadPer1MTokens: 0.005,
   },
   // GPT-5 Chat Latest variants
+  // chat-latest — generic alias for the latest ChatGPT Instant model
+  // (snapshot updated 2026-08-06; currently gpt-5.5-chat rates)
+  "chat-latest": {
+    inputPer1MTokens: 5,
+    outputPer1MTokens: 30,
+    cacheReadPer1MTokens: 0.5,
+  },
   "gpt-5.5-chat-latest": {
     inputPer1MTokens: 5,
     outputPer1MTokens: 30,
@@ -291,6 +321,24 @@ export const openaiPricing: ProviderPricing = {
     outputPer1MTokens: 1.5,
   },
   // GPT Realtime (audio streaming)
+  // gpt-realtime-2.1 / -mini (2026-07-06): text 4/24 (mini 0.6/2.4),
+  // audio 32/64 (mini 10/20), image input 5 (mini 0.8)
+  "gpt-realtime-2.1": {
+    inputPer1MTokens: 4,
+    outputPer1MTokens: 24,
+    cacheReadPer1MTokens: 0.4,
+    audioInputPer1MTokens: 32,
+    audioOutputPer1MTokens: 64,
+    imageInputPer1MTokens: 5,
+  },
+  "gpt-realtime-2.1-mini": {
+    inputPer1MTokens: 0.6,
+    outputPer1MTokens: 2.4,
+    cacheReadPer1MTokens: 0.06,
+    audioInputPer1MTokens: 10,
+    audioOutputPer1MTokens: 20,
+    imageInputPer1MTokens: 0.8,
+  },
   // gpt-realtime-2 (2026-05-07): text $4/$24, audio $32/$64, cached $0.40
   "gpt-realtime-2": {
     inputPer1MTokens: 4,
@@ -303,25 +351,41 @@ export const openaiPricing: ProviderPricing = {
     inputPer1MTokens: 4,
     outputPer1MTokens: 16,
     cacheReadPer1MTokens: 0.4,
+    audioInputPer1MTokens: 32,
+    audioOutputPer1MTokens: 64,
   },
   "gpt-realtime": {
     inputPer1MTokens: 4,
     outputPer1MTokens: 16,
     cacheReadPer1MTokens: 0.4,
+    audioInputPer1MTokens: 32,
+    audioOutputPer1MTokens: 64,
   },
   "gpt-realtime-mini": {
     inputPer1MTokens: 0.6,
     outputPer1MTokens: 2.4,
     cacheReadPer1MTokens: 0.06,
+    audioInputPer1MTokens: 10,
+    audioOutputPer1MTokens: 20,
   },
   // GPT Audio
+  "gpt-audio-1.5": {
+    inputPer1MTokens: 2.5,
+    outputPer1MTokens: 10,
+    audioInputPer1MTokens: 32,
+    audioOutputPer1MTokens: 64,
+  },
   "gpt-audio": {
     inputPer1MTokens: 2.5,
     outputPer1MTokens: 10,
+    audioInputPer1MTokens: 32,
+    audioOutputPer1MTokens: 64,
   },
   "gpt-audio-mini": {
     inputPer1MTokens: 0.6,
     outputPer1MTokens: 2.4,
+    audioInputPer1MTokens: 10,
+    audioOutputPer1MTokens: 20,
   },
   // Computer Use Preview
   "computer-use-preview": {
@@ -531,8 +595,28 @@ export const openaiPricing: ProviderPricing = {
     audioOutputPer1MTokens: 12,
   },
 
-  // Transcription. whisper-1 bills per minute of audio (stable since 2023);
+  // Transcription. Per-minute models bill on audio duration;
   // gpt-4o-transcribe models bill per token (audio in + text out).
+  "gpt-transcribe": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    transcriptionPerMinute: 0.0045,
+  },
+  "gpt-live-transcribe": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    transcriptionPerMinute: 0.017,
+  },
+  "gpt-realtime-whisper": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    transcriptionPerMinute: 0.017,
+  },
+  "gpt-realtime-translate": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    transcriptionPerMinute: 0.034,
+  },
   "whisper-1": {
     inputPer1MTokens: 0,
     outputPer1MTokens: 0,
@@ -543,9 +627,27 @@ export const openaiPricing: ProviderPricing = {
     outputPer1MTokens: 10,
     audioInputPer1MTokens: 6,
   },
+  "gpt-4o-transcribe-diarize": {
+    inputPer1MTokens: 2.5,
+    outputPer1MTokens: 10,
+    audioInputPer1MTokens: 6,
+  },
   "gpt-4o-mini-transcribe": {
     inputPer1MTokens: 1.25,
     outputPer1MTokens: 5,
     audioInputPer1MTokens: 3,
+  },
+
+  // Sora video generation (per second; sora-2-pro base rate is 720p —
+  // 1024p $0.50/s, 1080p $0.70/s not representable per-resolution)
+  "sora-2": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    videoGenerationPerSecond: 0.1,
+  },
+  "sora-2-pro": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    videoGenerationPerSecond: 0.3,
   },
 };
