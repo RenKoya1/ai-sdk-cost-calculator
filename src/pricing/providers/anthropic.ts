@@ -26,12 +26,13 @@ export const anthropicPricing: ProviderPricing = {
     cacheReadPer1MTokens: 0.5,
     cacheWritePer1MTokens: 6.25,
   },
-  // Claude Sonnet 5 — standard $3/$15 (intro $2/$10 through 2026-08-31)
+  // Claude Sonnet 5 — $2/$10 made permanent (announced 2026-08-11; formerly
+  // intro pricing through 2026-08-31)
   "claude-sonnet-5": {
-    inputPer1MTokens: 3,
-    outputPer1MTokens: 15,
-    cacheReadPer1MTokens: 0.3,
-    cacheWritePer1MTokens: 3.75,
+    inputPer1MTokens: 2,
+    outputPer1MTokens: 10,
+    cacheReadPer1MTokens: 0.2,
+    cacheWritePer1MTokens: 2.5,
   },
   // Claude Opus 4.7
   "claude-opus-4-7": {
