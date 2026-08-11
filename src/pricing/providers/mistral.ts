@@ -1,15 +1,21 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://mistral.ai/pricing, https://pricepertoken.com (Apr 2026)
+// Source: https://mistral.ai/pricing/api, https://docs.mistral.ai (2026-08-11)
+// Cached input: official "-90% on input tokens" rule → cacheRead = 10% of
+// input price, applied to current-generation models on the pricing page.
+// "-latest" aliases repointed 2026: medium → Medium 3.5 (2604),
+// ministral → Ministral 3 family, devstral → Devstral 2.
 export const mistralPricing: ProviderPricing = {
-  // Mistral Large
+  // Mistral Large (Large 3 = 2512)
   "mistral-large-latest": {
     inputPer1MTokens: 0.5,
     outputPer1MTokens: 1.5,
+    cacheReadPer1MTokens: 0.05,
   },
   "mistral-large-2512": {
     inputPer1MTokens: 0.5,
     outputPer1MTokens: 1.5,
+    cacheReadPer1MTokens: 0.05,
   },
   "mistral-large-2411": {
     inputPer1MTokens: 2,
@@ -18,16 +24,19 @@ export const mistralPricing: ProviderPricing = {
   "mistral-large": {
     inputPer1MTokens: 0.5,
     outputPer1MTokens: 1.5,
+    cacheReadPer1MTokens: 0.05,
   },
-  // Mistral Medium (AI SDK uses date-stamped IDs: 2508, 2505)
+  // Mistral Medium — "-latest" now points to Medium 3.5 (2604): $1.5/$7.5
   "mistral-medium-latest": {
-    inputPer1MTokens: 0.4,
-    outputPer1MTokens: 2,
+    inputPer1MTokens: 1.5,
+    outputPer1MTokens: 7.5,
+    cacheReadPer1MTokens: 0.15,
   },
   // Mistral Medium 3.5 (Apr 2026)
   "mistral-medium-2604": {
     inputPer1MTokens: 1.5,
     outputPer1MTokens: 7.5,
+    cacheReadPer1MTokens: 0.15,
   },
   "mistral-medium-2508": {
     inputPer1MTokens: 0.4,
@@ -45,14 +54,16 @@ export const mistralPricing: ProviderPricing = {
     inputPer1MTokens: 0.4,
     outputPer1MTokens: 2,
   },
-  // Mistral Small
+  // Mistral Small (Small 4 = 2603)
   "mistral-small-latest": {
     inputPer1MTokens: 0.15,
     outputPer1MTokens: 0.6,
+    cacheReadPer1MTokens: 0.015,
   },
   "mistral-small-2603": {
     inputPer1MTokens: 0.15,
     outputPer1MTokens: 0.6,
+    cacheReadPer1MTokens: 0.015,
   },
   "mistral-small-3.2-24b-instruct": {
     inputPer1MTokens: 0.075,
@@ -70,30 +81,40 @@ export const mistralPricing: ProviderPricing = {
     inputPer1MTokens: 0.1,
     outputPer1MTokens: 0.3,
   },
-  // Ministral
+  // Ministral — "-latest" now points to Ministral 3 family (2512 rates)
   "ministral-3b-latest": {
-    inputPer1MTokens: 0.04,
-    outputPer1MTokens: 0.04,
+    inputPer1MTokens: 0.1,
+    outputPer1MTokens: 0.1,
+    cacheReadPer1MTokens: 0.01,
   },
   "ministral-3b-2512": {
     inputPer1MTokens: 0.1,
     outputPer1MTokens: 0.1,
+    cacheReadPer1MTokens: 0.01,
   },
   "ministral-3b": {
     inputPer1MTokens: 0.04,
     outputPer1MTokens: 0.04,
   },
   "ministral-8b-latest": {
-    inputPer1MTokens: 0.1,
-    outputPer1MTokens: 0.1,
+    inputPer1MTokens: 0.15,
+    outputPer1MTokens: 0.15,
+    cacheReadPer1MTokens: 0.015,
   },
   "ministral-8b-2512": {
     inputPer1MTokens: 0.15,
     outputPer1MTokens: 0.15,
+    cacheReadPer1MTokens: 0.015,
+  },
+  "ministral-14b-latest": {
+    inputPer1MTokens: 0.2,
+    outputPer1MTokens: 0.2,
+    cacheReadPer1MTokens: 0.02,
   },
   "ministral-14b-2512": {
     inputPer1MTokens: 0.2,
     outputPer1MTokens: 0.2,
+    cacheReadPer1MTokens: 0.02,
   },
   "ministral-8b": {
     inputPer1MTokens: 0.1,
@@ -103,25 +124,40 @@ export const mistralPricing: ProviderPricing = {
   "codestral-latest": {
     inputPer1MTokens: 0.3,
     outputPer1MTokens: 0.9,
+    cacheReadPer1MTokens: 0.03,
   },
   "codestral-2508": {
     inputPer1MTokens: 0.3,
     outputPer1MTokens: 0.9,
+    cacheReadPer1MTokens: 0.03,
   },
-  // Devstral (code agent)
+  // Devstral (code agent) — official IDs now devstral-*-latest (Devstral 2)
+  "devstral-medium-latest": {
+    inputPer1MTokens: 0.4,
+    outputPer1MTokens: 2,
+    cacheReadPer1MTokens: 0.04,
+  },
   "devstral-medium": {
     inputPer1MTokens: 0.4,
     outputPer1MTokens: 2,
+    cacheReadPer1MTokens: 0.04,
   },
   "devstral-2512": {
     inputPer1MTokens: 0.4,
     outputPer1MTokens: 0.9,
   },
-  "devstral-small": {
-    inputPer1MTokens: 0.07,
-    outputPer1MTokens: 0.28,
+  // Devstral Small 2: $0.07/$0.28 → $0.1/$0.3
+  "devstral-small-latest": {
+    inputPer1MTokens: 0.1,
+    outputPer1MTokens: 0.3,
+    cacheReadPer1MTokens: 0.01,
   },
-  // Pixtral / Vision
+  "devstral-small": {
+    inputPer1MTokens: 0.1,
+    outputPer1MTokens: 0.3,
+    cacheReadPer1MTokens: 0.01,
+  },
+  // Pixtral / Vision (no longer on official pricing page — legacy rates)
   "pixtral-large-latest": {
     inputPer1MTokens: 2,
     outputPer1MTokens: 6,
@@ -139,10 +175,38 @@ export const mistralPricing: ProviderPricing = {
     inputPer1MTokens: 0.1,
     outputPer1MTokens: 0.3,
   },
+  // Voxtral TTS: $0.016 per 1k characters = $16 per 1M characters
+  "voxtral-mini-tts-latest": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    speechPer1MCharacters: 16,
+  },
+  "voxtral-tts-2603": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    speechPer1MCharacters: 16,
+  },
+  // Voxtral Mini Transcribe 2: $0.003/min (batch) / $0.006/min (realtime)
+  "voxtral-mini-latest": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    transcriptionPerMinute: 0.003,
+  },
+  "voxtral-mini-2602": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    transcriptionPerMinute: 0.003,
+  },
+  "voxtral-mini-transcribe-realtime-2602": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    transcriptionPerMinute: 0.006,
+  },
   // Magistral (reasoning) — AI SDK uses date-stamped IDs (2506, 2507)
   "magistral-small-latest": {
     inputPer1MTokens: 0.5,
     outputPer1MTokens: 1.5,
+    cacheReadPer1MTokens: 0.05,
     reasoningPer1MTokens: 1.5,
   },
   "magistral-small-2507": {
@@ -158,6 +222,7 @@ export const mistralPricing: ProviderPricing = {
   "magistral-medium-latest": {
     inputPer1MTokens: 2,
     outputPer1MTokens: 5,
+    cacheReadPer1MTokens: 0.2,
     reasoningPer1MTokens: 5,
   },
   "magistral-medium-2507": {

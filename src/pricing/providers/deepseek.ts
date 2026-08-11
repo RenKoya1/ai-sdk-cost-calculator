@@ -1,7 +1,9 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://api-docs.deepseek.com/quick_start/pricing (Jun 2026)
+// Source: https://api-docs.deepseek.com/quick_start/pricing (verified 2026-08-11)
 // DeepSeek uses cache hit/miss pricing model
+// NOTE: official docs warn of a "significant" upcoming price increase
+// (no rates/date announced as of 2026-08-11) — re-verify before relying.
 export const deepseekPricing: ProviderPricing = {
   // DeepSeek V4 - Latest generation (1M context; thinking and non-thinking same price)
   "deepseek-v4-flash": {
