@@ -1,11 +1,12 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://api-docs.deepseek.com/quick_start/pricing (verified 2026-08-11)
+// Source: https://api-docs.deepseek.com/quick_start/pricing (verified 2026-08-12)
 // DeepSeek uses cache hit/miss pricing model
 // NOTE: official docs warn of a "significant" upcoming price increase
-// (no rates/date announced as of 2026-08-11) — re-verify before relying.
+// (no rates/date announced as of 2026-08-12) — re-verify before relying.
 export const deepseekPricing: ProviderPricing = {
-  // DeepSeek V4 - Latest generation (1M context; thinking and non-thinking same price)
+  // DeepSeek V4 - only models on the official page (1M context, 384K max output;
+  // thinking and non-thinking same price). flash snapshot: DeepSeek-V4-Flash-0731.
   "deepseek-v4-flash": {
     inputPer1MTokens: 0.14,
     outputPer1MTokens: 0.28,
@@ -16,7 +17,8 @@ export const deepseekPricing: ProviderPricing = {
     outputPer1MTokens: 0.87,
     cacheReadPer1MTokens: 0.003625,
   },
-  // deepseek-chat / deepseek-reasoner alias deepseek-v4-flash until retirement 2026-07-24
+  // deepseek-chat / deepseek-reasoner: retired 2026-07-24 and off the official page;
+  // kept as legacy aliases at deepseek-v4-flash rates for old call sites
   "deepseek-chat": {
     inputPer1MTokens: 0.14,
     outputPer1MTokens: 0.28,
@@ -37,7 +39,7 @@ export const deepseekPricing: ProviderPricing = {
     outputPer1MTokens: 0.42,
     cacheReadPer1MTokens: 0.028,
   },
-  // DeepSeek Reasoner - now aliases deepseek-v4-flash thinking mode (until 2026-07-24)
+  // DeepSeek Reasoner - legacy alias for deepseek-v4-flash thinking mode (retired 2026-07-24)
   "deepseek-reasoner": {
     inputPer1MTokens: 0.14,
     outputPer1MTokens: 0.28,
