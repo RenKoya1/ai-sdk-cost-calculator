@@ -9,6 +9,24 @@ import type { ProviderPricing } from "../types";
 // - Collections Search: $2.50
 // - View Image/Video: Token-based only (no additional charge)
 export const xaiPricing: ProviderPricing = {
+  // Grok 4.6 — flagship since 2026-08 (500K context). Cache read $0.50, higher
+  // than Grok 4.5's $0.30; >=200K-token requests bill 2x input / 2x output.
+  // Source: docs.x.ai/developers/grok-4-6, docs.x.ai/developers/pricing (2026-08-13).
+  // No fast variant or -latest alias on the models page as of 2026-08-13.
+  "grok-4.6": {
+    inputPer1MTokens: 2,
+    outputPer1MTokens: 6,
+    cacheReadPer1MTokens: 0.5,
+    longContextThreshold: 200000,
+    longContextInputPer1MTokens: 4,
+    longContextOutputPer1MTokens: 12,
+    longContextCacheReadPer1MTokens: 1,
+    webSearchPer1kRequests: 5,
+    xSearchPer1kRequests: 5,
+    codeExecutionPer1kRequests: 5,
+    documentSearchPer1kRequests: 5,
+    collectionsSearchPer1kRequests: 2.5,
+  },
   // Grok 4.5 — flagship since 2026-07-08. Cache read cut to $0.30 (was $0.50);
   // >200K-token requests bill 2x input / 2x output (published 2026-08).
   "grok-4.5": {
