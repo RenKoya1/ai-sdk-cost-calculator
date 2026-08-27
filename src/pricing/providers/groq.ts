@@ -1,18 +1,23 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://groq.com/pricing (Apr 2026)
+// Sources: https://groq.com/pricing (Apr 2026),
+// https://ai-sdk.dev/providers/ai-sdk-providers/groq (Aug 2026)
 // Cache hits = 50% of input price (where applicable)
+// The AI SDK's provider-executed browser search is currently free during beta
+// and is supported only by the two GPT-OSS models below.
 export const groqPricing: ProviderPricing = {
   // OpenAI GPT-OSS via Groq
   "openai/gpt-oss-20b": {
     inputPer1MTokens: 0.075,
     outputPer1MTokens: 0.3,
     cacheReadPer1MTokens: 0.0375,
+    webSearchPer1kRequests: 0,
   },
   "openai/gpt-oss-120b": {
     inputPer1MTokens: 0.15,
     outputPer1MTokens: 0.6,
     cacheReadPer1MTokens: 0.075,
+    webSearchPer1kRequests: 0,
   },
   // Llama 4
   "meta-llama/llama-4-scout-17b-16e-instruct": {

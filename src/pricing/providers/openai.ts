@@ -1,21 +1,39 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://developers.openai.com/api/docs/pricing (2026-08-11)
+// Source: https://developers.openai.com/api/docs/pricing (2026-08-27)
+// The Responses API native web-search tool is $10/1k calls for supported
+// models, plus search-content tokens at the model's input-token rate.
+const nativeWebSearch = { webSearchPer1kRequests: 10 } as const;
+
 export const openaiPricing: ProviderPricing = {
   // GPT-5.6 Series — GA 2026-07-09 (preview 2026-06-26). 1M context with a
   // >272K-input long-context premium (2x input / 1.5x output on the whole
   // request). Terra/Luna price cuts effective 2026-07-30. Cache reads 90% off;
   // cache writes 1.25x input (explicit opt-in caching, min 30-minute TTL).
   "gpt-5.6-sol": {
-    inputPer1MTokens: 5,
-    outputPer1MTokens: 30,
-    cacheReadPer1MTokens: 0.5,
-    cacheWritePer1MTokens: 6.25,
+    inputPer1MTokens: 4,
+    outputPer1MTokens: 20,
+    cacheReadPer1MTokens: 0.4,
+    cacheWritePer1MTokens: 5,
     longContextThreshold: 272000,
-    longContextInputPer1MTokens: 10,
-    longContextOutputPer1MTokens: 45,
-    longContextCacheReadPer1MTokens: 1,
-    longContextCacheWritePer1MTokens: 12.5,
+    longContextInputPer1MTokens: 8,
+    longContextOutputPer1MTokens: 30,
+    longContextCacheReadPer1MTokens: 0.8,
+    longContextCacheWritePer1MTokens: 10,
+    ...nativeWebSearch,
+  },
+  // Official alias for GPT-5.6 Sol.
+  "gpt-5.6": {
+    inputPer1MTokens: 4,
+    outputPer1MTokens: 20,
+    cacheReadPer1MTokens: 0.4,
+    cacheWritePer1MTokens: 5,
+    longContextThreshold: 272000,
+    longContextInputPer1MTokens: 8,
+    longContextOutputPer1MTokens: 30,
+    longContextCacheReadPer1MTokens: 0.8,
+    longContextCacheWritePer1MTokens: 10,
+    ...nativeWebSearch,
   },
   "gpt-5.6-terra": {
     inputPer1MTokens: 2,
@@ -27,6 +45,7 @@ export const openaiPricing: ProviderPricing = {
     longContextOutputPer1MTokens: 18,
     longContextCacheReadPer1MTokens: 0.4,
     longContextCacheWritePer1MTokens: 5,
+    ...nativeWebSearch,
   },
   "gpt-5.6-luna": {
     inputPer1MTokens: 0.2,
@@ -38,6 +57,7 @@ export const openaiPricing: ProviderPricing = {
     longContextOutputPer1MTokens: 1.8,
     longContextCacheReadPer1MTokens: 0.04,
     longContextCacheWritePer1MTokens: 0.5,
+    ...nativeWebSearch,
   },
   // GPT-5.6 Cyber — approval-gated offensive/defensive security (2026-08-07)
   "gpt-5.6-cyber": {
@@ -45,6 +65,27 @@ export const openaiPricing: ProviderPricing = {
     outputPer1MTokens: 75,
     cacheReadPer1MTokens: 1.25,
     cacheWritePer1MTokens: 15.625,
+    ...nativeWebSearch,
+  },
+  // Daybreak aliases currently route to GPT-5.6 Sol / Cyber.
+  "daybreak-blue-latest": {
+    inputPer1MTokens: 4,
+    outputPer1MTokens: 20,
+    cacheReadPer1MTokens: 0.4,
+    cacheWritePer1MTokens: 5,
+    longContextThreshold: 272000,
+    longContextInputPer1MTokens: 8,
+    longContextOutputPer1MTokens: 30,
+    longContextCacheReadPer1MTokens: 0.8,
+    longContextCacheWritePer1MTokens: 10,
+    ...nativeWebSearch,
+  },
+  "daybreak-red-latest": {
+    inputPer1MTokens: 12.5,
+    outputPer1MTokens: 75,
+    cacheReadPer1MTokens: 1.25,
+    cacheWritePer1MTokens: 15.625,
+    ...nativeWebSearch,
   },
   // GPT-5.5 Series
   "gpt-5.5": {
@@ -55,6 +96,7 @@ export const openaiPricing: ProviderPricing = {
     longContextInputPer1MTokens: 10,
     longContextOutputPer1MTokens: 45,
     longContextCacheReadPer1MTokens: 1.0,
+    ...nativeWebSearch,
   },
   "gpt-5.5-pro": {
     inputPer1MTokens: 30,
@@ -62,6 +104,7 @@ export const openaiPricing: ProviderPricing = {
     longContextThreshold: 272000,
     longContextInputPer1MTokens: 60,
     longContextOutputPer1MTokens: 270,
+    ...nativeWebSearch,
   },
   // GPT-5.4 Series
   "gpt-5.4": {
@@ -72,16 +115,19 @@ export const openaiPricing: ProviderPricing = {
     longContextInputPer1MTokens: 5.0,
     longContextOutputPer1MTokens: 22.5,
     longContextCacheReadPer1MTokens: 0.5,
+    ...nativeWebSearch,
   },
   "gpt-5.4-mini": {
     inputPer1MTokens: 0.75,
     outputPer1MTokens: 4.5,
     cacheReadPer1MTokens: 0.075,
+    ...nativeWebSearch,
   },
   "gpt-5.4-nano": {
     inputPer1MTokens: 0.20,
     outputPer1MTokens: 1.25,
     cacheReadPer1MTokens: 0.02,
+    ...nativeWebSearch,
   },
   "gpt-5.4-pro": {
     inputPer1MTokens: 30,
@@ -89,32 +135,38 @@ export const openaiPricing: ProviderPricing = {
     longContextThreshold: 272000,
     longContextInputPer1MTokens: 60,
     longContextOutputPer1MTokens: 270,
+    ...nativeWebSearch,
   },
   // GPT-5 Series
   "gpt-5.2": {
     inputPer1MTokens: 1.75,
     outputPer1MTokens: 14,
     cacheReadPer1MTokens: 0.175,
+    ...nativeWebSearch,
   },
   "gpt-5.1": {
     inputPer1MTokens: 1.25,
     outputPer1MTokens: 10,
     cacheReadPer1MTokens: 0.125,
+    ...nativeWebSearch,
   },
   "gpt-5": {
     inputPer1MTokens: 1.25,
     outputPer1MTokens: 10,
     cacheReadPer1MTokens: 0.125,
+    ...nativeWebSearch,
   },
   "gpt-5-mini": {
     inputPer1MTokens: 0.25,
     outputPer1MTokens: 2,
     cacheReadPer1MTokens: 0.025,
+    ...nativeWebSearch,
   },
   "gpt-5-nano": {
     inputPer1MTokens: 0.05,
     outputPer1MTokens: 0.4,
     cacheReadPer1MTokens: 0.005,
+    ...nativeWebSearch,
   },
   // GPT-5 Chat Latest variants
   // chat-latest — generic alias for the latest ChatGPT Instant model
@@ -123,6 +175,7 @@ export const openaiPricing: ProviderPricing = {
     inputPer1MTokens: 5,
     outputPer1MTokens: 30,
     cacheReadPer1MTokens: 0.5,
+    ...nativeWebSearch,
   },
   "gpt-5.5-chat-latest": {
     inputPer1MTokens: 5,
@@ -184,16 +237,19 @@ export const openaiPricing: ProviderPricing = {
   "gpt-5.2-pro": {
     inputPer1MTokens: 21,
     outputPer1MTokens: 168,
+    ...nativeWebSearch,
   },
   "gpt-5-pro": {
     inputPer1MTokens: 15,
     outputPer1MTokens: 120,
+    ...nativeWebSearch,
   },
   // GPT-5 Search
   "gpt-5-search-api": {
     inputPer1MTokens: 1.25,
     outputPer1MTokens: 10,
     cacheReadPer1MTokens: 0.125,
+    ...nativeWebSearch,
   },
   // GPT-4o (web search: $10/1k calls + tokens at model rate)
   "gpt-4o": {
@@ -217,11 +273,14 @@ export const openaiPricing: ProviderPricing = {
   "gpt-4o-2024-05-13": {
     inputPer1MTokens: 5,
     outputPer1MTokens: 15,
+    ...nativeWebSearch,
   },
-  // GPT-4o Search Preview
+  // Legacy non-reasoning web-search preview models: $25/1k calls; search
+  // content tokens are free rather than billed at the model input rate.
   "gpt-4o-search-preview": {
     inputPer1MTokens: 2.5,
     outputPer1MTokens: 10,
+    webSearchPer1kRequests: 25,
   },
   // GPT-4o Audio Preview
   "gpt-4o-audio-preview": {
@@ -257,6 +316,7 @@ export const openaiPricing: ProviderPricing = {
   "gpt-4o-mini-search-preview": {
     inputPer1MTokens: 0.15,
     outputPer1MTokens: 0.6,
+    webSearchPer1kRequests: 25,
   },
   "gpt-4o-mini-audio-preview": {
     inputPer1MTokens: 0.15,
@@ -286,7 +346,6 @@ export const openaiPricing: ProviderPricing = {
     outputPer1MTokens: 0.4,
     cacheReadPer1MTokens: 0.025,
     webSearchPer1kRequests: 10,
-    webSearchTokensPerRequest: 8000,
   },
   // GPT-4.5 Series
   "gpt-4.5-preview": {
@@ -427,6 +486,7 @@ export const openaiPricing: ProviderPricing = {
     outputPer1MTokens: 8,
     cacheReadPer1MTokens: 0.5,
     reasoningPer1MTokens: 8,
+    ...nativeWebSearch,
   },
   "o3-mini": {
     inputPer1MTokens: 1.1,
@@ -438,12 +498,14 @@ export const openaiPricing: ProviderPricing = {
     inputPer1MTokens: 20,
     outputPer1MTokens: 80,
     reasoningPer1MTokens: 80,
+    ...nativeWebSearch,
   },
   "o3-deep-research": {
     inputPer1MTokens: 10,
     outputPer1MTokens: 40,
     cacheReadPer1MTokens: 2.5,
     reasoningPer1MTokens: 40,
+    ...nativeWebSearch,
   },
   // o4-mini
   "o4-mini": {
@@ -451,12 +513,14 @@ export const openaiPricing: ProviderPricing = {
     outputPer1MTokens: 4.4,
     cacheReadPer1MTokens: 0.275,
     reasoningPer1MTokens: 4.4,
+    ...nativeWebSearch,
   },
   "o4-mini-deep-research": {
     inputPer1MTokens: 2,
     outputPer1MTokens: 8,
     cacheReadPer1MTokens: 0.5,
     reasoningPer1MTokens: 8,
+    ...nativeWebSearch,
   },
   // DALL-E 3
   "dall-e-3": {

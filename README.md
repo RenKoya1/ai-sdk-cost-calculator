@@ -209,6 +209,33 @@ console.log(cost.webSearchCost);   // $0.14 for 10 searches
 console.log(cost.googleMapsCost);  // $0.035 for 5 maps requests
 ```
 
+### Native Search Pricing
+
+Provider-executed web search is billed through the same `calculateCost()` path.
+The calculator adds the provider's per-request tool fee; search-content tokens
+reported in `usage` continue to use the model's normal token rates.
+
+| Provider / verified model family | One Web search | Other native search | Notes |
+| --- | ---: | ---: | --- |
+| OpenAI GPT-5.6/5.5/5.4/5, GPT-4o/4.1, supported o-series | $0.010 | — | Search-content tokens billed at model rates |
+| Anthropic Claude (all models in the native table) | $0.010 | — | Search-content tokens billed at model rates |
+| Google Gemini 3.x and Robotics ER | $0.014 | Maps $0.014 | Includes Gemini 3.5 Flash-Lite |
+| Google Gemini 2.5 | $0.035 | Maps $0.025 | Provider free allowance is not subtracted |
+| xAI searchable Grok models | $0.005 | X $0.005; file/collections $0.0025 | Includes Grok 4.3 |
+| Groq GPT-OSS 20B/120B | $0 | — | Browser Search is free during beta |
+| Moonshot Kimi K3/K2.7/K2.6/K2.5 | $0.005 | — | Successful calls only |
+| Perplexity Sonar defaults | $0.005 | Pro/Reasoning Pro $0.006 | Low-context default; higher tiers vary |
+
+OpenAI's legacy non-reasoning `*-search-preview` models use $0.025 per search.
+For the non-preview tool, GPT-4o-mini and GPT-4.1-mini also bill a fixed 8,000
+input-token block per search. Provider free tiers and monthly allowances are not
+subtracted automatically.
+
+Search tools whose price is selected per request rather than per model are not
+written into a model's fixed pricing record. This includes Groq Compound's
+Basic/Advanced choice, OpenRouter search-engine selection, and Vercel AI Gateway
+search tools; use `customPricing` when you need to pin one of those variants.
+
 ### Auto-Detection from Tool Calls
 
 Automatically detect web search and Google Maps usage from AI SDK results:

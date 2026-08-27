@@ -1,13 +1,15 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://docs.x.ai/developers/models, https://costgoat.com/pricing/grok-api (Aug 2026)
+// Source: https://docs.x.ai/developers/models, https://docs.x.ai/developers/pricing (Aug 2026)
 // Tool Pricing (per 1,000 calls):
 // - Web Search: $5
 // - X Search: $5
 // - Code Execution: $5
-// - Document Search: $5
-// - Collections Search: $2.50
+// - File Attachments (`attachment_search`): $10
+// - Collections Search (`collections_search` / `file_search`): $2.50
 // - View Image/Video: Token-based only (no additional charge)
+// `documentSearchPer1kRequests` follows the `file_search` rate because the
+// calculator classifies that Vercel AI SDK tool as document search.
 export const xaiPricing: ProviderPricing = {
   // Grok 4.6 — flagship since 2026-08 (500K context). Cache read $0.50, higher
   // than Grok 4.5's $0.30; >=200K-token requests bill 2x input / 2x output.
@@ -24,7 +26,7 @@ export const xaiPricing: ProviderPricing = {
     webSearchPer1kRequests: 5,
     xSearchPer1kRequests: 5,
     codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 5,
+    documentSearchPer1kRequests: 2.5,
     collectionsSearchPer1kRequests: 2.5,
   },
   // Grok 4.5 — flagship since 2026-07-08. Cache read cut to $0.30 (was $0.50);
@@ -40,7 +42,7 @@ export const xaiPricing: ProviderPricing = {
     webSearchPer1kRequests: 5,
     xSearchPer1kRequests: 5,
     codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 5,
+    documentSearchPer1kRequests: 2.5,
     collectionsSearchPer1kRequests: 2.5,
   },
   "grok-4.5-latest": {
@@ -54,7 +56,7 @@ export const xaiPricing: ProviderPricing = {
     webSearchPer1kRequests: 5,
     xSearchPer1kRequests: 5,
     codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 5,
+    documentSearchPer1kRequests: 2.5,
     collectionsSearchPer1kRequests: 2.5,
   },
   // grok-build-latest aliases Grok 4.5 (xAI's recommended coding model)
@@ -69,7 +71,7 @@ export const xaiPricing: ProviderPricing = {
     webSearchPer1kRequests: 5,
     xSearchPer1kRequests: 5,
     codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 5,
+    documentSearchPer1kRequests: 2.5,
     collectionsSearchPer1kRequests: 2.5,
   },
   // Grok 4.3 (1M context; >200K premium published 2026-08)
@@ -84,7 +86,7 @@ export const xaiPricing: ProviderPricing = {
     webSearchPer1kRequests: 5,
     xSearchPer1kRequests: 5,
     codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 5,
+    documentSearchPer1kRequests: 2.5,
     collectionsSearchPer1kRequests: 2.5,
   },
   "grok-4.3-latest": {
@@ -98,7 +100,7 @@ export const xaiPricing: ProviderPricing = {
     webSearchPer1kRequests: 5,
     xSearchPer1kRequests: 5,
     codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 5,
+    documentSearchPer1kRequests: 2.5,
     collectionsSearchPer1kRequests: 2.5,
   },
   // Grok 4.20 (1M context; >200K premium published 2026-08)
@@ -113,7 +115,7 @@ export const xaiPricing: ProviderPricing = {
     webSearchPer1kRequests: 5,
     xSearchPer1kRequests: 5,
     codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 5,
+    documentSearchPer1kRequests: 2.5,
     collectionsSearchPer1kRequests: 2.5,
   },
   "grok-4.20-0309-reasoning": {
@@ -127,7 +129,7 @@ export const xaiPricing: ProviderPricing = {
     webSearchPer1kRequests: 5,
     xSearchPer1kRequests: 5,
     codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 5,
+    documentSearchPer1kRequests: 2.5,
     collectionsSearchPer1kRequests: 2.5,
   },
   "grok-4.20-non-reasoning": {
@@ -141,7 +143,7 @@ export const xaiPricing: ProviderPricing = {
     webSearchPer1kRequests: 5,
     xSearchPer1kRequests: 5,
     codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 5,
+    documentSearchPer1kRequests: 2.5,
     collectionsSearchPer1kRequests: 2.5,
   },
   "grok-4.20-0309-non-reasoning": {
@@ -155,7 +157,7 @@ export const xaiPricing: ProviderPricing = {
     webSearchPer1kRequests: 5,
     xSearchPer1kRequests: 5,
     codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 5,
+    documentSearchPer1kRequests: 2.5,
     collectionsSearchPer1kRequests: 2.5,
   },
   "grok-4.20-multi-agent-0309": {
@@ -169,7 +171,7 @@ export const xaiPricing: ProviderPricing = {
     webSearchPer1kRequests: 5,
     xSearchPer1kRequests: 5,
     codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 5,
+    documentSearchPer1kRequests: 2.5,
     collectionsSearchPer1kRequests: 2.5,
   },
   "grok-4.20-multi-agent": {
@@ -183,7 +185,7 @@ export const xaiPricing: ProviderPricing = {
     webSearchPer1kRequests: 5,
     xSearchPer1kRequests: 5,
     codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 5,
+    documentSearchPer1kRequests: 2.5,
     collectionsSearchPer1kRequests: 2.5,
   },
   // Grok 4 - Flagship model (256K context, tools: $5/1k each)
@@ -194,7 +196,7 @@ export const xaiPricing: ProviderPricing = {
     webSearchPer1kRequests: 5,
     xSearchPer1kRequests: 5,
     codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 5,
+    documentSearchPer1kRequests: 2.5,
     collectionsSearchPer1kRequests: 2.5,
   },
   "grok-4-0709": {
@@ -204,7 +206,7 @@ export const xaiPricing: ProviderPricing = {
     webSearchPer1kRequests: 5,
     xSearchPer1kRequests: 5,
     codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 5,
+    documentSearchPer1kRequests: 2.5,
     collectionsSearchPer1kRequests: 2.5,
   },
   // Grok 4 Fast - Reasoning mode (2M context, tools: $5/1k each)
@@ -218,7 +220,7 @@ export const xaiPricing: ProviderPricing = {
     webSearchPer1kRequests: 5,
     xSearchPer1kRequests: 5,
     codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 5,
+    documentSearchPer1kRequests: 2.5,
     collectionsSearchPer1kRequests: 2.5,
   },
   // Grok 4 Fast - Non-reasoning mode (2M context, tools: $5/1k each)
@@ -232,7 +234,7 @@ export const xaiPricing: ProviderPricing = {
     webSearchPer1kRequests: 5,
     xSearchPer1kRequests: 5,
     codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 5,
+    documentSearchPer1kRequests: 2.5,
     collectionsSearchPer1kRequests: 2.5,
   },
   // Grok 4.1 Fast - Reasoning mode (2M context, tools: $5/1k each)
@@ -246,7 +248,7 @@ export const xaiPricing: ProviderPricing = {
     webSearchPer1kRequests: 5,
     xSearchPer1kRequests: 5,
     codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 5,
+    documentSearchPer1kRequests: 2.5,
     collectionsSearchPer1kRequests: 2.5,
   },
   // Grok 4.1 Fast - Non-reasoning mode (2M context, tools: $5/1k each)
@@ -260,7 +262,7 @@ export const xaiPricing: ProviderPricing = {
     webSearchPer1kRequests: 5,
     xSearchPer1kRequests: 5,
     codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 5,
+    documentSearchPer1kRequests: 2.5,
     collectionsSearchPer1kRequests: 2.5,
   },
   // Grok Build 0.1 (256K context) — coding/agentic model.
@@ -300,7 +302,7 @@ export const xaiPricing: ProviderPricing = {
     webSearchPer1kRequests: 5,
     xSearchPer1kRequests: 5,
     codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 5,
+    documentSearchPer1kRequests: 2.5,
     collectionsSearchPer1kRequests: 2.5,
   },
   "grok-3-latest": {
@@ -310,7 +312,7 @@ export const xaiPricing: ProviderPricing = {
     webSearchPer1kRequests: 5,
     xSearchPer1kRequests: 5,
     codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 5,
+    documentSearchPer1kRequests: 2.5,
     collectionsSearchPer1kRequests: 2.5,
   },
   "grok-3-fast": {
@@ -320,7 +322,7 @@ export const xaiPricing: ProviderPricing = {
     webSearchPer1kRequests: 5,
     xSearchPer1kRequests: 5,
     codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 5,
+    documentSearchPer1kRequests: 2.5,
     collectionsSearchPer1kRequests: 2.5,
   },
   "grok-3-fast-latest": {
@@ -330,7 +332,7 @@ export const xaiPricing: ProviderPricing = {
     webSearchPer1kRequests: 5,
     xSearchPer1kRequests: 5,
     codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 5,
+    documentSearchPer1kRequests: 2.5,
     collectionsSearchPer1kRequests: 2.5,
   },
   "grok-3-mini": {
@@ -340,7 +342,7 @@ export const xaiPricing: ProviderPricing = {
     webSearchPer1kRequests: 5,
     xSearchPer1kRequests: 5,
     codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 5,
+    documentSearchPer1kRequests: 2.5,
     collectionsSearchPer1kRequests: 2.5,
   },
   "grok-3-mini-latest": {
@@ -350,7 +352,7 @@ export const xaiPricing: ProviderPricing = {
     webSearchPer1kRequests: 5,
     xSearchPer1kRequests: 5,
     codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 5,
+    documentSearchPer1kRequests: 2.5,
     collectionsSearchPer1kRequests: 2.5,
   },
   "grok-3-mini-fast": {
@@ -360,7 +362,7 @@ export const xaiPricing: ProviderPricing = {
     webSearchPer1kRequests: 5,
     xSearchPer1kRequests: 5,
     codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 5,
+    documentSearchPer1kRequests: 2.5,
     collectionsSearchPer1kRequests: 2.5,
   },
   "grok-3-mini-fast-latest": {
@@ -370,7 +372,7 @@ export const xaiPricing: ProviderPricing = {
     webSearchPer1kRequests: 5,
     xSearchPer1kRequests: 5,
     codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 5,
+    documentSearchPer1kRequests: 2.5,
     collectionsSearchPer1kRequests: 2.5,
   },
   // Grok 2 - Legacy models (32K context)

@@ -4,6 +4,10 @@ import type { ProviderPricing } from "../types";
 // Long context: Fable 5, Mythos 5, Opus 5, Opus 4.8/4.7/4.6, Sonnet 5, and
 // Sonnet 4.6 include the full 1M context window at standard pricing (no >200K
 // premium). Sonnet 4.5 keeps the legacy 1M-context beta premium above 200K.
+// Native web search is $10/1k successful searches on the Claude API, plus
+// standard input-token charges for search-generated content.
+const nativeWebSearch = { webSearchPer1kRequests: 10 } as const;
+
 export const anthropicPricing: ProviderPricing = {
   // Claude Fable 5 — most capable model, 1M context (no long-context premium)
   "claude-fable-5": {
@@ -11,6 +15,7 @@ export const anthropicPricing: ProviderPricing = {
     outputPer1MTokens: 50,
     cacheReadPer1MTokens: 1,
     cacheWritePer1MTokens: 12.5,
+    ...nativeWebSearch,
   },
   // Claude Mythos 5 — same capabilities/pricing as Fable 5 (Project Glasswing)
   "claude-mythos-5": {
@@ -18,6 +23,7 @@ export const anthropicPricing: ProviderPricing = {
     outputPer1MTokens: 50,
     cacheReadPer1MTokens: 1,
     cacheWritePer1MTokens: 12.5,
+    ...nativeWebSearch,
   },
   // Claude Opus 5 — 1M context at standard pricing, same rates as Opus 4.8.
   // Fast mode (speed: "fast", beta) bills $10/$50 instead; not modeled here
@@ -27,6 +33,7 @@ export const anthropicPricing: ProviderPricing = {
     outputPer1MTokens: 25,
     cacheReadPer1MTokens: 0.5,
     cacheWritePer1MTokens: 6.25,
+    ...nativeWebSearch,
   },
   // Claude Opus 4.8 — 1M context at standard pricing (no long-context premium)
   "claude-opus-4-8": {
@@ -34,6 +41,7 @@ export const anthropicPricing: ProviderPricing = {
     outputPer1MTokens: 25,
     cacheReadPer1MTokens: 0.5,
     cacheWritePer1MTokens: 6.25,
+    ...nativeWebSearch,
   },
   // Claude Sonnet 5 — $2/$10 made permanent (announced 2026-08-11; formerly
   // intro pricing through 2026-08-31)
@@ -42,6 +50,7 @@ export const anthropicPricing: ProviderPricing = {
     outputPer1MTokens: 10,
     cacheReadPer1MTokens: 0.2,
     cacheWritePer1MTokens: 2.5,
+    ...nativeWebSearch,
   },
   // Claude Opus 4.7
   "claude-opus-4-7": {
@@ -49,6 +58,7 @@ export const anthropicPricing: ProviderPricing = {
     outputPer1MTokens: 25,
     cacheReadPer1MTokens: 0.5,
     cacheWritePer1MTokens: 6.25,
+    ...nativeWebSearch,
   },
   // Claude Opus 4.6
   "claude-opus-4-6": {
@@ -56,6 +66,7 @@ export const anthropicPricing: ProviderPricing = {
     outputPer1MTokens: 25,
     cacheReadPer1MTokens: 0.5,
     cacheWritePer1MTokens: 6.25,
+    ...nativeWebSearch,
   },
   // Claude Sonnet 4.6
   "claude-sonnet-4-6": {
@@ -63,6 +74,7 @@ export const anthropicPricing: ProviderPricing = {
     outputPer1MTokens: 15,
     cacheReadPer1MTokens: 0.3,
     cacheWritePer1MTokens: 3.75,
+    ...nativeWebSearch,
   },
   // Claude Opus 4.5
   "claude-opus-4-5": {
@@ -70,6 +82,7 @@ export const anthropicPricing: ProviderPricing = {
     outputPer1MTokens: 25,
     cacheReadPer1MTokens: 0.5,
     cacheWritePer1MTokens: 6.25,
+    ...nativeWebSearch,
   },
   // Claude Haiku 4.5
   "claude-haiku-4-5": {
@@ -77,6 +90,7 @@ export const anthropicPricing: ProviderPricing = {
     outputPer1MTokens: 5,
     cacheReadPer1MTokens: 0.1,
     cacheWritePer1MTokens: 1.25,
+    ...nativeWebSearch,
   },
   // Claude Sonnet 4.5
   "claude-sonnet-4-5": {
@@ -89,6 +103,7 @@ export const anthropicPricing: ProviderPricing = {
     longContextOutputPer1MTokens: 22.5,
     longContextCacheReadPer1MTokens: 0.6,
     longContextCacheWritePer1MTokens: 7.5,
+    ...nativeWebSearch,
   },
   // Claude Opus 4.1
   "claude-opus-4-1": {
@@ -96,6 +111,7 @@ export const anthropicPricing: ProviderPricing = {
     outputPer1MTokens: 75,
     cacheReadPer1MTokens: 1.5,
     cacheWritePer1MTokens: 18.75,
+    ...nativeWebSearch,
   },
   // Claude Opus 4.0
   "claude-opus-4-0": {
@@ -103,6 +119,7 @@ export const anthropicPricing: ProviderPricing = {
     outputPer1MTokens: 75,
     cacheReadPer1MTokens: 1.5,
     cacheWritePer1MTokens: 18.75,
+    ...nativeWebSearch,
   },
   // Claude Sonnet 4.0
   "claude-sonnet-4-0": {
@@ -110,6 +127,7 @@ export const anthropicPricing: ProviderPricing = {
     outputPer1MTokens: 15,
     cacheReadPer1MTokens: 0.3,
     cacheWritePer1MTokens: 3.75,
+    ...nativeWebSearch,
   },
   // Claude 3.7 Sonnet
   "claude-3-7-sonnet-latest": {
@@ -117,6 +135,7 @@ export const anthropicPricing: ProviderPricing = {
     outputPer1MTokens: 15,
     cacheReadPer1MTokens: 0.3,
     cacheWritePer1MTokens: 3.75,
+    ...nativeWebSearch,
   },
   // Claude 3.5 Haiku
   "claude-3-5-haiku-latest": {
@@ -124,5 +143,6 @@ export const anthropicPricing: ProviderPricing = {
     outputPer1MTokens: 4,
     cacheReadPer1MTokens: 0.08,
     cacheWritePer1MTokens: 1,
+    ...nativeWebSearch,
   },
 };

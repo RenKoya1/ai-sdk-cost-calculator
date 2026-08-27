@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Native web-search request pricing for supported OpenAI GPT/o-series and
+  Anthropic Claude models. Detected GPT-5.6 Luna and Claude Haiku 4.5 searches
+  now cost $0.010 each instead of $0.
+- Current OpenAI aliases `gpt-5.6`, `daybreak-blue-latest`, and
+  `daybreak-red-latest`.
+- Google Search pricing for all Gemini Robotics ER entries, and an explicit
+  zero-cost Browser Search rate for Groq GPT-OSS 20B/120B during beta.
+
+### Fixed
+
+- Updated GPT-5.6 Sol to the current $4/$20 standard token rates and added the
+  published $10/1k native web-search fee across the GPT-5.6 family.
+- Preserved the $25/1k rate for legacy non-reasoning OpenAI search-preview
+  models, and limited fixed 8,000 search-content-token billing to
+  GPT-4o-mini/GPT-4.1-mini as documented.
+- Corrected xAI `file_search` billing from $5 to the Collections Search rate of
+  $2.50 per 1,000 calls across all 26 server-side-search model entries.
+
 ## [7.1.0] - 2026-07-04
 
 ### Added

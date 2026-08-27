@@ -595,17 +595,20 @@ export const googlePricing: ProviderPricing = {
     outputPer1MTokens: 10,
     cacheReadPer1MTokens: 0.2,
     cacheStoragePer1MTokensPerHour: 1,
+    webSearchPer1kRequests: 14,
   },
   // Gemini Robotics ER 2 Streaming Preview (2026-07-30; no caching)
   "gemini-robotics-er-2-streaming-preview": {
     inputPer1MTokens: 2,
     outputPer1MTokens: 10,
+    webSearchPer1kRequests: 14,
   },
   // Gemini Robotics ER 1.6 Preview (shutdown 2026-08-31)
   "gemini-robotics-er-1.6-preview": {
     inputPer1MTokens: 1,
     audioInputPer1MTokens: 2,
     outputPer1MTokens: 5,
+    webSearchPer1kRequests: 14,
   },
   // Imagen 4 (deprecated 2026-06-15, shutdown 2026-08-17)
   "imagen-4.0-generate-001": {
