@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Prevented AI SDK v7 results from double-counting native tool calls. Top-level
+  `toolCalls` already aggregates `steps[*].toolCalls`, so detection now reads
+  the per-step representation once and only falls back to top-level calls when
+  steps are unavailable.
 - Updated GPT-5.6 Sol to the current $4/$20 standard token rates and added the
   published $10/1k native web-search fee across the GPT-5.6 family.
 - Preserved the $25/1k rate for legacy non-reasoning OpenAI search-preview

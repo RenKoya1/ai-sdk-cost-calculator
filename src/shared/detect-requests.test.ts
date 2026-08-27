@@ -100,3 +100,35 @@ describe("detectRequestsFromResult — Google Search grounding billing", () => {
     expect(webSearchRequests).toBe(3);
   });
 });
+
+describe("detectRequestsFromResult — AI SDK v7 aggregated tool calls", () => {
+  it("does not count top-level toolCalls again when steps are present", () => {
+    const call = { toolName: "web_search" };
+    const result = {
+      // AI SDK v7 exposes the same call in the all-step aggregate and its step.
+      toolCalls: [call],
+      steps: [{ toolCalls: [call] }],
+    } as ResultWithToolCalls;
+
+    expect(detectRequestsFromResult(result).webSearchRequests).toBe(1);
+  });
+
+  it("counts each call once across multiple steps", () => {
+    const first = { toolName: "web_search" };
+    const second = { toolName: "web_search" };
+    const result = {
+      toolCalls: [first, second],
+      steps: [{ toolCalls: [first] }, { toolCalls: [second] }],
+    } as ResultWithToolCalls;
+
+    expect(detectRequestsFromResult(result).webSearchRequests).toBe(2);
+  });
+
+  it("falls back to top-level toolCalls when no steps are available", () => {
+    const result = {
+      toolCalls: [{ toolName: "web_search" }],
+    } as ResultWithToolCalls;
+
+    expect(detectRequestsFromResult(result).webSearchRequests).toBe(1);
+  });
+});

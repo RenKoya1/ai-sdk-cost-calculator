@@ -308,12 +308,17 @@ export function detectRequestsFromResult(
     { match: createToolMatcher(DEFAULT_IMAGE_GENERATION_TOOLS, options?.imageGenerationTools), field: "imageGenerations" },
   ];
 
-  countToolCalls(result.toolCalls, matchers, counts);
-  if (result.steps && Array.isArray(result.steps)) {
+  // AI SDK v7 aggregates every step's tool calls into result.toolCalls. Count
+  // exactly one representation: prefer the authoritative per-step arrays when
+  // present, and fall back to the top-level array for single-step/legacy result
+  // shapes. Counting both makes every v7 tool call appear twice.
+  if (Array.isArray(result.steps) && result.steps.length > 0) {
     for (const step of result.steps) {
       if (!step) continue;
       countToolCalls(step.toolCalls, matchers, counts);
     }
+  } else {
+    countToolCalls(result.toolCalls, matchers, counts);
   }
 
   // Native image generation (e.g., Gemini Image models) returns images via

@@ -6,6 +6,7 @@ const testPricing: ModelPricing = {
   inputPer1MTokens: 1,
   outputPer1MTokens: 1,
   // $100 per 1,000 calls => $0.1 per call
+  webSearchPer1kRequests: 100,
   codeExecutionPer1kRequests: 100,
 };
 
@@ -34,5 +35,24 @@ describe("createMultiModelTracker().onFinish — request auto-detection", () => 
     })(result);
 
     expect(captured?.codeExecutionCost).toBeGreaterThan(0);
+  });
+
+  it("does not double-bill AI SDK v7 aggregated tool calls", async () => {
+    const tracker = createMultiModelTracker({
+      customPricing: { "gpt-test": testPricing },
+    });
+    const call = { toolName: "web_search" };
+    const result = {
+      usage: zeroUsage,
+      toolCalls: [call],
+      steps: [{ toolCalls: [call] }],
+    };
+
+    let captured: { webSearchCost: number } | undefined;
+    await tracker.onFinish("gpt-test", ({ cost }) => {
+      captured = cost;
+    })(result);
+
+    expect(captured?.webSearchCost).toBe(0.1);
   });
 });
