@@ -1,6 +1,6 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://ai.google.dev/gemini-api/docs/pricing (Aug 2026)
+// Source: https://ai.google.dev/gemini-api/docs/pricing (Sep 2026)
 // Grounding with Google Search:
 //   - Gemini 3 family: 5,000 queries/month free (shared across Gemini 3), then $14/1k
 //   - Gemini 2.5 family: 1,500 RPD free, then $35/1k
@@ -11,11 +11,22 @@ import type { ProviderPricing } from "../types";
 // Audio rates and cache storage rates: caller must supply audioInputTokens /
 // audioOutputTokens / cacheStorageTokenHours to engage these line items.
 export const googlePricing: ProviderPricing = {
-  // Gemini 3.7 Flash - newest Flash flagship (agentic + multimodal reasoning)
+  // Gemini 3.8 Flash - newest Flash flagship (long-horizon SWE + autonomous agents)
   // Intro pricing through 2026-12-31; rates double on 2027-01-01:
   //   input $0.75 -> $1.50, output (incl. thinking) $3.75 -> $7.50,
   //   cache read $0.075 -> $0.15, cache storage $0.50 -> $1.00 /1M/hour
   // Grounding: $14/1k Search and Maps (5k free/month shared across Gemini 3.x)
+  "gemini-3.8-flash": {
+    inputPer1MTokens: 0.75,
+    outputPer1MTokens: 3.75,
+    cacheReadPer1MTokens: 0.075,
+    cacheStoragePer1MTokensPerHour: 0.5,
+    reasoningPer1MTokens: 3.75,
+    webSearchPer1kRequests: 14,
+    googleMapsPer1kRequests: 14,
+  },
+  // Gemini 3.7 Flash - previous Flash flagship (agentic + multimodal reasoning)
+  // Same intro schedule as 3.8 Flash: $0.75/$3.75 through 2026-12-31, doubles 2027-01-01
   "gemini-3.7-flash": {
     inputPer1MTokens: 0.75,
     outputPer1MTokens: 3.75,
@@ -25,7 +36,7 @@ export const googlePricing: ProviderPricing = {
     webSearchPer1kRequests: 14,
     googleMapsPer1kRequests: 14,
   },
-  // Gemini 3.6 Flash - previous Flash flagship
+  // Gemini 3.6 Flash - older Flash flagship (standard rates)
   // Input: $1.50/1M, Output (incl. thinking): $7.50/1M
   // Cache read: $0.15/1M, Cache storage: $1.00/1M/hour
   // Grounding: $14/1k Search and Maps (5k free/month shared across Gemini 3)
