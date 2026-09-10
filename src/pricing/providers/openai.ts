@@ -1,11 +1,25 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://developers.openai.com/api/docs/pricing (2026-08-27)
+// Source: https://developers.openai.com/api/docs/pricing (2026-09-10)
 // The Responses API native web-search tool is $10/1k calls for supported
 // models, plus search-content tokens at the model's input-token rate.
 const nativeWebSearch = { webSearchPer1kRequests: 10 } as const;
 
 export const openaiPricing: ProviderPricing = {
+  // GPT-6 Astra — >272K input tokens applies the premium to the full request.
+  // https://developers.openai.com/api/docs/models/gpt-6-astra
+  "gpt-6-astra": {
+    inputPer1MTokens: 10,
+    outputPer1MTokens: 50,
+    cacheReadPer1MTokens: 1,
+    cacheWritePer1MTokens: 12.5,
+    longContextThreshold: 272000,
+    longContextInputPer1MTokens: 20,
+    longContextOutputPer1MTokens: 75,
+    longContextCacheReadPer1MTokens: 2,
+    longContextCacheWritePer1MTokens: 25,
+    ...nativeWebSearch,
+  },
   // GPT-5.6 Series — GA 2026-07-09 (preview 2026-06-26). 1M context with a
   // >272K-input long-context premium (2x input / 1.5x output on the whole
   // request). Terra/Luna price cuts effective 2026-07-30. Cache reads 90% off;
@@ -715,3 +729,8 @@ export const openaiPricing: ProviderPricing = {
     videoGenerationPerSecond: 0.3,
   },
 };
+
+// Official Daybreak IDs include the gpt- prefix. Keep the existing unprefixed
+// IDs above available for callers that already use them.
+openaiPricing["gpt-daybreak-blue-latest"] = { ...openaiPricing["daybreak-blue-latest"] };
+openaiPricing["gpt-daybreak-red-latest"] = { ...openaiPricing["daybreak-red-latest"] };

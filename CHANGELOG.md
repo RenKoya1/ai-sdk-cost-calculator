@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- GPT-6 Astra (`gpt-6-astra`) standard pricing: $10 input / $50 output,
+  $1 cache read / $12.50 cache write per 1M tokens, with the published
+  >272K input long-context rates and $10/1k web-search fee.
+- Official `gpt-daybreak-blue-latest` and `gpt-daybreak-red-latest` aliases;
+  existing unprefixed aliases remain supported.
+
 ## [7.1.10] - 2026-09-03
 
 ### Added

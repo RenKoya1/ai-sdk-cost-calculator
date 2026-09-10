@@ -217,7 +217,7 @@ reported in `usage` continue to use the model's normal token rates.
 
 | Provider / verified model family | One Web search | Other native search | Notes |
 | --- | ---: | ---: | --- |
-| OpenAI GPT-5.6/5.5/5.4/5, GPT-4o/4.1, supported o-series | $0.010 | — | Search-content tokens billed at model rates |
+| OpenAI GPT-6 Astra, GPT-5.6/5.5/5.4/5, GPT-4o/4.1, supported o-series | $0.010 | — | Search-content tokens billed at model rates |
 | Anthropic Claude (all models in the native table) | $0.010 | — | Search-content tokens billed at model rates |
 | Google Gemini 3.x and Robotics ER | $0.014 | Maps $0.014 | Includes Gemini 3.5 Flash-Lite |
 | Google Gemini 2.5 | $0.035 | Maps $0.025 | Provider free allowance is not subtracted |
@@ -849,8 +849,11 @@ const cost2 = calculateCost({
 
 ## Supported Models
 
-### OpenAI (23 models)
+### OpenAI
 
+- GPT-6 Astra (including cache reads/writes and >272K long context pricing)
+- GPT-5.6 Sol, Terra, Luna, Cyber; `gpt-5.6` and Daybreak aliases
+- GPT-5.5, GPT-5.4, GPT-5.2, GPT-5.1, GPT-5 and their registered variants
 - GPT-4o, GPT-4o-mini
 - GPT-4.1, GPT-4.1-mini, GPT-4.1-nano
 - GPT-4 Turbo, GPT-4, GPT-4-32k
@@ -903,6 +906,7 @@ Some models have tiered pricing based on input token count:
 
 | Model             | Threshold | Standard    | Long Context |
 | ----------------- | --------- | ----------- | ------------ |
+| GPT-6 Astra       | 272K      | $10/$50     | $20/$75      |
 | Claude Sonnet 4.5 | 200K      | $3/$15      | $6/$22.50    |
 | Gemini 2.5 Pro    | 200K      | $1.25/$10   | $2.50/$15    |
 | Gemini 1.5 Pro    | 128K      | $1.25/$5    | $2.50/$10    |

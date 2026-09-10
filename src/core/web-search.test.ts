@@ -25,6 +25,7 @@ const zeroUsage: LanguageModelUsage = {
 
 describe("native web-search pricing", () => {
   it.each([
+    ["gpt-6-astra", 0.01],
     ["gemini-3.8-flash", 0.014],
     ["gemini-3.5-flash-lite", 0.014],
     ["gpt-5.6-luna", 0.01],
@@ -90,7 +91,7 @@ describe("native web-search pricing", () => {
       ([, pricing]) => pricing.webSearchPer1kRequests !== undefined,
     );
 
-    expect(searchableModels).toHaveLength(38);
+    expect(searchableModels).toHaveLength(41);
     for (const [model, pricing] of searchableModels) {
       const expectedRate = model.endsWith("search-preview") ? 25 : 10;
       expect(pricing.webSearchPer1kRequests, model).toBe(expectedRate);
