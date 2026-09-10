@@ -562,12 +562,33 @@ export const openaiPricing: ProviderPricing = {
     },
   },
   // GPT Image Models — dedicated image generation.
-  // Per-image cost = imageGenerationPricing[imageSize]. Keys are quality-prefixed
-  // (`low-`/`medium-`/`high-`) per size; bare `{size}` and `auto` alias medium
-  // (the API's default quality). Token rates (text/image input) bill the prompt
-  // and any reference images for edits; image OUTPUT is captured per-image, not
-  // via output tokens, so outputPer1MTokens stays 0.
-  // Source: https://developers.openai.com/api/docs/guides/image-generation (Jul 2026)
+  // GPT Image 2.5 uses actual output token usage; quality and size alone do not
+  // determine the cost. Both models share rates, but consume different tokens.
+  // Source: https://developers.openai.com/api/docs/pricing#image-generation
+  "gpt-image-2.5-sunburst": {
+    inputPer1MTokens: 5,
+    outputPer1MTokens: 0,
+    cacheReadPer1MTokens: 1.25,
+    imageInputPer1MTokens: 8,
+    imageCacheReadPer1MTokens: 2,
+    imageOutputPer1MTokens: 30,
+    imageOutputOnly: true,
+  },
+  "gpt-image-2.5-flare": {
+    inputPer1MTokens: 5,
+    outputPer1MTokens: 0,
+    cacheReadPer1MTokens: 1.25,
+    imageInputPer1MTokens: 8,
+    imageCacheReadPer1MTokens: 2,
+    imageOutputPer1MTokens: 30,
+    imageOutputOnly: true,
+  },
+  // Earlier models retain per-image estimates unless imageOutputTokens is
+  // supplied. Keys in imageGenerationPricing are quality-prefixed per size
+  // (`low-`/`medium-`/`high-`); bare sizes and `auto` estimate medium quality for
+  // backwards compatibility. Token rates bill text prompts and reference images;
+  // image output uses the per-image estimate or explicit imageOutputTokens.
+  // Source: https://developers.openai.com/api/docs/guides/image-generation (2026-09-10)
   //
   // gpt-image-2 (Apr 2026): text in $5, image in $8, image out $30 /1M.
   "gpt-image-2": {
@@ -575,6 +596,8 @@ export const openaiPricing: ProviderPricing = {
     outputPer1MTokens: 0,
     cacheReadPer1MTokens: 1.25,
     imageInputPer1MTokens: 8,
+    imageCacheReadPer1MTokens: 2,
+    imageOutputPer1MTokens: 30,
     imageGenerationPerImage: 0.053, // Default: medium 1024x1024
     imageGenerationPricing: {
       "low-1024x1024": 0.006, "1024x1024": 0.053, "medium-1024x1024": 0.053, "high-1024x1024": 0.211,
@@ -589,6 +612,8 @@ export const openaiPricing: ProviderPricing = {
     outputPer1MTokens: 0,
     cacheReadPer1MTokens: 1.25,
     imageInputPer1MTokens: 8,
+    imageCacheReadPer1MTokens: 2,
+    imageOutputPer1MTokens: 32,
     imageGenerationPerImage: 0.034, // Default: medium 1024x1024
     imageGenerationPricing: {
       "low-1024x1024": 0.009, "1024x1024": 0.034, "medium-1024x1024": 0.034, "high-1024x1024": 0.133,
@@ -603,6 +628,8 @@ export const openaiPricing: ProviderPricing = {
     outputPer1MTokens: 0,
     cacheReadPer1MTokens: 1.25,
     imageInputPer1MTokens: 8,
+    imageCacheReadPer1MTokens: 2,
+    imageOutputPer1MTokens: 32,
     imageGenerationPerImage: 0.034,
     imageGenerationPricing: {
       "low-1024x1024": 0.009, "1024x1024": 0.034, "medium-1024x1024": 0.034, "high-1024x1024": 0.133,
@@ -617,6 +644,8 @@ export const openaiPricing: ProviderPricing = {
     outputPer1MTokens: 0,
     cacheReadPer1MTokens: 1.25,
     imageInputPer1MTokens: 10,
+    imageCacheReadPer1MTokens: 2.5,
+    imageOutputPer1MTokens: 40,
     imageGenerationPerImage: 0.042, // Default: medium 1024x1024
     imageGenerationPricing: {
       "low-1024x1024": 0.011, "1024x1024": 0.042, "medium-1024x1024": 0.042, "high-1024x1024": 0.167,
@@ -631,6 +660,8 @@ export const openaiPricing: ProviderPricing = {
     outputPer1MTokens: 0,
     cacheReadPer1MTokens: 0.2,
     imageInputPer1MTokens: 2.5,
+    imageCacheReadPer1MTokens: 0.25,
+    imageOutputPer1MTokens: 8,
     imageGenerationPerImage: 0.011, // Default: medium 1024x1024
     imageGenerationPricing: {
       "low-1024x1024": 0.005, "1024x1024": 0.011, "medium-1024x1024": 0.011, "high-1024x1024": 0.036,

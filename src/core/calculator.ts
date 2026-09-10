@@ -96,6 +96,8 @@ export function calculateCost(options: CalculateCostOptions): CostBreakdown {
     audioInputTokens = 0,
     audioOutputTokens = 0,
     imageInputTokens = 0,
+    imageCacheReadTokens = 0,
+    imageOutputTokens: reportedImageOutputTokens,
     videoInputTokens = 0,
     audioInputMinutes = 0,
     audioOutputMinutes = 0,
@@ -138,7 +140,7 @@ export function calculateCost(options: CalculateCostOptions): CostBreakdown {
     const usePerMinute = minutes > 0 && perMinute != null;
     const billed = usePerMinute || per1M != null;
     if (!billed) return { billableTokens: 0, cost: 0 };
-    const billableTokens = Math.min(callerTokens, Math.max(0, remainingPool));
+    const billableTokens = Math.min(Math.max(0, callerTokens), Math.max(0, remainingPool));
     const cost = usePerMinute
       ? minutes * perMinute!
       : costFromTokens(billableTokens, per1M ?? 0);
@@ -176,8 +178,12 @@ export function calculateCost(options: CalculateCostOptions): CostBreakdown {
   const imageInputCost = imageIn.cost;
   const videoInputCost = videoIn.cost;
 
-  const cacheReadCost = costFromTokens(
-    usageDetails.cacheReadTokens,
+  const cachedImageIn = modalityCharge(
+    imageCacheReadTokens, usageDetails.cacheReadTokens,
+    pricing.imageCacheReadPer1MTokens, 0, undefined,
+  );
+  const cacheReadCost = cachedImageIn.cost + costFromTokens(
+    usageDetails.cacheReadTokens - cachedImageIn.billableTokens,
     effectivePricing.cacheReadPer1MTokens,
   );
 
@@ -197,9 +203,26 @@ export function calculateCost(options: CalculateCostOptions): CostBreakdown {
 
   // Calculate image generation cost and determine image token adjustment
   let imageGenerationCost = 0;
-  let imageOutputTokens = 0; // Tokens to subtract from text output (native image gen only)
+  let imageOutputTokens = 0; // Tokens to subtract from the regular output charge
 
-  if (imageGenerations > 0) {
+  // Actual token usage takes precedence over size/quality estimates. Dedicated
+  // image-only models report all non-reasoning output as image tokens.
+  const actualImageTokens = reportedImageOutputTokens ??
+    (pricing.imageOutputOnly ? usageDetails.textTokens : undefined);
+  if (actualImageTokens !== undefined && pricing.imageOutputPer1MTokens !== undefined) {
+    if (pricing.imageOutputOnly && imageGenerations > 0 &&
+        usageDetails.textTokens === 0 && reportedImageOutputTokens === undefined) {
+      throw new Error(
+        `${modelId} requires output token usage to price image generation; image count and size alone are insufficient.`,
+      );
+    }
+    const imageOut = modalityCharge(
+      actualImageTokens, usageDetails.textTokens - audioOut.billableTokens,
+      pricing.imageOutputPer1MTokens, 0, undefined,
+    );
+    imageOutputTokens = imageOut.billableTokens;
+    imageGenerationCost = imageOut.cost;
+  } else if (imageGenerations > 0) {
     if (pricing.imageOutputTokensBySize) {
       // Native image generation (e.g., Gemini image models via generateText)
       // Image tokens are included in completionTokens — subtract them from text output

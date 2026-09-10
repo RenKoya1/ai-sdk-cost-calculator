@@ -84,14 +84,11 @@ function computeCost(args: {
 }): CostBreakdown {
   const counts = resolveRequestCounts(args.result, args.options, args.modelId);
   let cost = calculateCost({
+    ...args.options,
     model: args.modelId,
     usage: args.usage,
     customPricing: args.customPricing,
     ...counts,
-    imageSize: args.options?.imageSize,
-    audioInputTokens: args.options?.audioInputTokens,
-    audioOutputTokens: args.options?.audioOutputTokens,
-    cacheStorageTokenHours: args.options?.cacheStorageTokenHours,
   });
   if (args.options?.costMultiplier != null) {
     cost = multiplyCostBreakdown(cost, args.options.costMultiplier);

@@ -325,6 +325,59 @@ The following tool names are detected by default:
 
 Calculate costs for image generation models (GPT Image, DALL-E, Imagen).
 
+### GPT Image 2.5
+
+`gpt-image-2.5-sunburst` and `gpt-image-2.5-flare` use actual token usage.
+Both have the following **standard** rates (USD per 1M tokens), verified
+2026-09-10 against [OpenAI image pricing](https://developers.openai.com/api/docs/pricing#image-generation):
+
+| Text input | Cached text input | Image input | Cached image input | Image output |
+| ---------- | ----------------- | ----------- | ------------------ | ------------ |
+| $5         | $1.25             | $8          | $2                 | $30          |
+
+```typescript
+const cost = calculateCost({
+  model: "gpt-image-2.5-sunburst", // or "gpt-image-2.5-flare"
+  usage: {
+    inputTokens: 3500,
+    outputTokens: 4000,
+    totalTokens: 7500,
+    inputTokenDetails: {
+      noCacheTokens: 3000,  // 1000 text + 2000 image tokens
+      cacheReadTokens: 500, // 300 text + 200 image tokens
+      cacheWriteTokens: 0,
+    },
+    outputTokenDetails: { textTokens: 4000, reasoningTokens: 0 },
+  },
+  imageInputTokens: 2000,     // Non-cached image input only
+  imageCacheReadTokens: 200, // Subset of cacheReadTokens
+});
+
+console.log(cost.imageGenerationCost); // $0.12
+console.log(cost.totalCost);           // $0.141775
+```
+
+Use your response's token counts in place of these example values. For Image 2.5,
+all non-reasoning output tokens are billed as image output, even though AI SDK's
+generic output pool is named `textTokens`. `imageGenerations` is optional and
+does not add another charge. Cached image input is included in `cacheReadCost`.
+
+The models can consume different numbers of tokens at the same quality and size,
+including `xhigh`, `max`, and `auto` settings. Passing only image count and size
+without output usage throws an error for Image 2.5. See the
+[image generation guide](https://developers.openai.com/api/docs/guides/image-generation#cost-and-latency).
+When using the Responses API image-generation tool, calculate the main model's
+usage and the image model's usage separately.
+
+For earlier GPT Image models and Gemini image models, pass `imageOutputTokens`
+to use actual output consumption instead of per-image estimates. These tokens
+must be included in `usage.outputTokens`; the calculator subtracts them from the
+regular output charge. An explicit zero also overrides the estimate. Image token
+modifiers work with `calculateCost`, `getCost`, `withCost`, `createCostAwareAI`,
+and `createTracker`.
+
+### Per-image estimates for earlier models
+
 ```typescript
 const cost = calculateCost({
   model: "gpt-image-2",
@@ -336,10 +389,11 @@ const cost = calculateCost({
 console.log(cost.imageGenerationCost); // $0.422 for 2 high-quality images
 ```
 
-The GPT Image models price per image by **quality** (`low`/`medium`/`high`) and
+Earlier GPT Image models offer per-image estimates by **quality** (`low`/`medium`/`high`) and
 **size** (`1024x1024`, `1024x1536`, `1536x1024`). Pass `imageSize` as
 `"{quality}-{size}"` (e.g. `"high-1536x1024"`). A bare size (`"1024x1024"`) or
-omitting `imageSize` bills at medium quality. For image **edits**, reference
+omitting `imageSize` estimates medium quality for backwards compatibility;
+the API's `auto` setting can vary. For image **edits**, reference
 images are billed as image input tokens — pass `imageInputTokens` to charge them
 at the model's image input rate.
 
@@ -854,6 +908,7 @@ const cost2 = calculateCost({
 - GPT-6 Astra (including cache reads/writes and >272K long context pricing)
 - GPT-5.6 Sol, Terra, Luna, Cyber; `gpt-5.6` and Daybreak aliases
 - GPT-5.5, GPT-5.4, GPT-5.2, GPT-5.1, GPT-5 and their registered variants
+- GPT Image 2.5 Sunburst / Flare, GPT Image 2 / 1.5 / 1 / 1 Mini, ChatGPT Image
 - GPT-4o, GPT-4o-mini
 - GPT-4.1, GPT-4.1-mini, GPT-4.1-nano
 - GPT-4 Turbo, GPT-4, GPT-4-32k
@@ -968,7 +1023,7 @@ import type {
 
 Pricing data is sourced from official provider documentation:
 
-- [OpenAI API Pricing](https://openai.com/api/pricing/)
+- [OpenAI API Pricing](https://developers.openai.com/api/docs/pricing)
 - [Anthropic Claude Pricing](https://www.anthropic.com/pricing)
 - [Google Gemini API Pricing](https://ai.google.dev/gemini-api/docs/pricing)
 - [xAI Grok API](https://docs.x.ai/docs/models)

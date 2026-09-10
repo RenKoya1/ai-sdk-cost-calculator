@@ -80,11 +80,24 @@ export interface CostModifierOptions {
    */
   audioOutputTokens?: number;
   /**
-   * Image input tokens (realtime / Live). Subset of usage.inputTokens
-   * (noCacheTokens). When provided AND the model has imageInputPer1MTokens,
+   * Non-cached image input tokens (image edits / realtime / Live). Subset of
+   * usage.inputTokens (noCacheTokens). When the model has imageInputPer1MTokens,
    * charged at the image rate and subtracted from the regular input charge.
    */
   imageInputTokens?: number;
+  /**
+   * Cached image input tokens. Subset of usage.inputTokenDetails.cacheReadTokens;
+   * excluded from imageInputTokens. Charged at imageCacheReadPer1MTokens when
+   * available, otherwise the regular cache-read rate. Included in cacheReadCost.
+   */
+  imageCacheReadTokens?: number;
+  /**
+   * Actual image output tokens, included in usage.outputTokens (textTokens).
+   * When an image output rate exists, replaces per-image estimates, including
+   * when explicitly set to zero. Counts are capped to the remaining output pool.
+   * GPT Image 2.5 treats all non-reasoning output as image tokens by default.
+   */
+  imageOutputTokens?: number;
   /**
    * Video input tokens (realtime / Live). Subset of usage.inputTokens
    * (noCacheTokens). When provided AND the model has videoInputPer1MTokens,

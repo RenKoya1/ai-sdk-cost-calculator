@@ -199,20 +199,10 @@ export function createMultiModelTracker(
       // Price this call independently. Long-context threshold and per-call
       // multiplier must NOT see cumulative token totals from prior calls.
       let delta = calculateCost({
+        ...opts,
         model: modelId,
         usage,
         customPricing: customPricing[modelId],
-        webSearchRequests: opts?.webSearchRequests,
-        googleMapsRequests: opts?.googleMapsRequests,
-        xSearchRequests: opts?.xSearchRequests,
-        codeExecutionRequests: opts?.codeExecutionRequests,
-        documentSearchRequests: opts?.documentSearchRequests,
-        collectionsSearchRequests: opts?.collectionsSearchRequests,
-        imageGenerations: opts?.imageGenerations,
-        imageSize: opts?.imageSize,
-        audioInputTokens: opts?.audioInputTokens,
-        audioOutputTokens: opts?.audioOutputTokens,
-        cacheStorageTokenHours: opts?.cacheStorageTokenHours,
       });
 
       if (opts?.costMultiplier != null) {

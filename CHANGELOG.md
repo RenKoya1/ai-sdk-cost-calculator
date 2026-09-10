@@ -9,11 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- GPT Image 2.5 Sunburst and Flare (`gpt-image-2.5-sunburst` /
+  `gpt-image-2.5-flare`), priced from actual output usage at $30/1M image tokens.
+  Text input is $5/1M ($1.25 cached); image input is $8/1M ($2 cached).
+- `imageOutputTokens` to replace image-count estimates with actual consumption,
+  and `imageCacheReadTokens` to price cached image input separately from cached
+  text. Earlier GPT Image models retain their existing per-image estimates.
 - GPT-6 Astra (`gpt-6-astra`) standard pricing: $10 input / $50 output,
   $1 cache read / $12.50 cache write per 1M tokens, with the published
   >272K input long-context rates and $10/1k web-search fee.
 - Official `gpt-daybreak-blue-latest` and `gpt-daybreak-red-latest` aliases;
   existing unprefixed aliases remain supported.
+
+### Fixed
+
+- Forward all billing modifiers through `getCost`, `withCost`,
+  `createCostAwareAI`, and `createTracker`, including previously dropped image
+  input tokens. Image output is charged once when counts and tokens coexist.
+- Clamp negative modality token counts before splitting input/output pools.
 
 ## [7.1.10] - 2026-09-03
 

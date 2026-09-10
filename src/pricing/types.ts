@@ -29,6 +29,9 @@ export interface ModelPricing {
   // Gemini Live: text $0.75, image/video $1.00 per 1M). Charged only when the
   // caller supplies imageInputTokens / videoInputTokens.
   imageInputPer1MTokens?: number;
+  // Cached image input tokens are split from the cache-read pool, independently
+  // of non-cached imageInputTokens. Included in CostBreakdown.cacheReadCost.
+  imageCacheReadPer1MTokens?: number;
   videoInputPer1MTokens?: number;
 
   // Per-minute billing (realtime / Live API alternative to per-token). When the
@@ -80,6 +83,10 @@ export interface ModelPricing {
   // (e.g., Gemini image models via generateText)
   // When set, image tokens are subtracted from text output and priced at this rate
   imageOutputPer1MTokens?: number; // e.g., $60/1M for Gemini image output
+  // Dedicated models whose non-reasoning output consists entirely of image
+  // tokens (e.g., GPT Image 2.5). Bill usage.outputTokens at the image rate
+  // without requiring an explicit imageOutputTokens split.
+  imageOutputOnly?: boolean;
   imageOutputTokensBySize?: Record<string, number>; // e.g., { "1K": 1120, "2K": 1680 }
   imageOutputDefaultSize?: string; // Default size key when imageSize is not specified (e.g., "1K")
 }
