@@ -917,22 +917,26 @@ const cost2 = calculateCost({
 - o3, o3-mini, o3-pro
 - o4-mini
 
-### Anthropic (23 models)
+### Anthropic (18 models)
 
+- Claude Fable 5.1 / 5, Mythos 5.1 / 5 (Fable 5.1 and Mythos 5.1 use the
+  0.025x cache-hit rate)
+- Claude Opus 5, Opus 4.8, Sonnet 5
 - Claude Opus 4.5, Sonnet 4.5, Haiku 4.5
 - Claude Opus 4.1, Sonnet 4, Opus 4
 - Claude 3.5 Sonnet, 3.5 Haiku
 - Claude 3 Opus, 3 Sonnet, 3 Haiku
 - All dated variants (e.g., `claude-3-5-sonnet-20241022`)
 
-### Google Gemini (17 models)
+### Google Gemini (67 models)
 
+- Gemini 3.8 Flash, 3.8 Live, 3.8 Live Extended Thinking
 - Gemini 3 Pro, 3 Flash
 - Gemini 2.5 Pro, 2.5 Flash, 2.5 Flash-Lite
 - Gemini 2.0 Flash, 2.0 Flash-Lite
 - Gemini 1.5 Pro, 1.5 Flash, 1.5 Flash-8B
 
-### xAI Grok (12 models)
+### xAI Grok (44 models)
 
 - Grok 4, Grok 4-0709
 - Grok 4 Fast (reasoning/non-reasoning)
@@ -941,14 +945,26 @@ const cost2 = calculateCost({
 - Grok 3, Grok 3-mini
 - Grok 2, Grok 2 Vision
 
-### DeepSeek (10 models)
+### DeepSeek (15 models)
 
+- DeepSeek V4.1 Flash (`deepseek-flash`, `deepseek-v4.1-flash`, and the legacy
+  `deepseek-v4-flash` / `deepseek-v4-flash-vision-exp` names)
+- DeepSeek V4 Pro
 - DeepSeek Chat (V3, V3.2)
 - DeepSeek Reasoner (R1)
 - DeepSeek R1 Distill variants
 - DeepSeek Coder
 
-### Perplexity (6 models)
+DeepSeek rates are the peak-hour prices (01:00-04:00 and 06:00-10:00 UTC,
+Monday-Friday). Off-peak requests are billed at 50% of these rates.
+
+### Qwen, GLM, and other providers
+
+- Qwen3.8 Max / Flash, Qwen3.7 Max / Plus, and the Qwen3 family
+- GLM-5.3, GLM-5.3-Flash, GLM-OCR, and the GLM-5 / 4.x families
+- Mistral, Groq, Cerebras, Cohere, Together, Fireworks, Moonshot, OpenRouter
+
+### Perplexity (10 models)
 
 - Sonar, Sonar Small
 - Sonar Pro

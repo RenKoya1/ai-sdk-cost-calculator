@@ -544,6 +544,40 @@ export const googlePricing: ProviderPricing = {
     inputPer1MTokens: 0.5,
     outputPer1MTokens: 10,
   },
+  // Gemini 3.8 Live (released 2026-09-15) - low-latency audio-to-audio, the
+  // current stable replacement for gemini-3.1-flash-live-preview. Same rates:
+  // Input: $0.75 text, $3 audio (or $0.005/min), $1 image/video (or $0.002/min).
+  // Output: $4.50 text, $12 audio incl. thinking (or $0.018/min).
+  // Grounding $14/1k after the shared Gemini 3.x free tier.
+  "gemini-3.8-live": {
+    inputPer1MTokens: 0.75,
+    audioInputPer1MTokens: 3,
+    imageInputPer1MTokens: 1,
+    videoInputPer1MTokens: 1,
+    outputPer1MTokens: 4.5,
+    audioOutputPer1MTokens: 12,
+    audioInputPerMinute: 0.005,
+    imageInputPerMinute: 0.002,
+    videoInputPerMinute: 0.002,
+    audioOutputPerMinute: 0.018,
+    webSearchPer1kRequests: 14,
+  },
+  // Gemini 3.8 Live Extended Thinking - background reasoning during live
+  // dialogue; priced identically to gemini-3.8-live (thinking tokens bill at
+  // the audio output rate)
+  "gemini-3.8-live-extended-thinking": {
+    inputPer1MTokens: 0.75,
+    audioInputPer1MTokens: 3,
+    imageInputPer1MTokens: 1,
+    videoInputPer1MTokens: 1,
+    outputPer1MTokens: 4.5,
+    audioOutputPer1MTokens: 12,
+    audioInputPerMinute: 0.005,
+    imageInputPerMinute: 0.002,
+    videoInputPerMinute: 0.002,
+    audioOutputPerMinute: 0.018,
+    webSearchPer1kRequests: 14,
+  },
   // Gemini 3.1 Flash Live Preview - Real-time audio dialogue
   // Input: $0.75 text, $3 audio (or $0.005/min), $1 image/video (or $0.002/min).
   // Output: $4.50 text, $12 audio (or $0.018/min). Grounding $14/1k after free tier.

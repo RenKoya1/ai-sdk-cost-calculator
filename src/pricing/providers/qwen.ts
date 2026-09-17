@@ -1,11 +1,25 @@
 import type { ProviderPricing } from "../types";
 
 // Source: https://www.alibabacloud.com/help/en/model-studio/model-pricing
-// (International/Singapore endpoint, USD, snapshot 2026-05-09)
+// (International/Singapore endpoint, USD, snapshot 2026-09-17)
 // Tiered pricing simplified to base (lowest input-length) tier.
 // Cache read = input * 0.1 where docs state "90% discount", else 0.5x for "50% discount".
 export const qwenPricing: ProviderPricing = {
-  // Qwen3.7 Max — flagship (flat pricing; implicit cache read = 20% of input)
+  // Qwen3.8 Max — current flagship (flat pricing; cache read = 10% of input,
+  // cache creation = 125% of input on the Singapore endpoint)
+  "qwen3.8-max": {
+    inputPer1MTokens: 2,
+    outputPer1MTokens: 6,
+    cacheReadPer1MTokens: 0.2,
+    cacheWritePer1MTokens: 2.5,
+  },
+  // Qwen3.8 Flash — 1M context, flat pricing (cache read = 10% of input)
+  "qwen3.8-flash": {
+    inputPer1MTokens: 0.15,
+    outputPer1MTokens: 0.47,
+    cacheReadPer1MTokens: 0.015,
+  },
+  // Qwen3.7 Max — previous flagship (flat pricing; implicit cache read = 20% of input)
   "qwen3.7-max": {
     inputPer1MTokens: 2.5,
     outputPer1MTokens: 7.5,

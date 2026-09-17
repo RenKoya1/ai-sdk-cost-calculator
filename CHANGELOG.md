@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- DeepSeek V4.1 Flash on the `deepseek-flash` route (`deepseek-flash`,
+  `deepseek-v4.1-flash`, plus the still-accepted legacy `deepseek-v4-flash` and
+  `deepseek-v4-flash-vision-exp` names).
+- Claude Fable 5.1 and Mythos 5.1 (`claude-fable-5-1` / `claude-mythos-5-1`):
+  $10 input / $50 output, $12.50 cache write, and the 0.025x cache-hit rate
+  ($0.25/1M) that these two models use instead of the usual 0.1x.
+- Gemini 3.8 Live and 3.8 Live Extended Thinking (`gemini-3.8-live`,
+  `gemini-3.8-live-extended-thinking`) at Live API rates: $0.75 text / $3 audio
+  / $1 image-video input, $4.50 text / $12 audio output, per-minute
+  equivalents, and $14/1k grounding.
+- Qwen3.8 Max ($2/$6, $0.20 cache read, $2.50 cache write) and Qwen3.8 Flash
+  ($0.15/$0.47, $0.015 cache read).
+- GLM-5.3 ($1.4/$4.4), GLM-5.3-Flash ($0.15/$0.50) and GLM-OCR ($0.03/$0.03).
 - GPT Image 2.5 Sunburst and Flare (`gpt-image-2.5-sunburst` /
   `gpt-image-2.5-flare`), priced from actual output usage at $30/1M image tokens.
   Text input is $5/1M ($1.25 cached); image input is $8/1M ($2 cached).
@@ -20,6 +33,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   >272K input long-context rates and $10/1k web-search fee.
 - Official `gpt-daybreak-blue-latest` and `gpt-daybreak-red-latest` aliases;
   existing unprefixed aliases remain supported.
+
+### Changed
+
+- DeepSeek V4 rates updated for the price increase the docs had warned about.
+  Flash goes $0.14/$0.28 to $0.30/$1.20 (cache hit $0.006) and V4 Pro
+  $0.435/$0.87 to $1.32/$3.96 (cache hit $0.044). Stored rates are peak-hour
+  prices (01:00-04:00 and 06:00-10:00 UTC Mon-Fri); off-peak traffic bills at
+  half these numbers.
 
 ### Fixed
 

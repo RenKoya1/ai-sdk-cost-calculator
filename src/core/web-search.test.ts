@@ -124,7 +124,7 @@ describe("native web-search pricing", () => {
     const searchableModels = Object.entries(googlePricing).filter(
       ([, pricing]) => pricing.webSearchPer1kRequests !== undefined,
     );
-    expect(searchableModels).toHaveLength(33);
+    expect(searchableModels).toHaveLength(35);
     for (const [model, pricing] of searchableModels) {
       expect([14, 35], model).toContain(pricing.webSearchPer1kRequests);
     }
