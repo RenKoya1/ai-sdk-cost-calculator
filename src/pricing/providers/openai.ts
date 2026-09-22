@@ -1,6 +1,6 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://developers.openai.com/api/docs/pricing (2026-09-10)
+// Source: https://developers.openai.com/api/docs/pricing (2026-09-23)
 // The Responses API native web-search tool is $10/1k calls for supported
 // models, plus search-content tokens at the model's input-token rate.
 const nativeWebSearch = { webSearchPer1kRequests: 10 } as const;
@@ -25,6 +25,33 @@ export const openaiPricing: ProviderPricing = {
     longContextOutputPer1MTokens: 75,
     longContextCacheReadPer1MTokens: 2,
     longContextCacheWritePer1MTokens: 25,
+    ...nativeWebSearch,
+  },
+  // GPT-6 Sol / Luna — same >272K whole-request premium as Astra (2x input and
+  // cache, 1.5x output). No aliases are published.
+  // https://openai.com/index/introducing-gpt-6-sol-and-luna/
+  "gpt-6-sol": {
+    inputPer1MTokens: 2,
+    outputPer1MTokens: 10,
+    cacheReadPer1MTokens: 0.2,
+    cacheWritePer1MTokens: 2.5,
+    longContextThreshold: 272000,
+    longContextInputPer1MTokens: 4,
+    longContextOutputPer1MTokens: 15,
+    longContextCacheReadPer1MTokens: 0.4,
+    longContextCacheWritePer1MTokens: 5,
+    ...nativeWebSearch,
+  },
+  "gpt-6-luna": {
+    inputPer1MTokens: 0.1,
+    outputPer1MTokens: 0.5,
+    cacheReadPer1MTokens: 0.01,
+    cacheWritePer1MTokens: 0.125,
+    longContextThreshold: 272000,
+    longContextInputPer1MTokens: 0.2,
+    longContextOutputPer1MTokens: 0.75,
+    longContextCacheReadPer1MTokens: 0.02,
+    longContextCacheWritePer1MTokens: 0.25,
     ...nativeWebSearch,
   },
   // GPT-5.6 Series — GA 2026-07-09 (preview 2026-06-26). 1M context with a

@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- GPT-6 Sol (`gpt-6-sol`): $2 input / $10 output, $0.20 cache read / $2.50
+  cache write per 1M tokens; >272K input bills $4 / $15 ($0.40 / $5 cache).
+- GPT-6 Luna (`gpt-6-luna`): $0.10 input / $0.50 output, $0.01 cache read /
+  $0.125 cache write per 1M tokens; >272K input bills $0.20 / $0.75
+  ($0.02 / $0.25 cache). Both include the $10/1k web-search fee.
 - GPT-Live 1 session billing through `sessionDurationSeconds` / `sessionCost`,
   with per-second proration and tracker support. Delegated backend costs remain
   separate. Grok Voice Think Fast 2.0 uses audio duration and billable text events.
