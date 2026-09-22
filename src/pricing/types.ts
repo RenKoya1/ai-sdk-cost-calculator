@@ -49,6 +49,7 @@ export interface ModelPricing {
 
   // Long context pricing (> threshold tokens)
   longContextThreshold?: number; // Default: 200000
+  longContextThresholdInclusive?: boolean; // Default false (>); true uses >=
   longContextInputPer1MTokens?: number;
   longContextOutputPer1MTokens?: number;
   longContextCacheReadPer1MTokens?: number;
@@ -64,6 +65,8 @@ export interface ModelPricing {
 
   // xAI tool pricing (per 1,000 calls)
   xSearchPer1kRequests?: number; // X (Twitter) search
+  xSearchPer1kPosts?: number; // xAI posts fetched (since 2026-09-21)
+  xSearchPer1kUserProfiles?: number; // xAI user profiles fetched
   codeExecutionPer1kRequests?: number; // Python code execution
   documentSearchPer1kRequests?: number; // Document search
   collectionsSearchPer1kRequests?: number; // xAI Collections search

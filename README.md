@@ -221,7 +221,7 @@ reported in `usage` continue to use the model's normal token rates.
 | Anthropic Claude (all models in the native table) | $0.010 | — | Search-content tokens billed at model rates |
 | Google Gemini 3.x and Robotics ER | $0.014 | Maps $0.014 | Includes Gemini 3.5 Flash-Lite |
 | Google Gemini 2.5 | $0.035 | Maps $0.025 | Provider free allowance is not subtracted |
-| xAI searchable Grok models | $0.005 | X $0.005; file/collections $0.0025 | Includes Grok 4.3 |
+| xAI searchable Grok models | $0.005 | X $0.005/post, $0.010/profile; file/collections $0.0025 | Includes Grok 4.7 |
 | Groq GPT-OSS 20B/120B | $0 | — | Browser Search is free during beta |
 | Moonshot Kimi K3/K2.7/K2.6/K2.5 | $0.005 | — | Successful calls only |
 | Perplexity Sonar defaults | $0.005 | Pro/Reasoning Pro $0.006 | Low-context default; higher tiers vary |
@@ -230,6 +230,13 @@ OpenAI's legacy non-reasoning `*-search-preview` models use $0.025 per search.
 For the non-preview tool, GPT-4o-mini and GPT-4.1-mini also bill a fixed 8,000
 input-token block per search. Provider free tiers and monthly allowances are not
 subtracted automatically.
+
+Since 2026-09-21, xAI X Search bills fetched posts and user profiles, not tool
+calls. Pass `xSearchPosts` and `xSearchUserProfiles` to any cost entry point;
+these counts replace the legacy `xSearchRequests` estimate, including when zero.
+Include parent/quoted posts and all fetched profiles, not just citations.
+Grok 4.7 requires fetched counts when X Search calls are reported. Older Grok
+entries retain their legacy per-call estimate when these counts are omitted.
 
 Search tools whose price is selected per request rather than per model are not
 written into a model's fixed pricing record. This includes Groq Compound's
@@ -936,14 +943,24 @@ const cost2 = calculateCost({
 - Gemini 2.0 Flash, 2.0 Flash-Lite
 - Gemini 1.5 Pro, 1.5 Flash, 1.5 Flash-8B
 
-### xAI Grok (44 models)
+### xAI Grok
 
+- Grok 4.7, 4.6, 4.5, 4.3, and 4.20
+- Grok Build 0.1
 - Grok 4, Grok 4-0709
 - Grok 4 Fast (reasoning/non-reasoning)
 - Grok 4.1 Fast (reasoning/non-reasoning)
 - Grok Code Fast
 - Grok 3, Grok 3-mini
 - Grok 2, Grok 2 Vision
+
+Grok 4.7 standard pricing is $2 input / $6 output / $0.50 cached input per 1M
+tokens. At **200,000 or more input tokens**, rates are $4 / $12 / $1 for the
+whole request, including reasoning output. These are global endpoint rates;
+regional and priority premiums are not applied automatically. Grok 4.7 Fast
+is only available through Cursor and Grok Build, without a public xAI API model
+ID. Sources: [API pricing](https://docs.x.ai/developers/pricing) and
+[release notes](https://docs.x.ai/developers/release-notes), verified 2026-09-22.
 
 ### DeepSeek (15 models)
 
@@ -982,6 +999,7 @@ Some models have tiered pricing based on input token count:
 | Gemini 2.5 Pro    | 200K      | $1.25/$10   | $2.50/$15    |
 | Gemini 1.5 Pro    | 128K      | $1.25/$5    | $2.50/$10    |
 | Grok 4 Fast       | 128K      | $0.20/$0.50 | $0.40/$1.00  |
+| Grok 4.7          | ≥200K     | $2/$6       | $4/$12       |
 
 The calculator automatically applies the correct pricing tier based on input token count.
 

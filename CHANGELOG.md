@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Grok 4.7 with $2/$6 input/output, $0.50 cached input per 1M tokens,
+  inclusive 200K long-context pricing, reasoning, and server-side tool fees.
+- `xSearchPosts` / `xSearchUserProfiles` billing at $5/$10 per 1,000 fetched
+  items, following xAI's 2026-09-21 pricing change. These override legacy
+  per-call estimates; Grok 4.7 requires fetched counts for reported X searches.
 - DeepSeek V4.1 Flash on the `deepseek-flash` route (`deepseek-flash`,
   `deepseek-v4.1-flash`, plus the still-accepted legacy `deepseek-v4-flash` and
   `deepseek-v4-flash-vision-exp` names).
@@ -44,6 +49,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- xAI's published 200K long-context tiers now apply at exactly 200,000 tokens;
+  other providers retain their existing exclusive threshold behavior.
 - Forward all billing modifiers through `getCost`, `withCost`,
   `createCostAwareAI`, and `createTracker`, including previously dropped image
   input tokens. Image output is charged once when counts and tokens coexist.

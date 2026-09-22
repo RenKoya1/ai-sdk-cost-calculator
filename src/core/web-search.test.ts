@@ -100,13 +100,14 @@ describe("native web-search pricing", () => {
 
   it("covers every xAI model that exposes server-side search", () => {
     const searchableModels = Object.entries(xaiPricing).filter(
-      ([, pricing]) => pricing.xSearchPer1kRequests !== undefined,
+      ([, pricing]) => pricing.xSearchPer1kPosts !== undefined,
     );
 
-    expect(searchableModels).toHaveLength(26);
+    expect(searchableModels).toHaveLength(27);
     for (const [model, pricing] of searchableModels) {
       expect(pricing.webSearchPer1kRequests, model).toBe(5);
-      expect(pricing.xSearchPer1kRequests, model).toBe(5);
+      expect(pricing.xSearchPer1kPosts, model).toBe(5);
+      expect(pricing.xSearchPer1kUserProfiles, model).toBe(10);
       expect(pricing.documentSearchPer1kRequests, model).toBe(2.5);
       expect(pricing.collectionsSearchPer1kRequests, model).toBe(2.5);
     }

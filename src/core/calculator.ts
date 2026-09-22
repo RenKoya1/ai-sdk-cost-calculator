@@ -39,7 +39,9 @@ function getEffectivePricing(
 ): EffectivePricing {
   const threshold = pricing.longContextThreshold ?? 200000;
   const isLongContext =
-    inputTokens > threshold &&
+    (pricing.longContextThresholdInclusive
+      ? inputTokens >= threshold
+      : inputTokens > threshold) &&
     pricing.longContextInputPer1MTokens !== undefined;
 
   if (isLongContext) {
@@ -88,6 +90,8 @@ export function calculateCost(options: CalculateCostOptions): CostBreakdown {
     webSearchRequests = 0,
     googleMapsRequests = 0,
     xSearchRequests = 0,
+    xSearchPosts,
+    xSearchUserProfiles,
     codeExecutionRequests = 0,
     documentSearchRequests = 0,
     collectionsSearchRequests = 0,
@@ -280,7 +284,18 @@ export function calculateCost(options: CalculateCostOptions): CostBreakdown {
   }
 
   const googleMapsCost = feeFor(googleMapsRequests, pricing.googleMapsPer1kRequests);
-  const xSearchCost = feeFor(xSearchRequests, pricing.xSearchPer1kRequests);
+  const hasXSearchCounts = xSearchPosts !== undefined || xSearchUserProfiles !== undefined;
+  if (
+    xSearchRequests > 0 && !hasXSearchCounts &&
+    pricing.xSearchPer1kRequests === undefined &&
+    (pricing.xSearchPer1kPosts !== undefined || pricing.xSearchPer1kUserProfiles !== undefined)
+  ) {
+    throw new Error(`${modelId} requires xSearchPosts / xSearchUserProfiles fetched counts to price X Search.`);
+  }
+  const xSearchCost = hasXSearchCounts
+    ? feeFor(xSearchPosts ?? 0, pricing.xSearchPer1kPosts) +
+      feeFor(xSearchUserProfiles ?? 0, pricing.xSearchPer1kUserProfiles)
+    : feeFor(xSearchRequests, pricing.xSearchPer1kRequests);
   const codeExecutionCost = feeFor(codeExecutionRequests, pricing.codeExecutionPer1kRequests);
   const documentSearchCost = feeFor(documentSearchRequests, pricing.documentSearchPer1kRequests);
   const collectionsSearchCost = feeFor(collectionsSearchRequests, pricing.collectionsSearchPer1kRequests);

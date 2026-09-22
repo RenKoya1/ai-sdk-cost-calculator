@@ -50,6 +50,10 @@ export interface RequestCountOptions {
   googleMapsRequests?: number;
   /** Number of xAI X (Twitter) Search requests */
   xSearchRequests?: number;
+  /** X posts fetched, including parent/quoted posts. Overrides legacy call billing. */
+  xSearchPosts?: number;
+  /** X user profiles fetched. Supply actual fetched counts, not citation counts. */
+  xSearchUserProfiles?: number;
   /** Number of xAI Code Execution requests */
   codeExecutionRequests?: number;
   /** Number of xAI Document Search requests */
