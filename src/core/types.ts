@@ -24,6 +24,7 @@ export const COST_COMPONENT_FIELDS = [
   "videoGenerationCost",
   "speechCost",
   "transcriptionCost",
+  "sessionCost",
   "additionalCost",
 ] as const;
 
@@ -69,6 +70,14 @@ export interface RequestCountOptions {
  * splits, image size selection, and context-cache storage.
  */
 export interface CostModifierOptions {
+  /** Full session duration in seconds for session-billed models (GPT-Live). */
+  sessionDurationSeconds?: number;
+  /** Billable text input events for speech-to-speech; excludes audio and tool results. */
+  inputTextMessages?: number;
+  /** Number of reference images supplied to per-image editing models. */
+  imageInputs?: number;
+  /** Actual video output tokens, included in usage.outputTokens (textTokens). */
+  videoOutputTokens?: number;
   /** Image size/quality for pricing lookup (e.g., "1024x1024", "hd-1024x1024") */
   imageSize?: string;
   /**

@@ -6,6 +6,13 @@ import type { ProviderPricing } from "../types";
 const nativeWebSearch = { webSearchPer1kRequests: 10 } as const;
 
 export const openaiPricing: ProviderPricing = {
+  // Verified 2026-09-22: https://developers.openai.com/api/docs/pricing
+  // Voice-session duration only; delegated backend model/tool costs are separate.
+  "gpt-live-1": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    sessionPerMinute: 0.05,
+  },
   // GPT-6 Astra — >272K input tokens applies the premium to the full request.
   // https://developers.openai.com/api/docs/models/gpt-6-astra
   "gpt-6-astra": {

@@ -18,6 +18,10 @@ import { addCostBreakdowns, emptyCostBreakdown, multiplyCostBreakdown } from "..
  * {@link createRealtimeCostTracker}.
  */
 export interface RealtimeUsage {
+  /** Full session duration in seconds (GPT-Live); supply once or as event deltas. */
+  sessionDurationSeconds?: number;
+  /** Billable text messages for xAI voice, excluding audio/tool-result events. */
+  inputTextMessages?: number;
   /** Non-cached text input tokens. */
   inputTextTokens?: number;
   /** Audio input tokens (billed at the model's audio input rate). */
@@ -106,12 +110,14 @@ export function calculateRealtimeCost(
     usage: realtimeToUsage(usage),
     customPricing,
     ...requestCounts,
+    sessionDurationSeconds: usage.sessionDurationSeconds,
+    inputTextMessages: usage.inputTextMessages,
     audioInputTokens: usage.inputAudioTokens ?? 0,
     imageInputTokens: usage.inputImageTokens ?? 0,
     videoInputTokens: usage.inputVideoTokens ?? 0,
     audioOutputTokens: usage.outputAudioTokens ?? 0,
-    audioInputMinutes: usage.inputAudioMinutes ?? 0,
-    audioOutputMinutes: usage.outputAudioMinutes ?? 0,
+    audioInputMinutes: usage.inputAudioMinutes,
+    audioOutputMinutes: usage.outputAudioMinutes,
     imageInputMinutes: usage.inputImageMinutes ?? 0,
     videoInputMinutes: usage.inputVideoMinutes ?? 0,
   });
@@ -143,6 +149,8 @@ export interface CreateRealtimeCostTrackerOptions {
 
 function emptyRealtimeTotals(): Required<RealtimeUsage> {
   return {
+    sessionDurationSeconds: 0,
+    inputTextMessages: 0,
     inputTextTokens: 0,
     inputAudioTokens: 0,
     inputImageTokens: 0,
@@ -185,6 +193,8 @@ export function createRealtimeCostTracker(
       });
       cost = addCostBreakdowns(cost, delta);
 
+      add("sessionDurationSeconds", usage.sessionDurationSeconds);
+      add("inputTextMessages", usage.inputTextMessages);
       add("inputTextTokens", usage.inputTextTokens);
       add("inputAudioTokens", usage.inputAudioTokens);
       add("inputImageTokens", usage.inputImageTokens);

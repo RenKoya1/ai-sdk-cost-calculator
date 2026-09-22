@@ -5,6 +5,13 @@ import type { ProviderPricing } from "../types";
 // Tiered pricing simplified to base (lowest input-length) tier.
 // Cache read = input * 0.1 where docs state "90% discount", else 0.5x for "50% discount".
 export const qwenPricing: ProviderPricing = {
+  // Official September snapshot; verified against Model Studio pricing 2026-09-22.
+  "qwen3.8-max-0902": {
+    inputPer1MTokens: 2,
+    outputPer1MTokens: 6,
+    cacheReadPer1MTokens: 0.2,
+    cacheWritePer1MTokens: 2.5,
+  },
   // Qwen3.8 Max — current flagship (flat pricing; cache read = 10% of input,
   // cache creation = 125% of input on the Singapore endpoint)
   "qwen3.8-max": {

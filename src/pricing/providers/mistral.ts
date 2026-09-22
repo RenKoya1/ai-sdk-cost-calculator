@@ -6,6 +6,18 @@ import type { ProviderPricing } from "../types";
 // "-latest" aliases repointed 2026: medium → Medium 3.5 (2604),
 // ministral → Ministral 3 family, devstral → Devstral 2.
 export const mistralPricing: ProviderPricing = {
+  // Verified 2026-09-22: https://docs.mistral.ai/inference/pricing
+  // Mistral-hosted GLM uses Mistral's cache rate, distinct from native Z.ai.
+  "zai-glm-5-3": {
+    inputPer1MTokens: 1.4,
+    outputPer1MTokens: 4.4,
+    cacheReadPer1MTokens: 0.14,
+  },
+  "labs-leanstral-1-5": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    cacheReadPer1MTokens: 0,
+  },
   // Mistral Large (Large 3 = 2512)
   "mistral-large-latest": {
     inputPer1MTokens: 0.5,

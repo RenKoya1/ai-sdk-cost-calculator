@@ -96,6 +96,9 @@ export function calculateCost(options: CalculateCostOptions): CostBreakdown {
     documentSearchRequests = 0,
     collectionsSearchRequests = 0,
     imageGenerations = 0,
+    imageInputs = 0,
+    sessionDurationSeconds,
+    inputTextMessages = 0,
     imageSize,
     audioInputTokens = 0,
     audioOutputTokens = 0,
@@ -103,6 +106,7 @@ export function calculateCost(options: CalculateCostOptions): CostBreakdown {
     imageCacheReadTokens = 0,
     imageOutputTokens: reportedImageOutputTokens,
     videoInputTokens = 0,
+    videoOutputTokens = 0,
     audioInputMinutes = 0,
     audioOutputMinutes = 0,
     imageInputMinutes = 0,
@@ -120,6 +124,23 @@ export function calculateCost(options: CalculateCostOptions): CostBreakdown {
   }
 
   const usageDetails = getUsageTokenDetails(usage);
+
+  if (pricing.sessionPerMinute !== undefined && sessionDurationSeconds === undefined) {
+    throw new Error(`${modelId} requires sessionDurationSeconds to price the voice session.`);
+  }
+  const sessionCost = Math.max(0, sessionDurationSeconds ?? 0) / 60 * (pricing.sessionPerMinute ?? 0);
+  if (audioInputTokens > 0 && pricing.audioInputPerMinute !== undefined &&
+      pricing.audioInputPer1MTokens === undefined && options.audioInputMinutes === undefined) {
+    throw new Error(`${modelId} requires audioInputMinutes to price audio input.`);
+  }
+  if (audioOutputTokens > 0 && pricing.audioOutputPerMinute !== undefined &&
+      pricing.audioOutputPer1MTokens === undefined && options.audioOutputMinutes === undefined) {
+    throw new Error(`${modelId} requires audioOutputMinutes to price audio output.`);
+  }
+  if (pricing.textInputPerMessage !== undefined && options.inputTextMessages === undefined &&
+      usageDetails.noCacheTokens > Math.max(0, audioInputTokens)) {
+    throw new Error(`${modelId} requires inputTextMessages to price text input events.`);
+  }
 
   // Get effective pricing based on input token count
   const effectivePricing = getEffectivePricing(
@@ -176,10 +197,11 @@ export function calculateCost(options: CalculateCostOptions): CostBreakdown {
   );
 
   // Remaining pool after modality splits is the text input charge.
-  const inputCost = costFromTokens(inputPool, effectivePricing.inputPer1MTokens);
+  const inputCost = costFromTokens(inputPool, effectivePricing.inputPer1MTokens) +
+    Math.max(0, inputTextMessages) * (pricing.textInputPerMessage ?? 0);
 
   const audioInputCost = audioIn.cost;
-  const imageInputCost = imageIn.cost;
+  const imageInputCost = imageIn.cost + Math.max(0, imageInputs) * (pricing.imageInputPerImage ?? 0);
   const videoInputCost = videoIn.cost;
 
   const cachedImageIn = modalityCharge(
@@ -248,7 +270,9 @@ export function calculateCost(options: CalculateCostOptions): CostBreakdown {
       }
     } else {
       // Dedicated image model (e.g., Imagen, DALL-E): flat per-image pricing
-      let pricePerImage = pricing.imageGenerationPerImage ?? 0;
+      let pricePerImage = imageInputs > 0
+        ? pricing.imageEditingPerImage ?? pricing.imageGenerationPerImage ?? 0
+        : pricing.imageGenerationPerImage ?? 0;
       if (imageSize && pricing.imageGenerationPricing?.[imageSize]) {
         pricePerImage = pricing.imageGenerationPricing[imageSize];
       }
@@ -256,11 +280,16 @@ export function calculateCost(options: CalculateCostOptions): CostBreakdown {
     }
   }
 
-  // Text output cost. Subtract image and audio tokens to avoid double-counting:
+  const videoOut = modalityCharge(
+    videoOutputTokens, usageDetails.textTokens - imageOutputTokens - audioOut.billableTokens,
+    pricing.videoOutputPer1MTokens, 0, undefined,
+  );
+
+  // Text output cost. Subtract image, video and audio tokens to avoid double-counting:
   // image tokens are priced at imageOutputPer1MTokens, audio at audioOutputPer1MTokens.
   const textOutputTokens = Math.max(
     0,
-    usageDetails.textTokens - imageOutputTokens - audioOut.billableTokens,
+    usageDetails.textTokens - imageOutputTokens - audioOut.billableTokens - videoOut.billableTokens,
   );
   const outputCost = costFromTokens(
     textOutputTokens,
@@ -318,12 +347,11 @@ export function calculateCost(options: CalculateCostOptions): CostBreakdown {
     documentSearchCost,
     collectionsSearchCost,
     imageGenerationCost,
-    // Speech/transcription/video are billed via their dedicated helpers
-    // (calculateSpeechCost / calculateTranscriptionCost / calculateVideoCost),
-    // which take different usage shapes — never priced here.
-    videoGenerationCost: 0,
+    videoGenerationCost: videoOut.cost,
+    // Speech/transcription helpers take different usage shapes.
     speechCost: 0,
     transcriptionCost: 0,
+    sessionCost,
     additionalCost: 0,
   };
 
@@ -371,6 +399,7 @@ const FORMAT_LABELS: Record<CostComponentField, string> = {
   videoGenerationCost: "Video Gen:    ",
   speechCost: "Speech (TTS): ",
   transcriptionCost: "Transcribe:   ",
+  sessionCost: "Session:      ",
   additionalCost: "Additional:   ",
 };
 
@@ -395,6 +424,7 @@ const FORMAT_ORDER: CostComponentField[] = [
   "videoGenerationCost",
   "speechCost",
   "transcriptionCost",
+  "sessionCost",
   "additionalCost",
 ];
 

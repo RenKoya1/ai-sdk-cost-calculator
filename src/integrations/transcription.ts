@@ -23,6 +23,8 @@ const SECONDS_PER_MINUTE = 60;
  *     `audioTokens` (input) and `textTokens` (output) from `providerMetadata`.
  */
 export interface TranscriptionCostOptions {
+  /** Select the streaming rate when the provider bills it differently. Default: batch/REST. */
+  mode?: "batch" | "streaming";
   /** Model id string or an AI SDK `LanguageModel` (its `modelId` is used). */
   model: LanguageModel | string;
   /** `transcript.durationInSeconds` from the AI SDK `transcribe` result. */
@@ -55,6 +57,7 @@ export function calculateTranscriptionCost(
 ): CostBreakdown {
   const {
     model,
+    mode = "batch",
     durationInSeconds,
     minutes,
     audioTokens = 0,
@@ -75,9 +78,12 @@ export function calculateTranscriptionCost(
     minutes ??
     (durationInSeconds != null ? durationInSeconds / SECONDS_PER_MINUTE : 0);
 
+  const minuteRate = mode === "streaming"
+    ? pricing.transcriptionStreamingPerMinute ?? pricing.transcriptionPerMinute
+    : pricing.transcriptionPerMinute;
   const transcriptionCost =
-    mins > 0 && pricing.transcriptionPerMinute
-      ? mins * pricing.transcriptionPerMinute
+    mins > 0 && minuteRate
+      ? mins * minuteRate
       : 0;
   const audioInputCost =
     audioTokens > 0 && pricing.audioInputPer1MTokens

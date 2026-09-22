@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- GPT-Live 1 session billing through `sessionDurationSeconds` / `sessionCost`,
+  with per-second proration and tracker support. Delegated backend costs remain
+  separate. Grok Voice Think Fast 2.0 uses audio duration and billable text events.
+- Gemini 3.5 Transcribe / Transcribe Live and Gemini Omni 1.1 Flash; actual
+  mixed video/text output billing via `videoOutputTokens`.
+- Grok Imagine Image 2.0 with quality/resolution rates and `imageInputs`
+  reference-image billing. Grok Voice Transcribe 1.0 / 2.0 supports REST and
+  streaming rates through the transcription helper's `mode` option.
+- GLM-5.3-FlashX, Mistral-hosted `zai-glm-5-3`, Leanstral 1.5, and the official
+  `qwen3.8-max-0902` snapshot.
 - Grok 4.7 with $2/$6 input/output, $0.50 cached input per 1M tokens,
   inclusive 200K long-context pricing, reasoning, and server-side tool fees.
 - `xSearchPosts` / `xSearchUserProfiles` billing at $5/$10 per 1,000 fetched
@@ -41,6 +51,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `deepseek-v4-pro` now uses V4.1 Flash rates, matching its API redirect since
+  2026-09-14. Gemini Omni duration estimates use the documented 5,792 video
+  tokens/second ($0.10136/second) rather than rounding the rate to $0.10.
 - DeepSeek V4 rates updated for the price increase the docs had warned about.
   Flash goes $0.14/$0.28 to $0.30/$1.20 (cache hit $0.006) and V4 Pro
   $0.435/$0.87 to $1.32/$3.96 (cache hit $0.044). Stored rates are peak-hour
@@ -49,6 +62,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Replaced Grok Voice placeholder token rates with official audio-minute and
+  text-message rates, including the `grok-voice-latest` alias.
 - xAI's published 200K long-context tiers now apply at exactly 200,000 tokens;
   other providers retain their existing exclusive threshold behavior.
 - Forward all billing modifiers through `getCost`, `withCost`,

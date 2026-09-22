@@ -913,6 +913,7 @@ const cost2 = calculateCost({
 ### OpenAI
 
 - GPT-6 Astra (including cache reads/writes and >272K long context pricing)
+- GPT-Live 1 (session duration billing)
 - GPT-5.6 Sol, Terra, Luna, Cyber; `gpt-5.6` and Daybreak aliases
 - GPT-5.5, GPT-5.4, GPT-5.2, GPT-5.1, GPT-5 and their registered variants
 - GPT Image 2.5 Sunburst / Flare, GPT Image 2 / 1.5 / 1 / 1 Mini, ChatGPT Image
@@ -935,9 +936,10 @@ const cost2 = calculateCost({
 - Claude 3 Opus, 3 Sonnet, 3 Haiku
 - All dated variants (e.g., `claude-3-5-sonnet-20241022`)
 
-### Google Gemini (67 models)
+### Google Gemini
 
 - Gemini 3.8 Flash, 3.8 Live, 3.8 Live Extended Thinking
+- Gemini 3.5 Transcribe / Transcribe Live, Gemini Omni 1.1 Flash
 - Gemini 3 Pro, 3 Flash
 - Gemini 2.5 Pro, 2.5 Flash, 2.5 Flash-Lite
 - Gemini 2.0 Flash, 2.0 Flash-Lite
@@ -947,6 +949,8 @@ const cost2 = calculateCost({
 
 - Grok 4.7, 4.6, 4.5, 4.3, and 4.20
 - Grok Build 0.1
+- Grok Imagine Image 2.0 and Grok Voice Transcribe 2.0 / 1.0
+- Grok Voice Think Fast 2.0 (`grok-voice-latest`)
 - Grok 4, Grok 4-0709
 - Grok 4 Fast (reasoning/non-reasoning)
 - Grok 4.1 Fast (reasoning/non-reasoning)
@@ -966,7 +970,7 @@ ID. Sources: [API pricing](https://docs.x.ai/developers/pricing) and
 
 - DeepSeek V4.1 Flash (`deepseek-flash`, `deepseek-v4.1-flash`, and the legacy
   `deepseek-v4-flash` / `deepseek-v4-flash-vision-exp` names)
-- DeepSeek V4 Pro
+- DeepSeek V4 Pro route (served and billed as V4.1 Flash since 2026-09-14)
 - DeepSeek Chat (V3, V3.2)
 - DeepSeek Reasoner (R1)
 - DeepSeek R1 Distill variants
@@ -977,8 +981,9 @@ Monday-Friday). Off-peak requests are billed at 50% of these rates.
 
 ### Qwen, GLM, and other providers
 
-- Qwen3.8 Max / Flash, Qwen3.7 Max / Plus, and the Qwen3 family
-- GLM-5.3, GLM-5.3-Flash, GLM-OCR, and the GLM-5 / 4.x families
+- Qwen3.8 Max / Flash (including `qwen3.8-max-0902`), Qwen3.7 Max / Plus, and the Qwen3 family
+- GLM-5.3, GLM-5.3-Flash / FlashX, GLM-OCR, and the GLM-5 / 4.x families
+- Mistral-hosted `zai-glm-5-3` (Mistral cache rates) and `labs-leanstral-1-5`
 - Mistral, Groq, Cerebras, Cohere, Together, Fireworks, Moonshot, OpenRouter
 
 ### Perplexity (10 models)
@@ -987,6 +992,38 @@ Monday-Friday). Off-peak requests are billed at 50% of these rates.
 - Sonar Pro
 - Sonar Reasoning, Sonar Reasoning Pro
 - Sonar Deep Research
+
+### Recent multimodal models (verified 2026-09-22)
+
+- `gpt-live-1`: pass `usage: { sessionDurationSeconds: 90 }` to
+  `calculateRealtimeCost` for $0.075 in `sessionCost` ($0.05/minute, prorated
+  by seconds). Delegated backend model/tool usage is billed separately.
+  [OpenAI pricing](https://developers.openai.com/api/docs/pricing).
+- `grok-voice-think-fast-2.0` / `grok-voice-latest`: pass `inputAudioMinutes`,
+  `outputAudioMinutes`, and `inputTextMessages` in realtime `usage`.
+  Audio sent and received each costs $0.08/minute; billable text events cost
+  $0.004 each. Exclude audio and function-call-output events from the message
+  count. [xAI speech pricing](https://docs.x.ai/developers/models/speech-to-speech).
+- `grok-imagine-image-2.0`: use `imageGenerations`, `imageInputs` (reference
+  images), and `imageSize` such as `low-1K` or `medium-2K`. Default generation
+  is low/1K; with `imageInputs > 0`, the default is medium/1K, matching auto
+  quality for edits. Set `imageSize` for other served qualities/resolutions.
+  [xAI image model](https://docs.x.ai/developers/models/grok-imagine-image-2.0).
+- `grok-voice-transcribe-2.0` / `1.0`: `calculateTranscriptionCost` accepts
+  `durationInSeconds` and `mode: "batch"` (default REST) or `"streaming"`.
+  Prices are $0.10/hour and $0.20/hour respectively. [xAI pricing](https://docs.x.ai/developers/pricing).
+- `gemini-3.5-transcribe` / `gemini-3.5-transcribe-live`: pass `audioTokens`
+  and `textTokens` to `calculateTranscriptionCost`. Their advertised per-minute
+  costs are estimates; actual token usage determines the bill.
+- `gemini-omni-1.1-flash`: pass `videoOutputTokens` (included in
+  `usage.outputTokens`) to `calculateCost` for mixed text/video output.
+  `calculateVideoCost({ model, seconds })` estimates 720p video output only at
+  5,792 tokens/second; calculate input and text separately in that mode.
+  [Google pricing](https://ai.google.dev/gemini-api/docs/pricing).
+
+The September audit also checked the current OpenAI, Anthropic, Kimi, Qwen,
+GLM, DeepSeek, Mistral, and Perplexity catalogs. Configurable agents such as
+Antigravity are priced using their underlying model, not a fixed agent rate.
 
 ## Long Context Pricing
 

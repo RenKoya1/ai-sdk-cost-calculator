@@ -11,6 +11,26 @@ import type { ProviderPricing } from "../types";
 // Audio rates and cache storage rates: caller must supply audioInputTokens /
 // audioOutputTokens / cacheStorageTokenHours to engage these line items.
 export const googlePricing: ProviderPricing = {
+  // Verified 2026-09-22: https://ai.google.dev/gemini-api/docs/pricing
+  // Transcription is billed on actual audio input and text output tokens.
+  "gemini-3.5-transcribe": {
+    inputPer1MTokens: 2,
+    audioInputPer1MTokens: 2,
+    outputPer1MTokens: 12,
+  },
+  "gemini-3.5-transcribe-live": {
+    inputPer1MTokens: 3.5,
+    audioInputPer1MTokens: 3.5,
+    outputPer1MTokens: 21,
+  },
+  "gemini-omni-1.1-flash": {
+    inputPer1MTokens: 1.5,
+    audioInputPer1MTokens: 1.5,
+    outputPer1MTokens: 9,
+    reasoningPer1MTokens: 9,
+    videoOutputPer1MTokens: 17.5,
+    videoGenerationPerSecond: 5792 * 17.5 / 1_000_000,
+  },
   // Gemini 3.8 Flash - newest Flash flagship (long-horizon SWE + autonomous agents)
   // Intro pricing through 2026-12-31; rates double on 2027-01-01:
   //   input $0.75 -> $1.50, output (incl. thinking) $3.75 -> $7.50,
@@ -203,13 +223,14 @@ export const googlePricing: ProviderPricing = {
   // Gemini Omni Flash Preview - video generation/editing model
   // Input: $1.50/1M (text/image/video/audio). Text output: $9/1M (incl. thinking)
   // Video output: $17.50/1M tokens at 5,792 tokens per second of 720p video
-  // ≈ $0.10 per second — billed here via videoGenerationPerSecond
+  // $0.10136 per second at 720p; actual token usage can be billed in calculateCost.
   "gemini-omni-flash-preview": {
     inputPer1MTokens: 1.5,
     audioInputPer1MTokens: 1.5,
     outputPer1MTokens: 9,
     reasoningPer1MTokens: 9,
-    videoGenerationPerSecond: 0.1,
+    videoOutputPer1MTokens: 17.5,
+    videoGenerationPerSecond: 5792 * 17.5 / 1_000_000,
   },
   // Gemini 3.1 Flash Image Preview - Native image generation (grounding: $14/1k, no Maps)
   // Input: $0.50/1M tokens (text/image), Text+thinking output: $3/1M, Image output: $60/1M

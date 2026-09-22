@@ -3,8 +3,50 @@ import {
   calculateRealtimeCost,
   createRealtimeCostTracker,
 } from "./realtime";
+import { formatCostBreakdown } from "../core/calculator";
 
 const MODEL = "gemini-3.1-flash-live-preview";
+
+describe("duration-based voice models", () => {
+  it.each([
+    [{ inputAudioTokens: 1000 }, "audioInputMinutes"],
+    [{ outputAudioTokens: 1000 }, "audioOutputMinutes"],
+    [{ inputTextTokens: 1000 }, "inputTextMessages"],
+  ] as const)("requires billed units for token-only voice usage %j", (usage, field) => {
+    expect(() => calculateRealtimeCost({ model: "grok-voice-think-fast-2.0", usage }))
+      .toThrow(`requires ${field}`);
+  });
+  it("prices GPT-Live by session seconds without rounding to whole minutes", () => {
+    const cost = calculateRealtimeCost({ model: "gpt-live-1", usage: { sessionDurationSeconds: 90 } });
+    expect(cost.sessionCost).toBe(0.075);
+    expect(cost.totalCost).toBe(0.075);
+    expect(formatCostBreakdown(cost)).toContain("Session:");
+    expect(() => calculateRealtimeCost({ model: "gpt-live-1", usage: {} }))
+      .toThrow("requires sessionDurationSeconds");
+  });
+
+  it("accumulates duration deltas and applies multipliers", () => {
+    const tracker = createRealtimeCostTracker({ model: "gpt-live-1", costMultiplier: 2 });
+    tracker.addUsage({ sessionDurationSeconds: 30 });
+    tracker.addUsage({ sessionDurationSeconds: 60 });
+    expect(tracker.getTotalCost().sessionCost).toBeCloseTo(0.15, 9);
+    expect(tracker.getTotalCost().totalCost).toBeCloseTo(0.15, 9);
+    expect(tracker.getTotalUsage().sessionDurationSeconds).toBe(90);
+    tracker.reset();
+    expect(tracker.getTotalCost().totalCost).toBe(0);
+    expect(tracker.getTotalUsage().sessionDurationSeconds).toBe(0);
+  });
+
+  it.each(["grok-voice-think-fast-2.0", "grok-voice-latest", "grok-voice"])(
+    "prices %s from audio duration and billable text events", (model) => {
+      expect(calculateRealtimeCost({ model, usage: {
+        inputAudioMinutes: 2, outputAudioMinutes: 1, inputTextMessages: 3,
+        inputTextTokens: 1000, outputTextTokens: 2000,
+      } })).toMatchObject({ inputCost: 0.012, outputCost: 0,
+        audioInputCost: 0.16, audioOutputCost: 0.08, totalCost: 0.252 });
+    },
+  );
+});
 // Rates: text in $0.75, audio in $3, image/video in $1, text out $4.5, audio out $12.
 // Per-minute: audio in $0.005, image/video in $0.002, audio out $0.018.
 

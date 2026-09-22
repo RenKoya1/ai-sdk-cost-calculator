@@ -23,6 +23,7 @@ export interface ModelPricing {
   // Token-based transcription (gpt-4o-transcribe) uses audioInputPer1MTokens +
   // outputPer1MTokens instead.
   transcriptionPerMinute?: number;
+  transcriptionStreamingPerMinute?: number;
 
   // Realtime / Live modality input pricing. On realtime models, image and video
   // input tokens are often billed at a different rate than text input (e.g.
@@ -33,6 +34,8 @@ export interface ModelPricing {
   // of non-cached imageInputTokens. Included in CostBreakdown.cacheReadCost.
   imageCacheReadPer1MTokens?: number;
   videoInputPer1MTokens?: number;
+  videoOutputPer1MTokens?: number;
+  imageInputPerImage?: number; // Reference images for per-image generation/editing
 
   // Per-minute billing (realtime / Live API alternative to per-token). When the
   // caller supplies the matching *Minutes modifier, the modality is billed at
@@ -40,6 +43,8 @@ export interface ModelPricing {
   // are still used to exclude those tokens from the text charge.
   audioInputPerMinute?: number;
   audioOutputPerMinute?: number;
+  sessionPerMinute?: number; // Full session duration (GPT-Live), not separate audio streams
+  textInputPerMessage?: number; // Billable text events (xAI Speech to Speech)
   imageInputPerMinute?: number;
   videoInputPerMinute?: number;
 
@@ -73,6 +78,7 @@ export interface ModelPricing {
 
   // Image generation pricing (per image) - for dedicated image models (Imagen, DALL-E)
   imageGenerationPerImage?: number; // Default cost per image
+  imageEditingPerImage?: number; // Default output price when reference images are supplied
   imageGenerationPricing?: ImageGenerationPricing; // Detailed pricing by size/quality
 
   // Video generation pricing (experimental_generateVideo). Most models bill per

@@ -11,6 +11,21 @@ import type { ProviderPricing } from "../types";
 // - View Image/Video: Token-based only (no additional charge)
 // `documentSearchPer1kRequests` follows the `file_search` rate because the
 // calculator classifies that Vercel AI SDK tool as document search.
+// Speech-to-speech: https://docs.x.ai/developers/models/speech-to-speech
+// Charge audio sent + received separately, and billable text events (not tokens).
+const grokVoicePricing = {
+  inputPer1MTokens: 0,
+  outputPer1MTokens: 0,
+  audioInputPerMinute: 0.08,
+  audioOutputPerMinute: 0.08,
+  textInputPerMessage: 0.004,
+  webSearchPer1kRequests: 5,
+  xSearchPer1kPosts: 5,
+  xSearchPer1kUserProfiles: 10,
+  documentSearchPer1kRequests: 2.5,
+  collectionsSearchPer1kRequests: 2.5,
+};
+
 export const xaiPricing: ProviderPricing = {
   // Verified 2026-09-22: https://docs.x.ai/developers/pricing
   // Grok 4.7 Fast is Cursor/Grok Build only, with no public API model ID.
@@ -498,39 +513,58 @@ export const xaiPricing: ProviderPricing = {
     outputPer1MTokens: 0,
     imageGenerationPerImage: 0.04, // Estimated based on market rates
   },
+  // Verified 2026-09-22: https://docs.x.ai/developers/pricing
+  // Auto quality uses low for generation, medium for edits. imageInputs counts
+  // references; override served quality via imageSize (e.g. medium-2K).
+  "grok-imagine-image-2.0": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    imageInputPerImage: 0.01,
+    imageGenerationPerImage: 0.04,
+    imageEditingPerImage: 0.06,
+    imageGenerationPricing: {
+      "1K": 0.04, "1.5K": 0.05, "2K": 0.06,
+      "low-1K": 0.04, "low-1.5K": 0.05, "low-2K": 0.06,
+      "medium-1K": 0.06, "medium-1.5K": 0.07, "medium-2K": 0.08,
+    },
+  },
   // Grok Imagine — per docs.x.ai/developers/models
   // Billed per image; aspectRatio does not change price.
   "grok-imagine-image": {
     inputPer1MTokens: 0,
     outputPer1MTokens: 0,
     imageGenerationPerImage: 0.02,
+    imageInputPerImage: 0.002,
   },
   "grok-imagine-image-quality": {
     inputPer1MTokens: 0,
     outputPer1MTokens: 0,
     imageGenerationPerImage: 0.05,
+    imageInputPerImage: 0.01,
+    imageGenerationPricing: { "1K": 0.05, "1.5K": 0.06, "2K": 0.07 },
   },
   "grok-imagine-image-pro": {
     inputPer1MTokens: 0,
     outputPer1MTokens: 0,
     imageGenerationPerImage: 0.07,
   },
-  // Grok Voice — realtime speech-to-speech (AI SDK experimental_realtime).
-  // PRICING UNCONFIRMED: xAI has not published grok-voice audio rates. Values
-  // below are placeholders; text rates mirror grok-4-fast, audio rates are rough
-  // estimates. TODO: replace with official numbers once documented.
-  "grok-voice": {
-    inputPer1MTokens: 0.2,
-    outputPer1MTokens: 0.5,
-    audioInputPer1MTokens: 3,
-    audioOutputPer1MTokens: 12,
+  // REST $0.10/hour; WebSocket streaming $0.20/hour for both STT versions.
+  "grok-voice-transcribe-2.0": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    transcriptionPerMinute: 0.1 / 60,
+    transcriptionStreamingPerMinute: 0.2 / 60,
   },
-  "grok-voice-latest": {
-    inputPer1MTokens: 0.2,
-    outputPer1MTokens: 0.5,
-    audioInputPer1MTokens: 3,
-    audioOutputPer1MTokens: 12,
+  "grok-voice-transcribe-1.0": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    transcriptionPerMinute: 0.1 / 60,
+    transcriptionStreamingPerMinute: 0.2 / 60,
   },
+  // grok-voice-latest routes to 2.0 since 2026-08-05. Keep the legacy library ID.
+  "grok-voice-think-fast-2.0": { ...grokVoicePricing },
+  "grok-voice-latest": { ...grokVoicePricing },
+  "grok-voice": { ...grokVoicePricing },
   // Grok Beta (legacy)
   "grok-beta": {
     inputPer1MTokens: 5,
