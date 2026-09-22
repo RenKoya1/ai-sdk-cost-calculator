@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Claude Opus 5.5 (`claude-opus-5-5`): $4 input / $20 output, $5 cache write
+  and the 0.05x cache-hit rate ($0.20/1M). Previously the ID fell back to
+  Claude Opus 5 rates through suffix normalization.
 - GPT-6 Sol (`gpt-6-sol`): $2 input / $10 output, $0.20 cache read / $2.50
   cache write per 1M tokens; >272K input bills $4 / $15 ($0.40 / $5 cache).
 - GPT-6 Luna (`gpt-6-luna`): $0.10 input / $0.50 output, $0.01 cache read /

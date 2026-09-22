@@ -925,11 +925,11 @@ const cost2 = calculateCost({
 - o3, o3-mini, o3-pro
 - o4-mini
 
-### Anthropic (18 models)
+### Anthropic (19 models)
 
 - Claude Fable 5.1 / 5, Mythos 5.1 / 5 (Fable 5.1 and Mythos 5.1 use the
   0.025x cache-hit rate)
-- Claude Opus 5, Opus 4.8, Sonnet 5
+- Claude Opus 5.5 (0.05x cache-hit rate), Opus 5, Opus 4.8, Sonnet 5
 - Claude Opus 4.5, Sonnet 4.5, Haiku 4.5
 - Claude Opus 4.1, Sonnet 4, Opus 4
 - Claude 3.5 Sonnet, 3.5 Haiku

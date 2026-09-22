@@ -1,7 +1,7 @@
 import type { ProviderPricing } from "../types";
 
 // Source: https://platform.claude.com/docs/en/about-claude/pricing (Sep 2026)
-// Long context: Fable 5.1/5, Mythos 5.1/5, Opus 5, Opus 4.8/4.7/4.6, Sonnet 5, and
+// Long context: Fable 5.1/5, Mythos 5.1/5, Opus 5.5/5, Opus 4.8/4.7/4.6, Sonnet 5, and
 // Sonnet 4.6 include the full 1M context window at standard pricing (no >200K
 // premium). Sonnet 4.5 keeps the legacy 1M-context beta premium above 200K.
 // Native web search is $10/1k successful searches on the Claude API, plus
@@ -40,6 +40,17 @@ export const anthropicPricing: ProviderPricing = {
     outputPer1MTokens: 50,
     cacheReadPer1MTokens: 1,
     cacheWritePer1MTokens: 12.5,
+    ...nativeWebSearch,
+  },
+  // Claude Opus 5.5 — 1M context at standard pricing. Cache hits are 0.05x
+  // base input ($0.20/1M). Fast mode ($8/$40) is a request parameter, not
+  // modeled here. Without this entry, suffix normalization would fall back to
+  // claude-opus-5 rates.
+  "claude-opus-5-5": {
+    inputPer1MTokens: 4,
+    outputPer1MTokens: 20,
+    cacheReadPer1MTokens: 0.2,
+    cacheWritePer1MTokens: 5,
     ...nativeWebSearch,
   },
   // Claude Opus 5 — 1M context at standard pricing, same rates as Opus 4.8.
