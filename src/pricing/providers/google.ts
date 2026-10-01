@@ -538,6 +538,37 @@ export const googlePricing: ProviderPricing = {
     imageGenerationPerImage: 0.039,
     imageOutputDefaultSize: "1K",
   },
+  // Verified 2026-10-01: https://ai.google.dev/gemini-api/docs/pricing
+  // Gemini 3.8 TTS introductory rates through 2026-12-31; all rates below
+  // double on 2027-01-01. Audio output is 25 tokens/second.
+  "gemini-3.8-flash-tts": {
+    inputPer1MTokens: 0.5,
+    outputPer1MTokens: 9,
+    audioOutputPer1MTokens: 9,
+    cacheReadPer1MTokens: 0.125,
+    cacheStoragePer1MTokensPerHour: 0.5,
+  },
+  "gemini-3.8-flash-tts-batch": {
+    inputPer1MTokens: 0.25,
+    outputPer1MTokens: 4.5,
+    audioOutputPer1MTokens: 4.5,
+    cacheReadPer1MTokens: 0.0625,
+    cacheStoragePer1MTokensPerHour: 0.5,
+  },
+  "gemini-3.8-flash-lite-tts": {
+    inputPer1MTokens: 0.5,
+    outputPer1MTokens: 6,
+    audioOutputPer1MTokens: 6,
+    cacheReadPer1MTokens: 0.125,
+    cacheStoragePer1MTokensPerHour: 0.5,
+  },
+  "gemini-3.8-flash-lite-tts-batch": {
+    inputPer1MTokens: 0.25,
+    outputPer1MTokens: 3,
+    audioOutputPer1MTokens: 3,
+    cacheReadPer1MTokens: 0.0625,
+    cacheStoragePer1MTokensPerHour: 0.5,
+  },
   // Gemini 2.5 Flash TTS - Text-to-Speech
   "gemini-2.5-flash-tts": {
     inputPer1MTokens: 0.5, // Text input

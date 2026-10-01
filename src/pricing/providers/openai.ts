@@ -1,6 +1,6 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://developers.openai.com/api/docs/pricing (2026-09-23)
+// Source: https://developers.openai.com/api/docs/pricing (2026-10-01)
 // The Responses API native web-search tool is $10/1k calls for supported
 // models, plus search-content tokens at the model's input-token rate.
 const nativeWebSearch = { webSearchPer1kRequests: 10 } as const;
@@ -25,6 +25,20 @@ export const openaiPricing: ProviderPricing = {
     longContextOutputPer1MTokens: 75,
     longContextCacheReadPer1MTokens: 2,
     longContextCacheWritePer1MTokens: 25,
+    ...nativeWebSearch,
+  },
+  // GPT-6.1 Sol — cache hits are 5% of input, versus 10% on GPT-6 Sol.
+  // https://developers.openai.com/api/docs/models/gpt-6.1-sol
+  "gpt-6.1-sol": {
+    inputPer1MTokens: 2,
+    outputPer1MTokens: 10,
+    cacheReadPer1MTokens: 0.1,
+    cacheWritePer1MTokens: 2.5,
+    longContextThreshold: 272000,
+    longContextInputPer1MTokens: 4,
+    longContextOutputPer1MTokens: 15,
+    longContextCacheReadPer1MTokens: 0.2,
+    longContextCacheWritePer1MTokens: 5,
     ...nativeWebSearch,
   },
   // GPT-6 Sol / Luna — same >272K whole-request premium as Astra (2x input and

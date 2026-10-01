@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- GPT-6.1 Sol (`gpt-6.1-sol`): $2 input / $10 output, $0.10 cache read /
+  $2.50 cache write per 1M tokens; >272K input bills $4 / $15 ($0.20 / $5
+  cache), plus $10/1k web searches. Verified 2026-10-01.
+- Claude Sonnet 5.5 (`claude-sonnet-5-5`): $2 input / $10 output, $0.20 cache
+  read / $2.50 cache write, with standard pricing across the 1M context window
+  and $10/1k web searches. Claude Opus 5.5 rates reverified alongside it.
+- Gemini 3.8 Flash TTS / Flash-Lite TTS, including batch entries and audio
+  output rates usable by `calculateSpeechCost`. Introductory pricing through
+  2026-12-31 includes cache reads and storage; published rates double in 2027.
+- Qwen3.8 2.4T-A95B / 27B, Omni Flash / Realtime, Qwen Audio 3.1 Realtime Plus
+  and token-billed ASR Flash / Filetrans / Message / Streaming, plus the free
+  `decision-model-preview`. Rates use the International/Singapore endpoint.
+  27B defaults to explicit caching; 2.4T cache reads need `customPricing` for
+  exact billing because those rates are only published in the console.
 - Claude Opus 5.5 (`claude-opus-5-5`): $4 input / $20 output, $5 cache write
   and the 0.05x cache-hit rate ($0.20/1M). Previously the ID fell back to
   Claude Opus 5 rates through suffix normalization.

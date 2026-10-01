@@ -1,0 +1,136 @@
+import type { LanguageModelUsage } from "ai";
+import { describe, expect, it } from "vitest";
+import { calculateCost } from "./calculator";
+import { calculateSpeechCost } from "../integrations/speech";
+import { calculateTranscriptionCost } from "../integrations/transcription";
+import { calculateRealtimeCost } from "../integrations/realtime";
+import { getAllSupportedModels, getModelPricing } from "../pricing";
+
+const usage: LanguageModelUsage = {
+  inputTokens: 100_000, outputTokens: 2000, totalTokens: 102_000,
+  inputTokenDetails: { noCacheTokens: 80_000, cacheReadTokens: 20_000, cacheWriteTokens: 0 },
+  outputTokenDetails: { textTokens: 1500, reasoningTokens: 500 },
+};
+
+describe("October 2026 model updates", () => {
+  it.each([
+    ["openai", "gpt-6.1-sol"],
+    ["anthropic", "claude-sonnet-5-5"],
+    ["anthropic", "claude-opus-5-5"],
+    ["google", "gemini-3.8-flash-tts"],
+    ["google", "gemini-3.8-flash-tts-batch"],
+    ["google", "gemini-3.8-flash-lite-tts"],
+    ["google", "gemini-3.8-flash-lite-tts-batch"],
+    ["qwen", "qwen3.8-2.4t-a95b"],
+    ["qwen", "qwen3.8-27b"],
+    ["qwen", "qwen3.8-omni-flash"],
+    ["qwen", "qwen3.8-omni-flash-realtime"],
+    ["qwen", "qwen-audio-3.1-realtime-plus"],
+    ["qwen", "qwen-audio-3.1-asr-flash"],
+    ["qwen", "qwen-audio-3.1-asr-flash-filetrans"],
+    ["qwen", "qwen-audio-3.1-asr-flash-message"],
+    ["qwen", "qwen-audio-3.1-asr-flash-streaming"],
+    ["qwen", "decision-model-preview"],
+  ])("registers %s/%s without relying on suffix normalization", (provider, modelId) => {
+    expect(getModelPricing(provider, modelId)).toBeDefined();
+    expect(getAllSupportedModels()).toContainEqual({ provider, modelId });
+  });
+
+  it.each([
+    ["claude-sonnet-5-5", 1.77, 0.0125, 0.015, 0.005, 1.8245],
+    ["claude-opus-5-5", 3.54, 0.025, 0.03, 0.01, 3.627],
+  ] as const)("bills %s caches, reasoning, and searches at standard rates for 900K input", (
+    model, inputCost, cacheWriteCost, outputCost, reasoningCost, totalCost,
+  ) => {
+    expect(calculateCost({ model, webSearchRequests: 2, usage: {
+      ...usage, inputTokens: 900_000, totalTokens: 902_000,
+      inputTokenDetails: { noCacheTokens: 885_000, cacheReadTokens: 10_000, cacheWriteTokens: 5000 },
+    } })).toMatchObject({
+      isLongContext: false, inputCost, cacheReadCost: 0.002, cacheWriteCost,
+      outputCost, reasoningCost, webSearchCost: 0.02, totalCost,
+    });
+  });
+
+  it.each([
+    ["gemini-3.8-flash-tts", 0.0005, 0.00225, 0.00275],
+    ["gemini-3.8-flash-lite-tts", 0.0005, 0.0015, 0.002],
+    ["gemini-3.8-flash-tts-batch", 0.00025, 0.001125, 0.001375],
+    ["gemini-3.8-flash-lite-tts-batch", 0.00025, 0.00075, 0.001],
+  ] as const)("bills text input and 10 seconds of audio for %s", (
+    model, inputCost, audioOutputCost, totalCost,
+  ) => {
+    expect(calculateSpeechCost({ model, textTokens: 1000, audioTokens: 250 }))
+      .toMatchObject({ inputCost, audioOutputCost, outputCost: 0, totalCost });
+  });
+
+  it("bills TTS cache reads/storage and audio output without double billing", () => {
+    expect(calculateCost({ model: "gemini-3.8-flash-tts", usage: {
+      inputTokens: 2000, outputTokens: 250, totalTokens: 2250,
+      inputTokenDetails: { noCacheTokens: 1000, cacheReadTokens: 1000, cacheWriteTokens: 0 },
+      outputTokenDetails: { textTokens: 250, reasoningTokens: 0 },
+    }, audioOutputTokens: 250, cacheStorageTokenHours: 1_000_000 })).toMatchObject({
+      inputCost: 0.0005, cacheReadCost: 0.000125, cacheStorageCost: 0.5,
+      outputCost: 0, audioOutputCost: 0.00225, totalCost: 0.502875,
+    });
+  });
+
+  it("uses the Omni Flash fixed cache rate rather than the text-only Flash rate", () => {
+    expect(calculateCost({ model: "qwen3.8-omni-flash", usage })).toMatchObject({
+      inputCost: 0.012, cacheReadCost: 0.00032,
+      outputCost: 0.000705, reasoningCost: 0.000235, totalCost: 0.01326,
+    });
+  });
+
+  it("bills Qwen3.8 open weights across their 1M context at standard rates", () => {
+    const longUsage: LanguageModelUsage = {
+      ...usage, inputTokens: 900_000, totalTokens: 902_000,
+      inputTokenDetails: { noCacheTokens: 900_000, cacheReadTokens: 0, cacheWriteTokens: 0 },
+    };
+    expect(calculateCost({ model: "qwen3.8-2.4t-a95b", usage: longUsage }))
+      .toMatchObject({ isLongContext: false, inputCost: 1.8, totalCost: 1.812 });
+    expect(calculateCost({ model: "qwen3.8-27b", usage: {
+      ...longUsage,
+      inputTokenDetails: { noCacheTokens: 885_000, cacheReadTokens: 10_000, cacheWriteTokens: 5000 },
+    } })).toMatchObject({
+      isLongContext: false, inputCost: 0.4425, cacheReadCost: 0.0005,
+      cacheWriteCost: 0.003125, totalCost: 0.452125,
+    });
+  });
+
+  it("bills both text and audio output on Qwen Omni Realtime", () => {
+    expect(calculateRealtimeCost({ model: "qwen3.8-omni-flash-realtime", usage: {
+      inputTextTokens: 1000, inputAudioTokens: 2000, inputImageTokens: 3000,
+      inputVideoTokens: 4000, outputTextTokens: 500, outputAudioTokens: 600,
+    } })).toMatchObject({
+      inputCost: 0.00023, audioInputCost: 0.00186, imageInputCost: 0.00069,
+      videoInputCost: 0.00092, outputCost: 0.00035,
+      audioOutputCost: 0.001122, totalCost: 0.005172,
+    });
+  });
+
+  it("bills Qwen Audio 3.1 voice chat from separate text and audio usage", () => {
+    expect(calculateRealtimeCost({ model: "qwen-audio-3.1-realtime-plus", usage: {
+      inputTextTokens: 1000, inputAudioTokens: 2000,
+      outputTextTokens: 500, outputAudioTokens: 600,
+    } })).toMatchObject({
+      inputCost: 0.0008, audioInputCost: 0.0128, outputCost: 0.0032,
+      audioOutputCost: 0.0144, totalCost: 0.0312,
+    });
+  });
+
+  it.each([
+    ["qwen-audio-3.1-asr-flash", 0.000225, 0.000082, 0.000307],
+    ["qwen-audio-3.1-asr-flash-filetrans", 0.000225, 0.000082, 0.000307],
+    ["qwen-audio-3.1-asr-flash-message", 0.001395, 0.000123, 0.001518],
+    ["qwen-audio-3.1-asr-flash-streaming", 0.001395, 0.000123, 0.001518],
+  ] as const)("bills %s from actual audio and text tokens", (
+    model, audioInputCost, outputCost, totalCost,
+  ) => {
+    expect(calculateTranscriptionCost({ model, audioTokens: 1500, textTokens: 175 }))
+      .toMatchObject({ audioInputCost, outputCost, totalCost });
+  });
+
+  it("keeps the decision model free during its preview", () => {
+    expect(calculateCost({ model: "decision-model-preview", usage }).totalCost).toBe(0);
+  });
+});

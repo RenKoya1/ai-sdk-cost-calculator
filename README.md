@@ -217,7 +217,7 @@ reported in `usage` continue to use the model's normal token rates.
 
 | Provider / verified model family | One Web search | Other native search | Notes |
 | --- | ---: | ---: | --- |
-| OpenAI GPT-6 Astra/Sol/Luna, GPT-5.6/5.5/5.4/5, GPT-4o/4.1, supported o-series | $0.010 | — | Search-content tokens billed at model rates |
+| OpenAI GPT-6 Astra/Sol/Luna, GPT-6.1 Sol, GPT-5.6/5.5/5.4/5, GPT-4o/4.1, supported o-series | $0.010 | — | Search-content tokens billed at model rates |
 | Anthropic Claude (all models in the native table) | $0.010 | — | Search-content tokens billed at model rates |
 | Google Gemini 3.x and Robotics ER | $0.014 | Maps $0.014 | Includes Gemini 3.5 Flash-Lite |
 | Google Gemini 2.5 | $0.035 | Maps $0.025 | Provider free allowance is not subtracted |
@@ -558,6 +558,12 @@ console.log(tracker.getTotalCost().totalCost, tracker.getTotalTokens());
 Cohere `embed-v4.0` / `embed-english-v3.0` / `embed-multilingual-v3.0`, Mistral
 `mistral-embed` / `codestral-embed`, Perplexity `pplx-embed-*`.
 
+Cohere `embed-v5.0-pro` / `embed-v5.0-fast` were
+[released on 2026-09-30](https://docs.cohere.com/changelog/embed-v5).
+Their public [pricing page](https://cohere.com/pricing) lists instance rates,
+without a verified per-token API rate. Pass your contracted token rate via
+`customPricing` to `calculateEmbeddingCost()` for these models.
+
 ## Speech (TTS) & Transcription (STT)
 
 `generateSpeech()` and `transcribe()` results carry no `usage` object, so cost
@@ -595,7 +601,17 @@ across many calls.
 
 **Models with pricing**: OpenAI `tts-1` / `tts-1-hd` / `gpt-4o-mini-tts`,
 `whisper-1` / `gpt-4o-transcribe` / `gpt-4o-mini-transcribe`, Groq
-`whisper-large-v3` / `whisper-large-v3-turbo`, Google Gemini TTS models.
+`whisper-large-v3` / `whisper-large-v3-turbo`, Google Gemini TTS models,
+Qwen Audio 3.1 ASR Flash / Filetrans / Message / Streaming.
+
+Gemini 3.8 Flash TTS and Flash-Lite TTS accept `textTokens` and `audioTokens`
+in `calculateSpeechCost()`. Standard prices are $0.50/1M text input and $9/$6
+per 1M audio output tokens; `-batch` entries use half these token rates.
+Cached input costs $0.125/1M ($0.0625 in batch), with $0.50/1M token-hours
+storage. Use `calculateCost()` with token details and `cacheStorageTokenHours`
+when billing caching. These introductory rates last through 2026-12-31;
+published rates double on 2027-01-01 and must be overridden or updated then.
+[Google pricing](https://ai.google.dev/gemini-api/docs/pricing), verified 2026-10-01.
 
 ## Video Generation
 
@@ -913,6 +929,8 @@ const cost2 = calculateCost({
 ### OpenAI
 
 - GPT-6 Astra, Sol, Luna (including cache reads/writes and >272K long context pricing)
+- GPT-6.1 Sol ($2/$10 input/output, $0.10 cached input, $2.50 cache write;
+  >272K uses $4/$15, $0.20 cached input, $5 cache write per 1M tokens)
 - GPT-Live 1 (session duration billing)
 - GPT-5.6 Sol, Terra, Luna, Cyber; `gpt-5.6` and Daybreak aliases
 - GPT-5.5, GPT-5.4, GPT-5.2, GPT-5.1, GPT-5 and their registered variants
@@ -925,11 +943,13 @@ const cost2 = calculateCost({
 - o3, o3-mini, o3-pro
 - o4-mini
 
-### Anthropic (19 models)
+### Anthropic
 
 - Claude Fable 5.1 / 5, Mythos 5.1 / 5 (Fable 5.1 and Mythos 5.1 use the
   0.025x cache-hit rate)
 - Claude Opus 5.5 (0.05x cache-hit rate), Opus 5, Opus 4.8, Sonnet 5
+- Claude Sonnet 5.5 ($2/$10 input/output, $0.20 cache read, $2.50 cache write;
+  full 1M context at standard rates)
 - Claude Opus 4.5, Sonnet 4.5, Haiku 4.5
 - Claude Opus 4.1, Sonnet 4, Opus 4
 - Claude 3.5 Sonnet, 3.5 Haiku
@@ -939,6 +959,7 @@ const cost2 = calculateCost({
 ### Google Gemini
 
 - Gemini 3.8 Flash, 3.8 Live, 3.8 Live Extended Thinking
+- Gemini 3.8 Flash TTS / Flash-Lite TTS, including batch pricing
 - Gemini 3.5 Transcribe / Transcribe Live, Gemini Omni 1.1 Flash
 - Gemini 3 Pro, 3 Flash
 - Gemini 2.5 Pro, 2.5 Flash, 2.5 Flash-Lite
@@ -982,9 +1003,21 @@ Monday-Friday). Off-peak requests are billed at 50% of these rates.
 ### Qwen, GLM, and other providers
 
 - Qwen3.8 Max / Flash (including `qwen3.8-max-0902`), Qwen3.7 Max / Plus, and the Qwen3 family
+- Qwen3.8 2.4T-A95B / 27B, Omni Flash / Omni Flash Realtime
+- Qwen Audio 3.1 Realtime Plus and ASR Flash / Filetrans / Message / Streaming
+- `decision-model-preview` (currently free)
 - GLM-5.3, GLM-5.3-Flash / FlashX, GLM-OCR, and the GLM-5 / 4.x families
 - Mistral-hosted `zai-glm-5-3` (Mistral cache rates) and `labs-leanstral-1-5`
 - Mistral, Groq, Cerebras, Cohere, Together, Fireworks, Moonshot, OpenRouter
+
+Qwen additions use the International/Singapore endpoint rates, verified
+2026-10-01 against [Model Studio pricing](https://www.alibabacloud.com/help/en/model-studio/model-pricing).
+Omni Realtime bills text and audio output separately. Qwen3.8 27B defaults
+to explicit caching ($0.05 read / $0.625 write per 1M); use `customPricing`
+with a $0.10 cache-read rate for implicit caching. Qwen3.8 2.4T-A95B cache-hit
+rates are console-only, so cached requests require `customPricing` for an exact
+cost; the default falls back to the full input rate. See
+[cache billing](https://www.alibabacloud.com/help/en/model-studio/context-cache).
 
 ### Perplexity (10 models)
 
@@ -1033,6 +1066,7 @@ Some models have tiered pricing based on input token count:
 | ----------------- | --------- | ----------- | ------------ |
 | GPT-6 Astra       | 272K      | $10/$50     | $20/$75      |
 | GPT-6 Sol         | 272K      | $2/$10      | $4/$15       |
+| GPT-6.1 Sol       | 272K      | $2/$10      | $4/$15       |
 | GPT-6 Luna        | 272K      | $0.10/$0.50 | $0.20/$0.75  |
 | Claude Sonnet 4.5 | 200K      | $3/$15      | $6/$22.50    |
 | Gemini 2.5 Pro    | 200K      | $1.25/$10   | $2.50/$15    |

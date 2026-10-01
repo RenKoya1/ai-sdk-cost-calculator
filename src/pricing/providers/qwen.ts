@@ -3,8 +3,73 @@ import type { ProviderPricing } from "../types";
 // Source: https://www.alibabacloud.com/help/en/model-studio/model-pricing
 // (International/Singapore endpoint, USD, snapshot 2026-09-17)
 // Tiered pricing simplified to base (lowest input-length) tier.
-// Cache read = input * 0.1 where docs state "90% discount", else 0.5x for "50% discount".
+// Cache rates follow the documented model/mode; request-specific modes may
+// require customPricing. See https://www.alibabacloud.com/help/en/model-studio/context-cache
 export const qwenPricing: ProviderPricing = {
+  // Verified 2026-10-01 against Model Studio pricing and context-cache docs.
+  // Open weights: flat pricing across the full 1M context window. The 27B
+  // cache rates use explicit caching; implicit cache reads cost $0.10/1M.
+  // 2.4T cache-hit pricing is console-only: use customPricing for cache reads.
+  "qwen3.8-2.4t-a95b": {
+    inputPer1MTokens: 2,
+    outputPer1MTokens: 6,
+    cacheWritePer1MTokens: 2.5,
+  },
+  "qwen3.8-27b": {
+    inputPer1MTokens: 0.5,
+    outputPer1MTokens: 3,
+    cacheReadPer1MTokens: 0.05,
+    cacheWritePer1MTokens: 0.625,
+  },
+  // Omni Flash has one input rate for text, image, video, and audio.
+  // Its fixed cached-input rate differs from the text-only Flash model.
+  "qwen3.8-omni-flash": {
+    inputPer1MTokens: 0.15,
+    outputPer1MTokens: 0.47,
+    cacheReadPer1MTokens: 0.016,
+  },
+  // Realtime bills both output audio and its accompanying text.
+  "qwen3.8-omni-flash-realtime": {
+    inputPer1MTokens: 0.23,
+    audioInputPer1MTokens: 0.93,
+    imageInputPer1MTokens: 0.23,
+    videoInputPer1MTokens: 0.23,
+    outputPer1MTokens: 0.7,
+    audioOutputPer1MTokens: 1.87,
+  },
+  "qwen-audio-3.1-realtime-plus": {
+    inputPer1MTokens: 0.8,
+    audioInputPer1MTokens: 6.4,
+    outputPer1MTokens: 6.4,
+    audioOutputPer1MTokens: 24,
+  },
+  // Qwen Audio 3.1 ASR bills actual input audio and output text tokens,
+  // instead of the previous generation's duration-based rates.
+  "qwen-audio-3.1-asr-flash": {
+    inputPer1MTokens: 0.15,
+    audioInputPer1MTokens: 0.15,
+    outputPer1MTokens: 0.47,
+  },
+  "qwen-audio-3.1-asr-flash-filetrans": {
+    inputPer1MTokens: 0.15,
+    audioInputPer1MTokens: 0.15,
+    outputPer1MTokens: 0.47,
+  },
+  "qwen-audio-3.1-asr-flash-message": {
+    inputPer1MTokens: 0.93,
+    audioInputPer1MTokens: 0.93,
+    outputPer1MTokens: 0.7,
+  },
+  "qwen-audio-3.1-asr-flash-streaming": {
+    inputPer1MTokens: 0.93,
+    audioInputPer1MTokens: 0.93,
+    outputPer1MTokens: 0.7,
+  },
+  // Input-only decision model, free during its current preview.
+  "decision-model-preview": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+  },
   // Official September snapshot; verified against Model Studio pricing 2026-09-22.
   "qwen3.8-max-0902": {
     inputPer1MTokens: 2,
