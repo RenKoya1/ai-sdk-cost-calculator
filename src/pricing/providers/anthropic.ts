@@ -1,9 +1,10 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://platform.claude.com/docs/en/about-claude/pricing (2026-10-01)
+// Source: https://platform.claude.com/docs/en/about-claude/pricing (2026-10-08)
 // Long context: Fable 5.1/5, Mythos 5.1/5, Opus 5.5/5, Opus 4.8/4.7/4.6, Sonnet 5.5/5, and
 // Sonnet 4.6 include the full 1M context window at standard pricing (no >200K
 // premium). Sonnet 4.5 keeps the legacy 1M-context beta premium above 200K.
+// Haiku 5.5 is priced by prompt length: prompts over 100K tokens pay 5x.
 // Native web search is $10/1k successful searches on the Claude API, plus
 // standard input-token charges for search-generated content.
 const nativeWebSearch = { webSearchPer1kRequests: 10 } as const;
@@ -86,6 +87,20 @@ export const anthropicPricing: ProviderPricing = {
     outputPer1MTokens: 10,
     cacheReadPer1MTokens: 0.2,
     cacheWritePer1MTokens: 2.5,
+    ...nativeWebSearch,
+  },
+  // Claude Haiku 5.5 — prompts over 100K tokens bill every category at 5x.
+  // Batch ($0.05/$0.25, >100K $0.25/$1.25) is not modeled as a separate ID.
+  "claude-haiku-5-5": {
+    inputPer1MTokens: 0.1,
+    outputPer1MTokens: 0.5,
+    cacheReadPer1MTokens: 0.01,
+    cacheWritePer1MTokens: 0.125,
+    longContextThreshold: 100000,
+    longContextInputPer1MTokens: 0.5,
+    longContextOutputPer1MTokens: 2.5,
+    longContextCacheReadPer1MTokens: 0.05,
+    longContextCacheWritePer1MTokens: 0.625,
     ...nativeWebSearch,
   },
   // Claude Opus 4.7

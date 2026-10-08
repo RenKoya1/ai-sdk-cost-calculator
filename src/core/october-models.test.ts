@@ -17,6 +17,7 @@ describe("October 2026 model updates", () => {
     ["openai", "gpt-6.1-sol"],
     ["anthropic", "claude-sonnet-5-5"],
     ["anthropic", "claude-opus-5-5"],
+    ["anthropic", "claude-haiku-5-5"],
     ["google", "gemini-3.8-flash-tts"],
     ["google", "gemini-3.8-flash-tts-batch"],
     ["google", "gemini-3.8-flash-lite-tts"],
@@ -48,6 +49,23 @@ describe("October 2026 model updates", () => {
     } })).toMatchObject({
       isLongContext: false, inputCost, cacheReadCost: 0.002, cacheWriteCost,
       outputCost, reasoningCost, webSearchCost: 0.02, totalCost,
+    });
+  });
+
+  it("bills Claude Haiku 5.5 prompts up to 100K at standard rates", () => {
+    expect(calculateCost({ model: "claude-haiku-5-5", usage })).toMatchObject({
+      isLongContext: false, inputCost: 0.008, cacheReadCost: 0.0002,
+      outputCost: 0.00075, reasoningCost: 0.00025, totalCost: 0.0092,
+    });
+  });
+
+  it("bills Claude Haiku 5.5 prompts over 100K at long-context rates", () => {
+    expect(calculateCost({ model: "claude-haiku-5-5", webSearchRequests: 2, usage: {
+      ...usage, inputTokens: 200_000, totalTokens: 202_000,
+      inputTokenDetails: { noCacheTokens: 185_000, cacheReadTokens: 10_000, cacheWriteTokens: 5000 },
+    } })).toMatchObject({
+      isLongContext: true, inputCost: 0.0925, cacheReadCost: 0.0005, cacheWriteCost: 0.003125,
+      outputCost: 0.00375, reasoningCost: 0.00125, webSearchCost: 0.02, totalCost: 0.121125,
     });
   });
 

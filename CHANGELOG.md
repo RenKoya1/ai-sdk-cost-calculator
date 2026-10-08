@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Claude Haiku 5.5 (`claude-haiku-5-5`): $0.10 input / $0.50 output, $0.01
+  cache read / $0.125 cache write per 1M tokens; prompts over 100K tokens bill
+  $0.50 / $2.50 ($0.05 / $0.625 cache), plus $10/1k web searches. Verified
+  2026-10-08.
 - GPT-6.1 Sol (`gpt-6.1-sol`): $2 input / $10 output, $0.10 cache read /
   $2.50 cache write per 1M tokens; >272K input bills $4 / $15 ($0.20 / $5
   cache), plus $10/1k web searches. Verified 2026-10-01.

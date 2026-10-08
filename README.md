@@ -950,6 +950,8 @@ const cost2 = calculateCost({
 - Claude Opus 5.5 (0.05x cache-hit rate), Opus 5, Opus 4.8, Sonnet 5
 - Claude Sonnet 5.5 ($2/$10 input/output, $0.20 cache read, $2.50 cache write;
   full 1M context at standard rates)
+- Claude Haiku 5.5 ($0.10/$0.50 input/output; prompts over 100K tokens bill
+  $0.50/$2.50)
 - Claude Opus 4.5, Sonnet 4.5, Haiku 4.5
 - Claude Opus 4.1, Sonnet 4, Opus 4
 - Claude 3.5 Sonnet, 3.5 Haiku
@@ -1069,6 +1071,7 @@ Some models have tiered pricing based on input token count:
 | GPT-6.1 Sol       | 272K      | $2/$10      | $4/$15       |
 | GPT-6 Luna        | 272K      | $0.10/$0.50 | $0.20/$0.75  |
 | Claude Sonnet 4.5 | 200K      | $3/$15      | $6/$22.50    |
+| Claude Haiku 5.5  | 100K      | $0.10/$0.50 | $0.50/$2.50  |
 | Gemini 2.5 Pro    | 200K      | $1.25/$10   | $2.50/$15    |
 | Gemini 1.5 Pro    | 128K      | $1.25/$5    | $2.50/$10    |
 | Grok 4 Fast       | 128K      | $0.20/$0.50 | $0.40/$1.00  |
