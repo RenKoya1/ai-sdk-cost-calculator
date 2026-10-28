@@ -1,6 +1,6 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://ai.google.dev/gemini-api/docs/pricing (Sep 2026)
+// Source: https://ai.google.dev/gemini-api/docs/pricing (2026-10-28)
 // Grounding with Google Search:
 //   - Gemini 3 family: 5,000 queries/month free (shared across Gemini 3), then $14/1k
 //   - Gemini 2.5 family: 1,500 RPD free, then $35/1k
@@ -31,6 +31,19 @@ export const googlePricing: ProviderPricing = {
     videoOutputPer1MTokens: 17.5,
     videoGenerationPerSecond: 5792 * 17.5 / 1_000_000,
   },
+  // Gemini 4 Argon - flagship reasoning model (GA 2026-10-13), paid tier only.
+  // One rate across the full 1M window. Intro pricing through 2026-11-30;
+  // rates double on 2026-12-01: input $2 -> $4, output (incl. thinking)
+  // $10 -> $20, cache read $0.10 -> $0.20. Implicit caching only, so there is
+  // no storage rate. Grounding: $14/1k Search and Maps (5k free/month shared).
+  "gemini-4-argon": {
+    inputPer1MTokens: 2,
+    outputPer1MTokens: 10,
+    cacheReadPer1MTokens: 0.1,
+    reasoningPer1MTokens: 10,
+    webSearchPer1kRequests: 14,
+    googleMapsPer1kRequests: 14,
+  },
   // Gemini 3.8 Flash - newest Flash flagship (long-horizon SWE + autonomous agents)
   // Intro pricing through 2026-12-31; rates double on 2027-01-01:
   //   input $0.75 -> $1.50, output (incl. thinking) $3.75 -> $7.50,
@@ -56,16 +69,15 @@ export const googlePricing: ProviderPricing = {
     webSearchPer1kRequests: 14,
     googleMapsPer1kRequests: 14,
   },
-  // Gemini 3.6 Flash - older Flash flagship (standard rates)
-  // Input: $1.50/1M, Output (incl. thinking): $7.50/1M
-  // Cache read: $0.15/1M, Cache storage: $1.00/1M/hour
+  // Gemini 3.6 Flash - older Flash flagship
+  // Same intro schedule as 3.8 Flash: $0.75/$3.75 through 2026-12-31, doubles 2027-01-01
   // Grounding: $14/1k Search and Maps (5k free/month shared across Gemini 3)
   "gemini-3.6-flash": {
-    inputPer1MTokens: 1.5,
-    outputPer1MTokens: 7.5,
-    cacheReadPer1MTokens: 0.15,
-    cacheStoragePer1MTokensPerHour: 1,
-    reasoningPer1MTokens: 7.5,
+    inputPer1MTokens: 0.75,
+    outputPer1MTokens: 3.75,
+    cacheReadPer1MTokens: 0.075,
+    cacheStoragePer1MTokensPerHour: 0.5,
+    reasoningPer1MTokens: 3.75,
     webSearchPer1kRequests: 14,
     googleMapsPer1kRequests: 14,
   },
@@ -257,6 +269,29 @@ export const googlePricing: ProviderPricing = {
     imageOutputDefaultSize: "1K",
     webSearchPer1kRequests: 14,
   },
+  // Nano Banana 2.1 (GA 2026-10-06; replaces 3.1 Flash Image). No caching
+  // and no 512px tier. Grounding covers Web and Image Search.
+  "gemini-nano-banana-2.1": {
+    inputPer1MTokens: 1.5,
+    outputPer1MTokens: 7.5, // Text and thinking output
+    reasoningPer1MTokens: 7.5,
+    imageOutputPer1MTokens: 30,
+    imageOutputTokensBySize: {
+      "1K": 1120,
+      "2K": 1680,
+      "4K": 3780,
+    },
+    imageGenerationPricing: {
+      // Exact per-image prices from Google
+      "1K": 0.0336,
+      "2K": 0.0504,
+      "4K": 0.113,
+    },
+    imageGenerationPerImage: 0.0336, // Default 1K
+    imageOutputDefaultSize: "1K",
+    webSearchPer1kRequests: 14,
+  },
+  // Deprecated 2026-10-06 in favor of Nano Banana 2.1; no shutdown date yet.
   "gemini-3.1-flash-image": {
     inputPer1MTokens: 0.5,
     outputPer1MTokens: 3, // Text and thinking output
@@ -687,17 +722,19 @@ export const googlePricing: ProviderPricing = {
     longContextOutputPer1MTokens: 15,
   },
   // Gemini Robotics ER 2 Preview (2026-07-30; replaces ER 1.6)
+  // Intro pricing through 2026-12-31; every rate doubles on 2027-01-01.
   "gemini-robotics-er-2-preview": {
-    inputPer1MTokens: 2,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.2,
-    cacheStoragePer1MTokensPerHour: 1,
+    inputPer1MTokens: 1,
+    outputPer1MTokens: 5,
+    cacheReadPer1MTokens: 0.1,
+    cacheStoragePer1MTokensPerHour: 0.5,
     webSearchPer1kRequests: 14,
   },
   // Gemini Robotics ER 2 Streaming Preview (2026-07-30; no caching)
+  // Intro pricing through 2026-12-31; $2/$10 from 2027-01-01.
   "gemini-robotics-er-2-streaming-preview": {
-    inputPer1MTokens: 2,
-    outputPer1MTokens: 10,
+    inputPer1MTokens: 1,
+    outputPer1MTokens: 5,
     webSearchPer1kRequests: 14,
   },
   // Gemini Robotics ER 1.6 Preview (shutdown 2026-08-31)

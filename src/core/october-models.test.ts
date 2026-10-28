@@ -22,6 +22,8 @@ describe("October 2026 model updates", () => {
     ["anthropic", "claude-sonnet-5-5"],
     ["anthropic", "claude-opus-5-5"],
     ["anthropic", "claude-haiku-5-5"],
+    ["google", "gemini-4-argon"],
+    ["google", "gemini-nano-banana-2.1"],
     ["google", "gemini-3.8-flash-tts"],
     ["google", "gemini-3.8-flash-tts-batch"],
     ["google", "gemini-3.8-flash-lite-tts"],
@@ -100,6 +102,39 @@ describe("October 2026 model updates", () => {
       isLongContext: true, inputCost: 0.0925, cacheReadCost: 0.0005, cacheWriteCost: 0.003125,
       outputCost: 0.00375, reasoningCost: 0.00125, webSearchCost: 0.02, totalCost: 0.121125,
     });
+  });
+
+  it("bills Gemini 4 Argon at one intro rate across its 1M window", () => {
+    expect(calculateCost({ model: "gemini-4-argon", webSearchRequests: 2, usage: {
+      ...usage, inputTokens: 900_000, totalTokens: 902_000,
+      inputTokenDetails: { noCacheTokens: 890_000, cacheReadTokens: 10_000, cacheWriteTokens: 0 },
+    } })).toMatchObject({
+      isLongContext: false, inputCost: 1.78, cacheReadCost: 0.001,
+      outputCost: 0.015, reasoningCost: 0.005, webSearchCost: 0.028, totalCost: 1.829,
+    });
+  });
+
+  it.each([
+    ["gemini-3.6-flash", 0.06, 0.0015, 0.005625, 0.001875, 0.069],
+    ["gemini-robotics-er-2-preview", 0.08, 0.002, 0.0075, 0.0025, 0.092],
+  ] as const)("bills %s at its intro rates through 2026", (
+    model, inputCost, cacheReadCost, outputCost, reasoningCost, totalCost,
+  ) => {
+    expect(calculateCost({ model, usage })).toMatchObject({
+      inputCost, cacheReadCost, outputCost, reasoningCost, totalCost,
+    });
+  });
+
+  it.each([
+    ["1K", 0.0336],
+    ["2K", 0.0504],
+    ["4K", 0.113],
+  ] as const)("prices a Nano Banana 2.1 %s image", (imageSize, expected) => {
+    expect(calculateCost({ model: "gemini-nano-banana-2.1", usage: {
+      inputTokens: 0, outputTokens: 0, totalTokens: 0,
+      inputTokenDetails: { noCacheTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 },
+      outputTokenDetails: { textTokens: 0, reasoningTokens: 0 },
+    }, imageGenerations: 1, imageSize }).imageGenerationCost).toBe(expected);
   });
 
   it.each([

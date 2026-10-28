@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Gemini 4 Argon (`gemini-4-argon`): $2 input / $10 output (incl. thinking),
+  $0.10 cache read per 1M tokens across the full 1M window, plus $14/1k Search
+  and Maps grounding. Intro pricing ends 2026-11-30; every rate doubles on
+  2026-12-01. Implicit caching only, so there is no storage rate.
+- Nano Banana 2.1 (`gemini-nano-banana-2.1`): $1.50 input, $7.50 text output,
+  $30/1M image tokens ($0.0336 / $0.0504 / $0.113 per 1K / 2K / 4K image),
+  plus $14/1k search grounding.
 - GPT-6.1 Terra (`gpt-6.1-terra`): $1 input / $5 output, $0.05 cache read /
   $1.25 cache write per 1M tokens; >272K input bills $2 / $7.50 ($0.10 / $2.50
   cache), plus $10/1k web searches. Verified 2026-10-28.
@@ -98,6 +105,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Gemini 3.6 Flash and Robotics ER 2 (incl. streaming) now use Google's
+  introductory rates through 2026-12-31: 3.6 Flash $0.75 / $3.75 ($0.075 cache
+  read, $0.50 storage) and Robotics ER 2 $1 / $5 ($0.10 cache read, $0.50
+  storage). They previously billed the 2027 standard rates.
 - Replaced Grok Voice placeholder token rates with official audio-minute and
   text-message rates, including the `grok-voice-latest` alias.
 - xAI's published 200K long-context tiers now apply at exactly 200,000 tokens;

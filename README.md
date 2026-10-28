@@ -963,7 +963,10 @@ const cost2 = calculateCost({
 
 ### Google Gemini
 
+- Gemini 4 Argon ($2/$10 input/output and $0.10 cache read through
+  2026-11-30, doubling on 2026-12-01; one rate across the 1M window)
 - Gemini 3.8 Flash, 3.8 Live, 3.8 Live Extended Thinking
+- Nano Banana 2.1 (`gemini-nano-banana-2.1`, per-size image pricing)
 - Gemini 3.8 Flash TTS / Flash-Lite TTS, including batch pricing
 - Gemini 3.5 Transcribe / Transcribe Live, Gemini Omni 1.1 Flash
 - Gemini 3 Pro, 3 Flash
