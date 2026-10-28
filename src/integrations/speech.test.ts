@@ -9,6 +9,12 @@ describe("calculateSpeechCost", () => {
     expect(cost.totalCost).toBeCloseTo(0.015, 9);
   });
 
+  it("bills grok-tts per input character ($15/1M chars)", () => {
+    const cost = calculateSpeechCost({ model: "grok-tts", characters: 2000 });
+    expect(cost.speechCost).toBeCloseTo(0.03, 9);
+    expect(cost.totalCost).toBeCloseTo(0.03, 9);
+  });
+
   it("uses explicit characters over text.length", () => {
     const cost = calculateSpeechCost({
       model: "tts-1-hd",

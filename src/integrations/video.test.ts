@@ -20,6 +20,11 @@ describe("calculateVideoCost", () => {
     expect(cost.totalCost).toBeCloseTo(7, 9); // 4 * 5 * 0.35
   });
 
+  it("bills Grok Imagine Video 1.5 Lite at its 480p rate ($0.02/s)", () => {
+    const cost = calculateVideoCost({ model: "grok-imagine-video-1.5-lite", seconds: 10 });
+    expect(cost.totalCost).toBeCloseTo(0.2, 9);
+  });
+
   it("accepts `duration` as an alias for `seconds`", () => {
     const cost = calculateVideoCost({
       model: "veo-3.0-fast-generate-001",

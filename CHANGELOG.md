@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Nano Banana 2.1 (`gemini-nano-banana-2.1`): $1.50 input, $7.50 text output,
   $30/1M image tokens ($0.0336 / $0.0504 / $0.113 per 1K / 2K / 4K image),
   plus $14/1k search grounding.
+- Grok Voice 3.0 (`grok-voice-3.0`) and the deprecated `grok-voice-2.0` at
+  the unchanged $0.08/minute audio and $0.004/text-message rates;
+  `grok-voice-latest` now routes to 3.0. Grok TTS (`grok-tts`) at $15/1M
+  characters, and Grok Imagine Video 1.5 Lite at its $0.02/second 480p rate.
 - GPT-6.1 Terra (`gpt-6.1-terra`): $1 input / $5 output, $0.05 cache read /
   $1.25 cache write per 1M tokens; >272K input bills $2 / $7.50 ($0.10 / $2.50
   cache), plus $10/1k web searches. Verified 2026-10-28.

@@ -37,7 +37,7 @@ describe("duration-based voice models", () => {
     expect(tracker.getTotalUsage().sessionDurationSeconds).toBe(0);
   });
 
-  it.each(["grok-voice-think-fast-2.0", "grok-voice-latest", "grok-voice"])(
+  it.each(["grok-voice-3.0", "grok-voice-2.0", "grok-voice-think-fast-2.0", "grok-voice-latest", "grok-voice"])(
     "prices %s from audio duration and billable text events", (model) => {
       expect(calculateRealtimeCost({ model, usage: {
         inputAudioMinutes: 2, outputAudioMinutes: 1, inputTextMessages: 3,

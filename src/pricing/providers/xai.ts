@@ -1,12 +1,12 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://docs.x.ai/developers/models, https://docs.x.ai/developers/pricing (Sep 2026)
+// Source: https://docs.x.ai/developers/models, https://docs.x.ai/developers/pricing (2026-10-28)
 // Tool Pricing (per 1,000 calls):
 // - Web Search: $5
 // - X Search: $5/1k fetched posts, $10/1k fetched profiles since 2026-09-21.
 //   Older model entries retain the legacy per-call estimate when counts are absent.
 // - Code Execution: $5
-// - File Attachments (`attachment_search`): $10
+// - File Attachments (`attachment_search`): $5 (cut from $10 in late Sep 2026)
 // - Collections Search (`collections_search` / `file_search`): $2.50
 // - View Image/Video: Token-based only (no additional charge)
 // `documentSearchPer1kRequests` follows the `file_search` rate because the
@@ -561,16 +561,27 @@ export const xaiPricing: ProviderPricing = {
     transcriptionPerMinute: 0.1 / 60,
     transcriptionStreamingPerMinute: 0.2 / 60,
   },
-  // grok-voice-latest routes to 2.0 since 2026-08-05. Keep the legacy library ID.
+  // grok-voice-latest routes to 3.0 since 2026-10-14, at the same price as the
+  // now-deprecated 2.0. Keep the legacy library ID.
+  "grok-voice-3.0": { ...grokVoicePricing },
+  "grok-voice-2.0": { ...grokVoicePricing },
   "grok-voice-think-fast-2.0": { ...grokVoicePricing },
   "grok-voice-latest": { ...grokVoicePricing },
   "grok-voice": { ...grokVoicePricing },
+  // Text to speech, billed per input character.
+  "grok-tts": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    speechPer1MCharacters: 15,
+  },
   // Grok Beta (legacy)
   "grok-beta": {
     inputPer1MTokens: 5,
     outputPer1MTokens: 15,
   },
-  // Grok Imagine video — official per-second rates (docs.x.ai, Aug 2026)
+  // Grok Imagine video — official 480p per-second rates. Higher resolutions
+  // cost more (720p: $0.07 / $0.14 / $0.03, 1080p: $0.25 / $0.14 on 1.5 /
+  // 1.5 Lite) and are not modeled; pass customPricing for those.
   "grok-imagine-video": {
     inputPer1MTokens: 0,
     outputPer1MTokens: 0,
@@ -580,5 +591,10 @@ export const xaiPricing: ProviderPricing = {
     inputPer1MTokens: 0,
     outputPer1MTokens: 0,
     videoGenerationPerSecond: 0.08,
+  },
+  "grok-imagine-video-1.5-lite": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    videoGenerationPerSecond: 0.02,
   },
 };

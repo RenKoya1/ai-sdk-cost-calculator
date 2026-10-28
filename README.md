@@ -979,7 +979,8 @@ const cost2 = calculateCost({
 - Grok 4.7, 4.6, 4.5, 4.3, and 4.20
 - Grok Build 0.1
 - Grok Imagine Image 2.0 and Grok Voice Transcribe 2.0 / 1.0
-- Grok Voice Think Fast 2.0 (`grok-voice-latest`)
+- Grok Voice 3.0 (`grok-voice-latest`), 2.0, and Think Fast 2.0
+- Grok TTS ($15/1M characters) and Grok Imagine Video 1.5 Lite
 - Grok 4, Grok 4-0709
 - Grok 4 Fast (reasoning/non-reasoning)
 - Grok 4.1 Fast (reasoning/non-reasoning)
@@ -1040,7 +1041,7 @@ cost; the default falls back to the full input rate. See
   `calculateRealtimeCost` for $0.075 in `sessionCost` ($0.05/minute, prorated
   by seconds). Delegated backend model/tool usage is billed separately.
   [OpenAI pricing](https://developers.openai.com/api/docs/pricing).
-- `grok-voice-think-fast-2.0` / `grok-voice-latest`: pass `inputAudioMinutes`,
+- `grok-voice-3.0` / `grok-voice-latest` (and the deprecated 2.0 IDs): pass `inputAudioMinutes`,
   `outputAudioMinutes`, and `inputTextMessages` in realtime `usage`.
   Audio sent and received each costs $0.08/minute; billable text events cost
   $0.004 each. Exclude audio and function-call-output events from the message
