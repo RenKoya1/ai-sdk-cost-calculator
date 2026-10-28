@@ -142,7 +142,7 @@ describe("native web-search pricing", () => {
     const moonshotModels = Object.entries(moonshotPricing).filter(
       ([, pricing]) => pricing.webSearchPer1kRequests !== undefined,
     );
-    expect(moonshotModels).toHaveLength(4);
+    expect(moonshotModels).toHaveLength(6);
     for (const [model, pricing] of moonshotModels) {
       expect(pricing.webSearchPer1kRequests, model).toBe(5);
     }

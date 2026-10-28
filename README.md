@@ -223,7 +223,7 @@ reported in `usage` continue to use the model's normal token rates.
 | Google Gemini 2.5 | $0.035 | Maps $0.025 | Provider free allowance is not subtracted |
 | xAI searchable Grok models | $0.005 | X $0.005/post, $0.010/profile; file/collections $0.0025 | Includes Grok 4.7 |
 | Groq GPT-OSS 20B/120B | $0 | — | Browser Search is free during beta |
-| Moonshot Kimi K3/K2.7/K2.6/K2.5 | $0.005 | — | Successful calls only |
+| Moonshot Kimi K3.1 Pro/K3/K2.7/K2.6/K2.5 | $0.005 | — | Successful calls only |
 | Perplexity Sonar defaults | $0.005 | Pro/Reasoning Pro $0.006 | Low-context default; higher tiers vary |
 
 OpenAI's legacy non-reasoning `*-search-preview` models use $0.025 per search.
@@ -1018,6 +1018,8 @@ Monday-Friday). Off-peak requests are billed at 50% of these rates.
 - GLM-5.3, GLM-5.3-Flash / FlashX, GLM-OCR, and the GLM-5 / 4.x families
 - Mistral-hosted `zai-glm-5-3` (Mistral cache rates) and `labs-leanstral-1-5`
 - Mistral, Groq, Cerebras, Cohere, Together, Fireworks, Moonshot, OpenRouter
+- Kimi K3.1 Pro / Pro Highspeed and Kimi K3 (5m-TTL cache writes at the input
+  rate)
 - Hosted Kimi K3, DeepSeek V4.1 Flash / V4 Pro 0813, GLM-5.3 / 5.3 Flash,
   Qwen3.8 Max / 27B, and MiniMax M3 on Fireworks, Together, Groq, and Cerebras
   (verified 2026-10-28; most older host entries have left serverless and are

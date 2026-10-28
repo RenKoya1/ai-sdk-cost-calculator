@@ -38,6 +38,8 @@ describe("October 2026 model updates", () => {
     ["qwen", "qwen-audio-3.1-asr-flash-message"],
     ["qwen", "qwen-audio-3.1-asr-flash-streaming"],
     ["qwen", "decision-model-preview"],
+    ["moonshot", "kimi-k3.1-pro"],
+    ["moonshot", "kimi-k3.1-pro-highspeed"],
     ["groq", "qwen/qwen3.8-27b"],
     ["groq", "openai/gpt-oss-safeguard-20b"],
     ["cerebras", "qwen-3.8-27b"],
@@ -242,6 +244,21 @@ describe("October 2026 model updates", () => {
   ) => {
     expect(calculateCost({ model: modelId, usage })).toMatchObject({
       inputCost, cacheReadCost, outputCost, reasoningCost, totalCost,
+    });
+  });
+
+  it.each([
+    ["kimi-k3.1-pro", 0.16, 0.004, 0.01, 0.015, 0.005, 0.194],
+    ["kimi-k3.1-pro-highspeed", 0.32, 0.004, 0.02, 0.03, 0.01, 0.384],
+    ["kimi-k3", 0.24, 0.006, 0.015, 0.0225, 0.0075, 0.291],
+  ] as const)("bills %s cache writes at the default 5m TTL rate", (
+    model, inputCost, cacheReadCost, cacheWriteCost, outputCost, reasoningCost, totalCost,
+  ) => {
+    expect(calculateCost({ model, usage: {
+      ...usage,
+      inputTokenDetails: { noCacheTokens: 80_000, cacheReadTokens: 20_000, cacheWriteTokens: 5000 },
+    } })).toMatchObject({
+      inputCost, cacheReadCost, cacheWriteCost, outputCost, reasoningCost, totalCost,
     });
   });
 
