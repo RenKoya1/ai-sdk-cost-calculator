@@ -24,16 +24,17 @@ describe("September 2026 model updates", () => {
     ["mistral", "zai-glm-5-3", 0.1236],
     ["mistral", "labs-leanstral-1-5", 0],
     ["qwen", "qwen3.8-max-0902", 0.176],
-    ["deepseek", "deepseek-v4-pro", 0.02652],
+    ["deepseek", "deepseek-v4-pro", 0.1144],
     ["anthropic", "claude-opus-5-5", 0.364],
   ] as const)("registers %s/%s and prices cached/reasoning usage", (provider, model, total) => {
     expect(getModelPricing(provider, model)).toBeDefined();
     expect(calculateCost({ model, usage }).totalCost).toBe(total);
   });
 
-  it("uses Flash rates for the redirected DeepSeek Pro route", () => {
-    expect(getModelPricingByModelId("deepseek-v4-pro"))
-      .toEqual(getModelPricingByModelId("deepseek-flash"));
+  it("bills the DeepSeek Pro route at V4 Pro 0813 rates", () => {
+    expect(getModelPricingByModelId("deepseek-v4-pro")).toEqual({
+      inputPer1MTokens: 1.32, outputPer1MTokens: 3.96, cacheReadPer1MTokens: 0.044,
+    });
   });
 
   it.each(["grok-voice-transcribe-1.0", "grok-voice-transcribe-2.0"])(

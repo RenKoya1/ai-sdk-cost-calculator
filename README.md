@@ -1000,7 +1000,7 @@ ID. Sources: [API pricing](https://docs.x.ai/developers/pricing) and
 
 - DeepSeek V4.1 Flash (`deepseek-flash`, `deepseek-v4.1-flash`, and the legacy
   `deepseek-v4-flash` / `deepseek-v4-flash-vision-exp` names)
-- DeepSeek V4 Pro route (served and billed as V4.1 Flash since 2026-09-14)
+- DeepSeek V4 Pro (`deepseek-v4-pro`, served as V4-Pro-0813 at $1.32/$3.96)
 - DeepSeek Chat (V3, V3.2)
 - DeepSeek Reasoner (R1)
 - DeepSeek R1 Distill variants

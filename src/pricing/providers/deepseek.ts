@@ -1,12 +1,13 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://api-docs.deepseek.com/quick_start/pricing (verified 2026-09-17)
+// Source: https://api-docs.deepseek.com/quick_start/pricing (verified 2026-10-28)
 // DeepSeek uses cache hit/miss pricing plus time-of-day pricing: peak hours are
 // 01:00-04:00 and 06:00-10:00 UTC Mon-Fri, all other hours are off-peak at 50%
 // of the peak rate. Rates below are PEAK (full price) so estimates never come
 // in under the invoice; halve them for off-peak traffic.
 // The "significant price increase" the docs warned about landed with V4.1:
-// Flash went $0.14/$0.28 -> $0.30/$1.20 peak. The V4 Pro route now serves Flash.
+// Flash went $0.14/$0.28 -> $0.30/$1.20 peak. The V4 Pro route serves
+// DeepSeek-V4-Pro-0813 at its own rates.
 export const deepseekPricing: ProviderPricing = {
   // DeepSeek V4.1 Flash — served on the `deepseek-flash` route (released
   // 2026-09-10). 1M context, 384K max output, native image input; thinking and
@@ -23,12 +24,13 @@ export const deepseekPricing: ProviderPricing = {
     outputPer1MTokens: 1.2,
     cacheReadPer1MTokens: 0.006,
   },
-  // Since 2026-09-14 04:00 UTC this route serves and bills V4.1 Flash.
-  // https://api-docs.deepseek.com/news/news260910/ (verified 2026-09-22)
+  // The pricing page lists this route as DeepSeek-V4-Pro-0813 (1M context,
+  // 384K max output, no vision). The 2026-09-10 news post announced a Flash
+  // redirect, but the pricing page and changelog keep V4 Pro billing.
   "deepseek-v4-pro": {
-    inputPer1MTokens: 0.3,
-    outputPer1MTokens: 1.2,
-    cacheReadPer1MTokens: 0.006,
+    inputPer1MTokens: 1.32,
+    outputPer1MTokens: 3.96,
+    cacheReadPer1MTokens: 0.044,
   },
   // Retired V4 routes. Still accepted by the API and served by (and billed as)
   // the current Flash model.

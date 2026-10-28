@@ -101,6 +101,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `deepseek-v4-pro` bills DeepSeek-V4-Pro-0813 rates again ($1.32 input /
+  $3.96 output, $0.044 cache hit at peak). The pricing page and changelog keep
+  V4 Pro on this route, superseding the Flash redirect described below.
 - Claude Sonnet 5.5 cache reads drop from $0.20 to $0.10 per 1M tokens (0.05x
   base input), following Anthropic's 2026-10-07 price cut. Cache writes and
   other rates are unchanged.
