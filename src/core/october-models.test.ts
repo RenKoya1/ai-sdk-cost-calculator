@@ -15,6 +15,10 @@ const usage: LanguageModelUsage = {
 describe("October 2026 model updates", () => {
   it.each([
     ["openai", "gpt-6.1-sol"],
+    ["openai", "gpt-6.1-terra"],
+    ["openai", "gpt-5.5-cyber"],
+    ["openai", "gpt-rosalind-research"],
+    ["openai", "gpt-rosalind-discovery"],
     ["anthropic", "claude-sonnet-5-5"],
     ["anthropic", "claude-opus-5-5"],
     ["anthropic", "claude-haiku-5-5"],
@@ -49,6 +53,35 @@ describe("October 2026 model updates", () => {
     } })).toMatchObject({
       isLongContext: false, inputCost, cacheReadCost, cacheWriteCost,
       outputCost, reasoningCost, webSearchCost: 0.02, totalCost,
+    });
+  });
+
+  it("bills GPT-6.1 Terra at standard rates up to 272K", () => {
+    expect(calculateCost({ model: "gpt-6.1-terra", usage })).toMatchObject({
+      isLongContext: false, inputCost: 0.08, cacheReadCost: 0.001,
+      outputCost: 0.0075, reasoningCost: 0.0025, totalCost: 0.091,
+    });
+  });
+
+  it("bills GPT-6.1 Terra requests over 272K at long-context rates", () => {
+    expect(calculateCost({ model: "gpt-6.1-terra", webSearchRequests: 2, usage: {
+      ...usage, inputTokens: 300_000, totalTokens: 302_000,
+      inputTokenDetails: { noCacheTokens: 285_000, cacheReadTokens: 10_000, cacheWriteTokens: 5000 },
+    } })).toMatchObject({
+      isLongContext: true, inputCost: 0.57, cacheReadCost: 0.001, cacheWriteCost: 0.0125,
+      outputCost: 0.01125, reasoningCost: 0.00375, webSearchCost: 0.02, totalCost: 0.6185,
+    });
+  });
+
+  it.each([
+    ["gpt-5.5-cyber", 1, 0.025, 0.1125, 0.0375, 1.175],
+    ["gpt-rosalind-research", 0.4, 0.01, 0.0375, 0.0125, 0.46],
+    ["gpt-rosalind-discovery", 0.4, 0.01, 0.0375, 0.0125, 0.46],
+  ] as const)("bills gated OpenAI model %s at its published rates", (
+    model, inputCost, cacheReadCost, outputCost, reasoningCost, totalCost,
+  ) => {
+    expect(calculateCost({ model, usage })).toMatchObject({
+      inputCost, cacheReadCost, outputCost, reasoningCost, totalCost,
     });
   });
 

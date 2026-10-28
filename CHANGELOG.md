@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- GPT-6.1 Terra (`gpt-6.1-terra`): $1 input / $5 output, $0.05 cache read /
+  $1.25 cache write per 1M tokens; >272K input bills $2 / $7.50 ($0.10 / $2.50
+  cache), plus $10/1k web searches. Verified 2026-10-28.
+- Trusted-access OpenAI models: GPT-5.5 Cyber (`gpt-5.5-cyber`, $12.50 / $75,
+  $1.25 cache read) and GPT-Rosalind Research / Discovery
+  (`gpt-rosalind-research`, `gpt-rosalind-discovery`, $5 / $25, $0.50 cache
+  read). OpenAI publishes no cache-write or long-context rates for them.
 - Claude Haiku 5.5 (`claude-haiku-5-5`): $0.10 input / $0.50 output, $0.01
   cache read / $0.125 cache write per 1M tokens; prompts over 100K tokens bill
   $0.50 / $2.50 ($0.05 / $0.625 cache), plus $10/1k web searches. Verified

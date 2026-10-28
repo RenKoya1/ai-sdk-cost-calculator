@@ -931,6 +931,9 @@ const cost2 = calculateCost({
 - GPT-6 Astra, Sol, Luna (including cache reads/writes and >272K long context pricing)
 - GPT-6.1 Sol ($2/$10 input/output, $0.10 cached input, $2.50 cache write;
   >272K uses $4/$15, $0.20 cached input, $5 cache write per 1M tokens)
+- GPT-6.1 Terra ($1/$5 input/output, $0.05 cached input, $1.25 cache write;
+  >272K uses $2/$7.50, $0.10 cached input, $2.50 cache write per 1M tokens)
+- GPT-5.5 Cyber and GPT-Rosalind Research / Discovery (trusted access)
 - GPT-Live 1 (session duration billing)
 - GPT-5.6 Sol, Terra, Luna, Cyber; `gpt-5.6` and Daybreak aliases
 - GPT-5.5, GPT-5.4, GPT-5.2, GPT-5.1, GPT-5 and their registered variants
@@ -1069,6 +1072,7 @@ Some models have tiered pricing based on input token count:
 | GPT-6 Astra       | 272K      | $10/$50     | $20/$75      |
 | GPT-6 Sol         | 272K      | $2/$10      | $4/$15       |
 | GPT-6.1 Sol       | 272K      | $2/$10      | $4/$15       |
+| GPT-6.1 Terra     | 272K      | $1/$5       | $2/$7.50     |
 | GPT-6 Luna        | 272K      | $0.10/$0.50 | $0.20/$0.75  |
 | Claude Sonnet 4.5 | 200K      | $3/$15      | $6/$22.50    |
 | Claude Haiku 5.5  | 100K      | $0.10/$0.50 | $0.50/$2.50  |

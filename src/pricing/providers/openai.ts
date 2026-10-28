@@ -1,6 +1,6 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://developers.openai.com/api/docs/pricing (2026-10-01)
+// Source: https://developers.openai.com/api/docs/pricing (2026-10-28)
 // The Responses API native web-search tool is $10/1k calls for supported
 // models, plus search-content tokens at the model's input-token rate.
 const nativeWebSearch = { webSearchPer1kRequests: 10 } as const;
@@ -39,6 +39,20 @@ export const openaiPricing: ProviderPricing = {
     longContextOutputPer1MTokens: 15,
     longContextCacheReadPer1MTokens: 0.2,
     longContextCacheWritePer1MTokens: 5,
+    ...nativeWebSearch,
+  },
+  // GPT-6.1 Terra — half of GPT-6.1 Sol's rates with the same >272K premium.
+  // https://developers.openai.com/api/docs/models/gpt-6.1-terra (2026-10-26)
+  "gpt-6.1-terra": {
+    inputPer1MTokens: 1,
+    outputPer1MTokens: 5,
+    cacheReadPer1MTokens: 0.05,
+    cacheWritePer1MTokens: 1.25,
+    longContextThreshold: 272000,
+    longContextInputPer1MTokens: 2,
+    longContextOutputPer1MTokens: 7.5,
+    longContextCacheReadPer1MTokens: 0.1,
+    longContextCacheWritePer1MTokens: 2.5,
     ...nativeWebSearch,
   },
   // GPT-6 Sol / Luna — same >272K whole-request premium as Astra (2x input and
@@ -128,6 +142,27 @@ export const openaiPricing: ProviderPricing = {
     cacheReadPer1MTokens: 1.25,
     cacheWritePer1MTokens: 15.625,
     ...nativeWebSearch,
+  },
+  // GPT-5.5 Cyber — approval-gated; cache-write and long-context rates are
+  // not published. No model page lists tools, so web search is not priced.
+  "gpt-5.5-cyber": {
+    inputPer1MTokens: 12.5,
+    outputPer1MTokens: 75,
+    cacheReadPer1MTokens: 1.25,
+  },
+  // GPT-Rosalind — trusted-access life-sciences models. Cache-write pricing
+  // does not apply; research billing began 2026-10-05. Data-residency
+  // endpoints add a 10% uplift that is not modeled here. No model page lists
+  // tools, so web search is not priced.
+  "gpt-rosalind-research": {
+    inputPer1MTokens: 5,
+    outputPer1MTokens: 25,
+    cacheReadPer1MTokens: 0.5,
+  },
+  "gpt-rosalind-discovery": {
+    inputPer1MTokens: 5,
+    outputPer1MTokens: 25,
+    cacheReadPer1MTokens: 0.5,
   },
   // Daybreak aliases currently route to GPT-5.6 Sol / Cyber.
   "daybreak-blue-latest": {
@@ -686,7 +721,7 @@ export const openaiPricing: ProviderPricing = {
       "auto": 0.034,
     },
   },
-  // gpt-image-1: text in $5, image out $40 /1M. Deprecating 2026-10-23.
+  // gpt-image-1: text in $5, image out $40 /1M. Shut down 2026-10-23.
   "gpt-image-1": {
     inputPer1MTokens: 5,
     outputPer1MTokens: 0,
