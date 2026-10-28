@@ -38,16 +38,16 @@ describe("October 2026 model updates", () => {
   });
 
   it.each([
-    ["claude-sonnet-5-5", 1.77, 0.0125, 0.015, 0.005, 1.8245],
-    ["claude-opus-5-5", 3.54, 0.025, 0.03, 0.01, 3.627],
+    ["claude-sonnet-5-5", 1.77, 0.001, 0.0125, 0.015, 0.005, 1.8235],
+    ["claude-opus-5-5", 3.54, 0.002, 0.025, 0.03, 0.01, 3.627],
   ] as const)("bills %s caches, reasoning, and searches at standard rates for 900K input", (
-    model, inputCost, cacheWriteCost, outputCost, reasoningCost, totalCost,
+    model, inputCost, cacheReadCost, cacheWriteCost, outputCost, reasoningCost, totalCost,
   ) => {
     expect(calculateCost({ model, webSearchRequests: 2, usage: {
       ...usage, inputTokens: 900_000, totalTokens: 902_000,
       inputTokenDetails: { noCacheTokens: 885_000, cacheReadTokens: 10_000, cacheWriteTokens: 5000 },
     } })).toMatchObject({
-      isLongContext: false, inputCost, cacheReadCost: 0.002, cacheWriteCost,
+      isLongContext: false, inputCost, cacheReadCost, cacheWriteCost,
       outputCost, reasoningCost, webSearchCost: 0.02, totalCost,
     });
   });

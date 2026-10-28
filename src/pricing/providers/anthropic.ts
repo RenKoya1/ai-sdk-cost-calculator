@@ -1,6 +1,6 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://platform.claude.com/docs/en/about-claude/pricing (2026-10-08)
+// Source: https://platform.claude.com/docs/en/about-claude/pricing (2026-10-28)
 // Long context: Fable 5.1/5, Mythos 5.1/5, Opus 5.5/5, Opus 4.8/4.7/4.6, Sonnet 5.5/5, and
 // Sonnet 4.6 include the full 1M context window at standard pricing (no >200K
 // premium). Sonnet 4.5 keeps the legacy 1M-context beta premium above 200K.
@@ -73,10 +73,11 @@ export const anthropicPricing: ProviderPricing = {
     ...nativeWebSearch,
   },
   // Claude Sonnet 5.5 — 1M context at standard pricing, 5-minute cache writes.
+  // Cache hits dropped to 0.05x base input ($0.10/1M) on 2026-10-07.
   "claude-sonnet-5-5": {
     inputPer1MTokens: 2,
     outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.2,
+    cacheReadPer1MTokens: 0.1,
     cacheWritePer1MTokens: 2.5,
     ...nativeWebSearch,
   },

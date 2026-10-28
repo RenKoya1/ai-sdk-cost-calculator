@@ -948,7 +948,7 @@ const cost2 = calculateCost({
 - Claude Fable 5.1 / 5, Mythos 5.1 / 5 (Fable 5.1 and Mythos 5.1 use the
   0.025x cache-hit rate)
 - Claude Opus 5.5 (0.05x cache-hit rate), Opus 5, Opus 4.8, Sonnet 5
-- Claude Sonnet 5.5 ($2/$10 input/output, $0.20 cache read, $2.50 cache write;
+- Claude Sonnet 5.5 ($2/$10 input/output, $0.10 cache read, $2.50 cache write;
   full 1M context at standard rates)
 - Claude Haiku 5.5 ($0.10/$0.50 input/output; prompts over 100K tokens bill
   $0.50/$2.50)

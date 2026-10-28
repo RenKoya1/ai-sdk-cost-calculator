@@ -77,6 +77,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Claude Sonnet 5.5 cache reads drop from $0.20 to $0.10 per 1M tokens (0.05x
+  base input), following Anthropic's 2026-10-07 price cut. Cache writes and
+  other rates are unchanged.
 - `deepseek-v4-pro` now uses V4.1 Flash rates, matching its API redirect since
   2026-09-14. Gemini Omni duration estimates use the documented 5,792 video
   tokens/second ($0.10136/second) rather than rounding the rate to $0.10.
