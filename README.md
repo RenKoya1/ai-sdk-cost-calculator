@@ -1018,6 +1018,10 @@ Monday-Friday). Off-peak requests are billed at 50% of these rates.
 - GLM-5.3, GLM-5.3-Flash / FlashX, GLM-OCR, and the GLM-5 / 4.x families
 - Mistral-hosted `zai-glm-5-3` (Mistral cache rates) and `labs-leanstral-1-5`
 - Mistral, Groq, Cerebras, Cohere, Together, Fireworks, Moonshot, OpenRouter
+- Hosted Kimi K3, DeepSeek V4.1 Flash / V4 Pro 0813, GLM-5.3 / 5.3 Flash,
+  Qwen3.8 Max / 27B, and MiniMax M3 on Fireworks, Together, Groq, and Cerebras
+  (verified 2026-10-28; most older host entries have left serverless and are
+  kept for historical usage)
 
 Qwen additions use the International/Singapore endpoint rates, verified
 2026-10-01 against [Model Studio pricing](https://www.alibabacloud.com/help/en/model-studio/model-pricing).
@@ -1033,7 +1037,10 @@ cost; the default falls back to the full input rate. See
 - Sonar, Sonar Small
 - Sonar Pro
 - Sonar Reasoning, Sonar Reasoning Pro
-- Sonar Deep Research
+- Sonar Deep Research ($3/1M reasoning tokens; citation tokens not modeled)
+
+Sonar Chat Completions support ended 2026-09-27. These are the legacy rates
+for customers with continued Sonar access.
 
 ### Recent multimodal models (verified 2026-09-22)
 

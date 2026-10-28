@@ -1,6 +1,8 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://www.together.ai/pricing (Apr 2026)
+// Source: https://docs.together.ai/docs/serverless-models, https://www.together.ai/pricing (2026-10-28)
+// Most pre-Oct 2026 entries have left the serverless catalog and are kept for
+// historical usage.
 export const togetherPricing: ProviderPricing = {
   // Llama 4
   "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8": {
@@ -25,6 +27,21 @@ export const togetherPricing: ProviderPricing = {
     outputPer1MTokens: 3.5,
   },
   // DeepSeek
+  "deepseek-ai/DeepSeek-V4-Pro-0813": {
+    inputPer1MTokens: 1.32,
+    outputPer1MTokens: 3.96,
+    cacheReadPer1MTokens: 0.13,
+  },
+  "deepseek-ai/DeepSeek-V4.1-Flash": {
+    inputPer1MTokens: 0.3,
+    outputPer1MTokens: 1.2,
+    cacheReadPer1MTokens: 0.006,
+  },
+  "deepseek-ai/DeepSeek-V4.1-Flash-1017": {
+    inputPer1MTokens: 0.3,
+    outputPer1MTokens: 1.2,
+    cacheReadPer1MTokens: 0.006,
+  },
   "deepseek-ai/DeepSeek-V3": {
     inputPer1MTokens: 0.6,
     outputPer1MTokens: 1.7,
@@ -70,6 +87,11 @@ export const togetherPricing: ProviderPricing = {
     outputPer1MTokens: 0.2,
   },
   // Kimi
+  "moonshotai/Kimi-K3": {
+    inputPer1MTokens: 3,
+    outputPer1MTokens: 15,
+    cacheReadPer1MTokens: 0.3,
+  },
   "moonshotai/Kimi-K2.6": {
     inputPer1MTokens: 1.2,
     outputPer1MTokens: 4.5,
@@ -79,6 +101,16 @@ export const togetherPricing: ProviderPricing = {
     outputPer1MTokens: 2.8,
   },
   // GLM
+  "zai-org/GLM-5.3": {
+    inputPer1MTokens: 1.4,
+    outputPer1MTokens: 4.4,
+    cacheReadPer1MTokens: 0.26,
+  },
+  "zai-org/GLM-5.3-Flash": {
+    inputPer1MTokens: 0.15,
+    outputPer1MTokens: 0.5,
+    cacheReadPer1MTokens: 0.03,
+  },
   "zai-org/GLM-5.1": {
     inputPer1MTokens: 1.4,
     outputPer1MTokens: 4.4,

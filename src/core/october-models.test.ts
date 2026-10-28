@@ -38,6 +38,22 @@ describe("October 2026 model updates", () => {
     ["qwen", "qwen-audio-3.1-asr-flash-message"],
     ["qwen", "qwen-audio-3.1-asr-flash-streaming"],
     ["qwen", "decision-model-preview"],
+    ["groq", "qwen/qwen3.8-27b"],
+    ["groq", "openai/gpt-oss-safeguard-20b"],
+    ["cerebras", "qwen-3.8-27b"],
+    ["fireworks", "accounts/fireworks/models/kimi-k3"],
+    ["fireworks", "accounts/fireworks/models/deepseek-v4p1-flash"],
+    ["fireworks", "accounts/fireworks/models/deepseek-v4p1-flash-1017"],
+    ["fireworks", "accounts/fireworks/models/glm-5p3"],
+    ["fireworks", "accounts/fireworks/models/glm-5p3-flash"],
+    ["fireworks", "accounts/fireworks/models/qwen3p8-max"],
+    ["fireworks", "accounts/fireworks/models/minimax-m3"],
+    ["together", "moonshotai/Kimi-K3"],
+    ["together", "deepseek-ai/DeepSeek-V4-Pro-0813"],
+    ["together", "deepseek-ai/DeepSeek-V4.1-Flash"],
+    ["together", "deepseek-ai/DeepSeek-V4.1-Flash-1017"],
+    ["together", "zai-org/GLM-5.3"],
+    ["together", "zai-org/GLM-5.3-Flash"],
   ])("registers %s/%s without relying on suffix normalization", (provider, modelId) => {
     expect(getModelPricing(provider, modelId)).toBeDefined();
     expect(getAllSupportedModels()).toContainEqual({ provider, modelId });
@@ -214,6 +230,24 @@ describe("October 2026 model updates", () => {
   ) => {
     expect(calculateTranscriptionCost({ model, audioTokens: 1500, textTokens: 175 }))
       .toMatchObject({ audioInputCost, outputCost, totalCost });
+  });
+
+  it.each([
+    ["fireworks", "accounts/fireworks/models/kimi-k3", 0.24, 0.006, 0.0225, 0.0075, 0.276],
+    ["together", "moonshotai/Kimi-K3", 0.24, 0.006, 0.0225, 0.0075, 0.276],
+    ["fireworks", "accounts/fireworks/models/gpt-oss-120b", 0.012, 0.0003, 0.0009, 0.0003, 0.0135],
+    ["cerebras", "qwen-3.8-27b", 0.0792, 0.0198, 0.002235, 0.000745, 0.10198],
+  ] as const)("bills %s/%s at its published serverless rates", (
+    _provider, modelId, inputCost, cacheReadCost, outputCost, reasoningCost, totalCost,
+  ) => {
+    expect(calculateCost({ model: modelId, usage })).toMatchObject({
+      inputCost, cacheReadCost, outputCost, reasoningCost, totalCost,
+    });
+  });
+
+  it("bills Sonar Deep Research reasoning at $3/1M", () => {
+    expect(calculateCost({ model: "sonar-deep-research", usage }))
+      .toMatchObject({ outputCost: 0.012, reasoningCost: 0.0015 });
   });
 
   it("keeps the decision model free during its preview", () => {

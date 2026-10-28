@@ -1,9 +1,14 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://www.cerebras.ai/pricing, https://inference-docs.cerebras.ai (Apr 2026)
-// Note: Cerebras lists per-token rates only inside developer dashboard. Values
-// below mirror commonly published rates; verify on console before billing.
+// Source: https://inference-docs.cerebras.ai/models/overview (2026-10-28)
+// Per-token rates are on each model's docs page. Only gpt-oss-120b and
+// qwen-3.8-27b remain; older entries are kept for historical usage.
+// Cached tokens bill at the full input rate, so no cache-read rate is set.
 export const cerebrasPricing: ProviderPricing = {
+  "qwen-3.8-27b": {
+    inputPer1MTokens: 0.99,
+    outputPer1MTokens: 1.49,
+  },
   "llama-3.3-70b": {
     inputPer1MTokens: 0.85,
     outputPer1MTokens: 1.2,

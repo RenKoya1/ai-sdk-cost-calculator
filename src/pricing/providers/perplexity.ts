@@ -1,6 +1,8 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://docs.perplexity.ai/getting-started/pricing (Jan 2026)
+// Source: https://docs.perplexity.ai/docs/legacy/sonar/models (2026-10-28)
+// Sonar Chat Completions support ended 2026-09-27; these legacy rates apply to
+// customers with continued Sonar access.
 // Perplexity models are search-native with request fees based on context size
 // Request fees (per 1k requests): Low $5-6, Medium $8-10, High $12-14
 export const perplexityPricing: ProviderPricing = {
@@ -36,10 +38,11 @@ export const perplexityPricing: ProviderPricing = {
     webSearchPer1kRequests: 6,
   },
   // Sonar Deep Research - Comprehensive research mode
+  // Reasoning tokens are $3/1M. Citation tokens ($2/1M) are not modeled.
   "sonar-deep-research": {
     inputPer1MTokens: 2,
     outputPer1MTokens: 8,
-    reasoningPer1MTokens: 8,
+    reasoningPer1MTokens: 3,
     webSearchPer1kRequests: 5,
   },
   // Embeddings (GA Feb 2026)

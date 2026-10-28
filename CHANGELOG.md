@@ -20,6 +20,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the unchanged $0.08/minute audio and $0.004/text-message rates;
   `grok-voice-latest` now routes to 3.0. Grok TTS (`grok-tts`) at $15/1M
   characters, and Grok Imagine Video 1.5 Lite at its $0.02/second 480p rate.
+- Serverless host rates verified 2026-10-28: Kimi K3 ($3 / $15, $0.30 cache
+  read) on Fireworks and Together; DeepSeek V4.1 Flash (+ `-1017`), GLM-5.3 and
+  GLM-5.3 Flash on both; DeepSeek V4 Pro 0813 on Together; Qwen3.8 Max and
+  MiniMax M3 on Fireworks; Qwen3.8 27B on Groq ($0.80 / $4) and Cerebras
+  ($0.99 / $1.49); Groq GPT-OSS Safeguard 20B. Fireworks GPT-OSS 120B gains
+  its $0.015 cached-input rate.
 - GPT-6.1 Terra (`gpt-6.1-terra`): $1 input / $5 output, $0.05 cache read /
   $1.25 cache write per 1M tokens; >272K input bills $2 / $7.50 ($0.10 / $2.50
   cache), plus $10/1k web searches. Verified 2026-10-28.
@@ -109,6 +115,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Sonar Deep Research reasoning tokens bill at $3/1M instead of the $8 output
+  rate.
 - Gemini 3.6 Flash and Robotics ER 2 (incl. streaming) now use Google's
   introductory rates through 2026-12-31: 3.6 Flash $0.75 / $3.75 ($0.075 cache
   read, $0.50 storage) and Robotics ER 2 $1 / $5 ($0.10 cache read, $0.50
