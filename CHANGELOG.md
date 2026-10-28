@@ -128,6 +128,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `qwen-max` bills the International list price of $1.60 / $6.40 ($0.32
+  implicit cache read) instead of an old discounted $1.04 / $4.16.
 - Sonar Deep Research reasoning tokens bill at $3/1M instead of the $8 output
   rate.
 - Gemini 3.6 Flash and Robotics ER 2 (incl. streaming) now use Google's

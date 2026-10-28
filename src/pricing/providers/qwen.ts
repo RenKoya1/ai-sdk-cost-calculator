@@ -170,10 +170,12 @@ export const qwenPricing: ProviderPricing = {
     inputPer1MTokens: 0.072,
     outputPer1MTokens: 0.287,
   },
+  // International list price (verified 2026-10-28); cache read keeps the 20%
+  // implicit-cache ratio.
   "qwen-max": {
-    inputPer1MTokens: 1.04,
-    outputPer1MTokens: 4.16,
-    cacheReadPer1MTokens: 0.208,
+    inputPer1MTokens: 1.6,
+    outputPer1MTokens: 6.4,
+    cacheReadPer1MTokens: 0.32,
   },
   "qwen-max-latest": {
     inputPer1MTokens: 1.04,

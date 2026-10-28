@@ -278,6 +278,13 @@ describe("October 2026 model updates", () => {
     });
   });
 
+  it("bills qwen-max at its International list price", () => {
+    expect(calculateCost({ model: "qwen-max", usage })).toMatchObject({
+      inputCost: 0.128, cacheReadCost: 0.0064, outputCost: 0.0096,
+      reasoningCost: 0.0032, totalCost: 0.1472,
+    });
+  });
+
   it("bills Sonar Deep Research reasoning at $3/1M", () => {
     expect(calculateCost({ model: "sonar-deep-research", usage }))
       .toMatchObject({ outputCost: 0.012, reasoningCost: 0.0015 });
