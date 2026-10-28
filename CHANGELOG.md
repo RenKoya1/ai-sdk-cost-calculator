@@ -24,6 +24,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   $2 cache write (5m TTL); Pro Highspeed (`kimi-k3.1-pro-highspeed`) is $4 /
   $20 / $0.20 / $4. Kimi K3 now bills cache writes separately at $3 (5m TTL);
   the 1h TTL (2x input) needs `customPricing`.
+- Mistral Large 4 (`mistral-large-4`, `mistral-large-4-0`): $1.36 input /
+  $4.18 output, $0.14 cache read; `mistral-large-latest` still points to
+  Large 3. Mistral-hosted GLM 5.3 Flash (`zai-glm-5-3-flash`) at $0.15 / $0.50
+  ($0.03 cache read), and the official `mistral-medium-3-5` name.
 - Serverless host rates verified 2026-10-28: Kimi K3 ($3 / $15, $0.30 cache
   read) on Fireworks and Together; DeepSeek V4.1 Flash (+ `-1017`), GLM-5.3 and
   GLM-5.3 Flash on both; DeepSeek V4 Pro 0813 on Together; Qwen3.8 Max and
@@ -105,6 +109,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `mistral-medium-3` is now an official alias of Medium 3.5 and bills $1.50 /
+  $7.50 ($0.15 cache read) instead of the retired Medium 3 rates.
 - `deepseek-v4-pro` bills DeepSeek-V4-Pro-0813 rates again ($1.32 input /
   $3.96 output, $0.044 cache hit at peak). The pricing page and changelog keep
   V4 Pro on this route, superseding the Flash redirect described below.

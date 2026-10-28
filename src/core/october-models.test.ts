@@ -40,6 +40,10 @@ describe("October 2026 model updates", () => {
     ["qwen", "decision-model-preview"],
     ["moonshot", "kimi-k3.1-pro"],
     ["moonshot", "kimi-k3.1-pro-highspeed"],
+    ["mistral", "mistral-large-4"],
+    ["mistral", "mistral-large-4-0"],
+    ["mistral", "mistral-medium-3-5"],
+    ["mistral", "zai-glm-5-3-flash"],
     ["groq", "qwen/qwen3.8-27b"],
     ["groq", "openai/gpt-oss-safeguard-20b"],
     ["cerebras", "qwen-3.8-27b"],
@@ -259,6 +263,18 @@ describe("October 2026 model updates", () => {
       inputTokenDetails: { noCacheTokens: 80_000, cacheReadTokens: 20_000, cacheWriteTokens: 5000 },
     } })).toMatchObject({
       inputCost, cacheReadCost, cacheWriteCost, outputCost, reasoningCost, totalCost,
+    });
+  });
+
+  it.each([
+    ["mistral-large-4", 0.1088, 0.0028, 0.00627, 0.00209, 0.11996],
+    ["mistral-medium-3", 0.12, 0.003, 0.01125, 0.00375, 0.138],
+    ["zai-glm-5-3-flash", 0.012, 0.0006, 0.00075, 0.00025, 0.0136],
+  ] as const)("bills Mistral-hosted %s at its published rates", (
+    model, inputCost, cacheReadCost, outputCost, reasoningCost, totalCost,
+  ) => {
+    expect(calculateCost({ model, usage })).toMatchObject({
+      inputCost, cacheReadCost, outputCost, reasoningCost, totalCost,
     });
   });
 

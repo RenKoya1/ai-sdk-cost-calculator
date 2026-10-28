@@ -1,6 +1,6 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://mistral.ai/pricing/api, https://docs.mistral.ai (2026-08-11)
+// Source: https://mistral.ai/pricing/api, https://docs.mistral.ai (2026-10-28)
 // Cached input: official "-90% on input tokens" rule → cacheRead = 10% of
 // input price, applied to current-generation models on the pricing page.
 // "-latest" aliases repointed 2026: medium → Medium 3.5 (2604),
@@ -13,10 +13,29 @@ export const mistralPricing: ProviderPricing = {
     outputPer1MTokens: 4.4,
     cacheReadPer1MTokens: 0.14,
   },
+  // GLM 5.3 Flash on Mistral (2026-10-22): 1M context, 128K max output.
+  "zai-glm-5-3-flash": {
+    inputPer1MTokens: 0.15,
+    outputPer1MTokens: 0.5,
+    cacheReadPer1MTokens: 0.03,
+  },
+  // Retired 2026-09-30; kept for historical usage.
   "labs-leanstral-1-5": {
     inputPer1MTokens: 0,
     outputPer1MTokens: 0,
     cacheReadPer1MTokens: 0,
+  },
+  // Mistral Large 4 (Public Preview, 2026-10-06). Launch discount ended ~10-20.
+  // `mistral-large-latest` still points to Large 3.
+  "mistral-large-4": {
+    inputPer1MTokens: 1.36,
+    outputPer1MTokens: 4.18,
+    cacheReadPer1MTokens: 0.14,
+  },
+  "mistral-large-4-0": {
+    inputPer1MTokens: 1.36,
+    outputPer1MTokens: 4.18,
+    cacheReadPer1MTokens: 0.14,
   },
   // Mistral Large (Large 3 = 2512)
   "mistral-large-latest": {
@@ -44,7 +63,12 @@ export const mistralPricing: ProviderPricing = {
     outputPer1MTokens: 7.5,
     cacheReadPer1MTokens: 0.15,
   },
-  // Mistral Medium 3.5 (Apr 2026)
+  // Mistral Medium 3.5 (Apr 2026). `mistral-medium-3` is now an official alias.
+  "mistral-medium-3-5": {
+    inputPer1MTokens: 1.5,
+    outputPer1MTokens: 7.5,
+    cacheReadPer1MTokens: 0.15,
+  },
   "mistral-medium-2604": {
     inputPer1MTokens: 1.5,
     outputPer1MTokens: 7.5,
@@ -63,8 +87,9 @@ export const mistralPricing: ProviderPricing = {
     outputPer1MTokens: 2,
   },
   "mistral-medium-3": {
-    inputPer1MTokens: 0.4,
-    outputPer1MTokens: 2,
+    inputPer1MTokens: 1.5,
+    outputPer1MTokens: 7.5,
+    cacheReadPer1MTokens: 0.15,
   },
   // Mistral Small (Small 4 = 2603)
   "mistral-small-latest": {
