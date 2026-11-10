@@ -1,10 +1,15 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://fireworks.ai/pricing, https://docs.fireworks.ai/serverless/pricing (2026-10-28)
+// Source: https://fireworks.ai/pricing, https://docs.fireworks.ai/serverless/pricing (2026-11-10)
 // Standard-tier rates. Most pre-Oct 2026 entries have left serverless and are
 // kept for historical usage; gpt-oss-120b leaves serverless on 2026-11-07.
 export const fireworksPricing: ProviderPricing = {
   // Kimi
+  "accounts/fireworks/models/kimi-k3p1-pro": {
+    inputPer1MTokens: 2,
+    outputPer1MTokens: 10,
+    cacheReadPer1MTokens: 0.2,
+  },
   "accounts/fireworks/models/kimi-k3": {
     inputPer1MTokens: 3,
     outputPer1MTokens: 15,
@@ -17,6 +22,22 @@ export const fireworksPricing: ProviderPricing = {
   "accounts/fireworks/models/kimi-k2p5": {
     inputPer1MTokens: 0.6,
     outputPer1MTokens: 3,
+  },
+  // Fireworks-hosted Ember-1, Meta Muse Spark Open, NVIDIA Nemotron 3.5 Lightning
+  "accounts/fireworks/models/ember-1": {
+    inputPer1MTokens: 3,
+    outputPer1MTokens: 15,
+    cacheReadPer1MTokens: 0.3,
+  },
+  "accounts/fireworks/models/muse-spark-open": {
+    inputPer1MTokens: 1.25,
+    outputPer1MTokens: 4.25,
+    cacheReadPer1MTokens: 0.15,
+  },
+  "accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b": {
+    inputPer1MTokens: 0.05,
+    outputPer1MTokens: 0.2,
+    cacheReadPer1MTokens: 0.01,
   },
   // DeepSeek
   "accounts/fireworks/models/deepseek-v4p1-flash": {

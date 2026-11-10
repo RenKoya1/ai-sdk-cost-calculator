@@ -1027,9 +1027,10 @@ Monday-Friday). Off-peak requests are billed at 50% of these rates.
 - Mistral, Groq, Cerebras, Cohere, Together, Fireworks, Moonshot, OpenRouter
 - Kimi K3.1 Pro / Pro Highspeed and Kimi K3 (5m-TTL cache writes at the input
   rate)
-- Hosted Kimi K3, DeepSeek V4.1 Flash / V4 Pro 0813, GLM-5.3 / 5.3 Flash,
-  Qwen3.8 Max / 27B, and MiniMax M3 on Fireworks, Together, Groq, and Cerebras
-  (verified 2026-10-28; most older host entries have left serverless and are
+- Hosted Kimi K3.1 Pro / K3, DeepSeek V4.1 Flash / V4 Pro 0813, GLM-5.3 /
+  5.3 Flash / 5.2, Qwen3.8 Max / Flash / 27B, Qwen3.7 Max / Plus, Meta Muse,
+  and MiniMax M3 / M3.1 Flash on Fireworks, Together, Groq, and Cerebras
+  (verified 2026-11-10; most older host entries have left serverless and are
   kept for historical usage)
 
 Qwen additions use the International/Singapore endpoint rates, verified

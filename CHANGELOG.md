@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Serverless host rates verified 2026-11-10: Kimi K3.1 Pro ($2 / $10, $0.20
+  cache read) and Meta Muse Spark Open ($1.25 / $4.25, $0.15) on Together and
+  Fireworks; on Together, GLM-5.2, Muse Glimmer 30B, MiniMax M3.1 Flash,
+  Qwen3.7 Max / Plus, Qwen3.6 Plus, Qwen3.8 Flash, Qwen3.5 9B, Nemotron 3.5
+  Super VL, Ripple 65B Preview and Beam 1.0 501B-A23B; on Fireworks, Ember-1
+  and Nemotron 3.5 Lightning 30B-A3B; Groq Llama Prompt Guard 2 22M / 86M.
 - GLM-5.3-FlashX-Legal (`glm-5.3-flashx-legal`) at the FlashX rates: $0.37 /
   $1.25, $0.075 cache read. Qwen3.6 Plus (`qwen3.6-plus`, $0.50 / $3; >256K
   input $2 / $6) and Qwen3.6 Flash (`qwen3.6-flash`, $0.25 / $1.50; >256K

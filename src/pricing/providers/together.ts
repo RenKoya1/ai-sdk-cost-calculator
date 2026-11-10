@@ -1,6 +1,6 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://docs.together.ai/docs/serverless-models, https://www.together.ai/pricing (2026-10-28)
+// Source: https://docs.together.ai/docs/serverless-models, https://www.together.ai/pricing (2026-11-10)
 // Most pre-Oct 2026 entries have left the serverless catalog and are kept for
 // historical usage.
 export const togetherPricing: ProviderPricing = {
@@ -87,6 +87,11 @@ export const togetherPricing: ProviderPricing = {
     outputPer1MTokens: 0.2,
   },
   // Kimi
+  "moonshotai/Kimi-K3.1-Pro": {
+    inputPer1MTokens: 2,
+    outputPer1MTokens: 10,
+    cacheReadPer1MTokens: 0.2,
+  },
   "moonshotai/Kimi-K3": {
     inputPer1MTokens: 3,
     outputPer1MTokens: 15,
@@ -101,6 +106,11 @@ export const togetherPricing: ProviderPricing = {
     outputPer1MTokens: 2.8,
   },
   // GLM
+  "zai-org/GLM-5.2": {
+    inputPer1MTokens: 1.4,
+    outputPer1MTokens: 4.4,
+    cacheReadPer1MTokens: 0.26,
+  },
   "zai-org/GLM-5.3": {
     inputPer1MTokens: 1.4,
     outputPer1MTokens: 4.4,
@@ -119,7 +129,60 @@ export const togetherPricing: ProviderPricing = {
     inputPer1MTokens: 1,
     outputPer1MTokens: 3.2,
   },
+  // Meta Muse (Nov 2026)
+  "meta-models/Muse-Spark-Open-816B-A42B": {
+    inputPer1MTokens: 1.25,
+    outputPer1MTokens: 4.25,
+    cacheReadPer1MTokens: 0.15,
+  },
+  "meta-models/Muse-Glimmer-30B": {
+    inputPer1MTokens: 0.35,
+    outputPer1MTokens: 1.5,
+    cacheReadPer1MTokens: 0.04,
+  },
+  // Qwen (hosted)
+  "Qwen/Qwen3.7-Max": {
+    inputPer1MTokens: 2.5,
+    outputPer1MTokens: 7.5,
+    cacheReadPer1MTokens: 0.5,
+  },
+  "Qwen/Qwen3.7-Plus": {
+    inputPer1MTokens: 0.32,
+    outputPer1MTokens: 1.28,
+  },
+  "Qwen/Qwen3.6-Plus": {
+    inputPer1MTokens: 0.5,
+    outputPer1MTokens: 3,
+  },
+  "Qwen/Qwen3.8-Flash": {
+    inputPer1MTokens: 0.15,
+    outputPer1MTokens: 0.47,
+  },
+  "Qwen/Qwen3.5-9B": {
+    inputPer1MTokens: 0.17,
+    outputPer1MTokens: 0.25,
+  },
+  // NVIDIA, Ricursive, Reflection
+  "nvidia/NVIDIA-Nemotron-3.5-Super-VL": {
+    inputPer1MTokens: 0.15,
+    outputPer1MTokens: 0.5,
+    cacheReadPer1MTokens: 0.02,
+  },
+  "ricursive-ai/Ripple-65B-Preview": {
+    inputPer1MTokens: 0.2,
+    outputPer1MTokens: 0.6,
+  },
+  "reflection/Beam-1.0-501B-A23B": {
+    inputPer1MTokens: 0.4,
+    outputPer1MTokens: 1.2,
+    cacheReadPer1MTokens: 0.04,
+  },
   // MiniMax
+  "MiniMaxAI/MiniMax-M3.1-Flash": {
+    inputPer1MTokens: 0.15,
+    outputPer1MTokens: 0.6,
+    cacheReadPer1MTokens: 0.015,
+  },
   "MiniMaxAI/MiniMax-M2.7": {
     inputPer1MTokens: 0.3,
     outputPer1MTokens: 1.2,

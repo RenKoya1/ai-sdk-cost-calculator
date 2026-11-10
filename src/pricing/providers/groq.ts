@@ -1,6 +1,6 @@
 import type { ProviderPricing } from "../types";
 
-// Sources: https://console.groq.com/docs/models (2026-10-28; groq.com/pricing
+// Sources: https://console.groq.com/docs/models (2026-11-10; groq.com/pricing
 // now redirects to the homepage),
 // https://ai-sdk.dev/providers/ai-sdk-providers/groq (Aug 2026)
 // Cache hits = 50% of input price (where applicable)
@@ -30,6 +30,15 @@ export const groqPricing: ProviderPricing = {
   "qwen/qwen3.8-27b": {
     inputPer1MTokens: 0.8,
     outputPer1MTokens: 4,
+  },
+  // Llama Prompt Guard 2 (preview, safety classifiers; no cache rate listed)
+  "meta-llama/llama-prompt-guard-2-22m": {
+    inputPer1MTokens: 0.03,
+    outputPer1MTokens: 0.03,
+  },
+  "meta-llama/llama-prompt-guard-2-86m": {
+    inputPer1MTokens: 0.04,
+    outputPer1MTokens: 0.04,
   },
   // Llama 4
   "meta-llama/llama-4-scout-17b-16e-instruct": {
