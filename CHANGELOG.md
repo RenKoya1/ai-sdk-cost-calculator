@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- OpenRouter: `anthropic/claude-fable-5.2`, `openai/gpt-6.1-terra` and
+  `openai/gpt-6.1-terra-pro` (including the >=272K long-context tier),
+  `moonshotai/kimi-k3.1-pro`, `google/gemini-omni-1.1-flash` /
+  `-1.2-flash`, `meta/muse-ember` and `z-ai/glm-5.3-flashx-legal`, using
+  rates from the OpenRouter models API on 2026-11-10.
 - Serverless host rates verified 2026-11-10: Kimi K3.1 Pro ($2 / $10, $0.20
   cache read) and Meta Muse Spark Open ($1.25 / $4.25, $0.15) on Together and
   Fireworks; on Together, GLM-5.2, Muse Glimmer 30B, MiniMax M3.1 Flash,

@@ -1,9 +1,71 @@
-// Source: https://openrouter.ai/api/v1/models (snapshot 2026-05-08)
+// Source: https://openrouter.ai/api/v1/models (verified 2026-11-10)
 // OpenRouter prices match upstream provider rates. Note: payment surcharges
 // (5% BYOK / 5.5% credit purchase) are not encoded — they apply at billing layer.
 import type { ProviderPricing } from "../types";
 
 export const openrouterPricing: ProviderPricing = {
+  // GPT-6.1 Terra slugs carry OpenRouter's min_prompt_tokens: 272000 override
+  // (2x input/cache, 1.5x output), so the long-context tier is inclusive.
+  "anthropic/claude-fable-5.2": {
+    inputPer1MTokens: 8,
+    outputPer1MTokens: 40,
+    cacheReadPer1MTokens: 0.2,
+    cacheWritePer1MTokens: 10,
+    webSearchPer1kRequests: 10,
+  },
+  "openai/gpt-6.1-terra": {
+    inputPer1MTokens: 1,
+    outputPer1MTokens: 5,
+    cacheReadPer1MTokens: 0.05,
+    cacheWritePer1MTokens: 1.25,
+    longContextThreshold: 272000,
+    longContextThresholdInclusive: true,
+    longContextInputPer1MTokens: 2,
+    longContextOutputPer1MTokens: 7.5,
+    longContextCacheReadPer1MTokens: 0.1,
+    longContextCacheWritePer1MTokens: 2.5,
+    webSearchPer1kRequests: 10,
+  },
+  "openai/gpt-6.1-terra-pro": {
+    inputPer1MTokens: 1,
+    outputPer1MTokens: 5,
+    cacheReadPer1MTokens: 0.05,
+    cacheWritePer1MTokens: 1.25,
+    longContextThreshold: 272000,
+    longContextThresholdInclusive: true,
+    longContextInputPer1MTokens: 2,
+    longContextOutputPer1MTokens: 7.5,
+    longContextCacheReadPer1MTokens: 0.1,
+    longContextCacheWritePer1MTokens: 2.5,
+    webSearchPer1kRequests: 10,
+  },
+  "moonshotai/kimi-k3.1-pro": {
+    inputPer1MTokens: 2,
+    outputPer1MTokens: 10,
+    cacheReadPer1MTokens: 0.2,
+  },
+  "google/gemini-omni-1.1-flash": {
+    inputPer1MTokens: 1.5,
+    outputPer1MTokens: 9,
+    webSearchPer1kRequests: 14,
+  },
+  "google/gemini-omni-1.2-flash": {
+    inputPer1MTokens: 1.5,
+    outputPer1MTokens: 9,
+    webSearchPer1kRequests: 14,
+  },
+  "meta/muse-ember": {
+    inputPer1MTokens: 0.1,
+    outputPer1MTokens: 0.5,
+    cacheReadPer1MTokens: 0.004,
+    cacheWritePer1MTokens: 0.125,
+    webSearchPer1kRequests: 2.5,
+  },
+  "z-ai/glm-5.3-flashx-legal": {
+    inputPer1MTokens: 0.37,
+    outputPer1MTokens: 1.25,
+    cacheReadPer1MTokens: 0.075,
+  },
   "google/gemini-3.1-flash-lite": {
     inputPer1MTokens: 0.25,
     outputPer1MTokens: 1.5,
@@ -1221,4 +1283,4 @@ export const openrouterPricing: ProviderPricing = {
     outputPer1MTokens: 1.5,
   },
 };
-// Total entries: 240
+// Total entries: 248
