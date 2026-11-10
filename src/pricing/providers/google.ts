@@ -1,6 +1,6 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://ai.google.dev/gemini-api/docs/pricing (2026-10-28)
+// Source: https://ai.google.dev/gemini-api/docs/pricing (2026-11-10)
 // Grounding with Google Search:
 //   - Gemini 3 family: 5,000 queries/month free (shared across Gemini 3), then $14/1k
 //   - Gemini 2.5 family: 1,500 RPD free, then $35/1k
@@ -30,6 +30,19 @@ export const googlePricing: ProviderPricing = {
     reasoningPer1MTokens: 9,
     videoOutputPer1MTokens: 17.5,
     videoGenerationPerSecond: 5792 * 17.5 / 1_000_000,
+  },
+  // Gemini Omni 1.2 Flash - GA 2026-11-05. Verified 2026-11-10:
+  // https://ai.google.dev/gemini-api/docs/pricing , changelog. Video output
+  // dropped 30% vs 1.1 ($17.50 -> $12.00/1M). Per-second rate keeps the 5,792
+  // tokens/second convention used for 1.1 (~$0.07/s at 720p). No audio-input,
+  // cache or batch rates are listed. gemini-omni-1.1-flash auto-routes to 1.2
+  // (billed at 1.2 rates) on 2026-12-03; 1.1 rates stay until then.
+  "gemini-omni-1.2-flash": {
+    inputPer1MTokens: 1.5,
+    outputPer1MTokens: 9,
+    reasoningPer1MTokens: 9,
+    videoOutputPer1MTokens: 12,
+    videoGenerationPerSecond: 5792 * 12 / 1_000_000,
   },
   // Gemini 4 Argon - flagship reasoning model (GA 2026-10-13), paid tier only.
   // One rate across the full 1M window. Intro pricing through 2026-11-30;

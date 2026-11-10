@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Gemini Omni 1.2 Flash (`gemini-omni-1.2-flash`, GA 2026-11-05): $1.50
+  input, $9 text output (incl. thinking) and $12 video output per 1M tokens,
+  about $0.0695 per generated 720p second (5,792 tokens/second). Omni 1.1
+  Flash keeps its rates until requests auto-route to 1.2 on 2026-12-03.
 - Gated OpenAI specialist models: GPT-6 Cyber (`gpt-6-cyber`, $20 / $100,
   $2 cache read / $25 cache write; >272K input bills $40 / $150 / $4) and
   GPT-6 Rosalind (`gpt-6-rosalind`, $15 / $75, $1.50 / $18.75; >272K input

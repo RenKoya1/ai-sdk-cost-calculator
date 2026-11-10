@@ -1,6 +1,6 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://docs.x.ai/developers/models, https://docs.x.ai/developers/pricing (2026-10-28)
+// Source: https://docs.x.ai/developers/models, https://docs.x.ai/developers/pricing (2026-11-10)
 // Tool Pricing (per 1,000 calls):
 // - Web Search: $5
 // - X Search: $5/1k fetched posts, $10/1k fetched profiles since 2026-09-21.
