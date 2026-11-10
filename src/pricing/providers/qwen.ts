@@ -1,7 +1,7 @@
 import type { ProviderPricing } from "../types";
 
 // Source: https://www.alibabacloud.com/help/en/model-studio/model-pricing
-// (International/Singapore endpoint, USD, snapshot 2026-09-17)
+// (International/Singapore endpoint, USD, snapshot 2026-11-10)
 // Tiered pricing simplified to base (lowest input-length) tier.
 // Cache rates follow the documented model/mode; request-specific modes may
 // require customPricing. See https://www.alibabacloud.com/help/en/model-studio/context-cache
@@ -105,6 +105,22 @@ export const qwenPricing: ProviderPricing = {
     longContextThreshold: 256000,
     longContextInputPer1MTokens: 1.2,
     longContextOutputPer1MTokens: 4.8,
+  },
+  // Qwen3.6 Plus / Flash — International list, verified 2026-11-10; tiered by
+  // input length (>256K). Cache rates not confirmed, so none are set.
+  "qwen3.6-plus": {
+    inputPer1MTokens: 0.5,
+    outputPer1MTokens: 3,
+    longContextThreshold: 256000,
+    longContextInputPer1MTokens: 2,
+    longContextOutputPer1MTokens: 6,
+  },
+  "qwen3.6-flash": {
+    inputPer1MTokens: 0.25,
+    outputPer1MTokens: 1.5,
+    longContextThreshold: 256000,
+    longContextInputPer1MTokens: 1,
+    longContextOutputPer1MTokens: 4,
   },
   // Qwen3.6 open-weight models
   "qwen3.6-35b-a3b": {

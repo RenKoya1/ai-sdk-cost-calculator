@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- GLM-5.3-FlashX-Legal (`glm-5.3-flashx-legal`) at the FlashX rates: $0.37 /
+  $1.25, $0.075 cache read. Qwen3.6 Plus (`qwen3.6-plus`, $0.50 / $3; >256K
+  input $2 / $6) and Qwen3.6 Flash (`qwen3.6-flash`, $0.25 / $1.50; >256K
+  input $1 / $4) at International list prices; cache rates are unpublished.
+  DeepSeek, GLM and Qwen re-verified 2026-11-10; `deepseek-flash` now serves
+  V4.1-Flash-1017 at unchanged rates.
 - Mistral Voxtral 3 (Public Preview): `voxtral-mini-tts-3-0` at $13/1M
   characters, `voxtral-mini-transcribe-3-0` at $0.0035/minute,
   `voxtral-small-transcribe-3-0` at $0.004/minute and

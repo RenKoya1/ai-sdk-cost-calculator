@@ -1015,11 +1015,12 @@ Monday-Friday). Off-peak requests are billed at 50% of these rates.
 
 ### Qwen, GLM, and other providers
 
-- Qwen3.8 Max / Flash (including `qwen3.8-max-0902`), Qwen3.7 Max / Plus, and the Qwen3 family
+- Qwen3.8 Max / Flash (including `qwen3.8-max-0902`), Qwen3.7 Max / Plus,
+  Qwen3.6 Plus / Flash, and the Qwen3 family
 - Qwen3.8 2.4T-A95B / 27B, Omni Flash / Omni Flash Realtime
 - Qwen Audio 3.1 Realtime Plus and ASR Flash / Filetrans / Message / Streaming
 - `decision-model-preview` (currently free)
-- GLM-5.3, GLM-5.3-Flash / FlashX, GLM-OCR, and the GLM-5 / 4.x families
+- GLM-5.3, GLM-5.3-Flash / FlashX / FlashX-Legal, GLM-OCR, and the GLM-5 / 4.x families
 - Mistral Large 4 ($0.70/$2.10), Medium 3.5 (`mistral-medium-3` alias),
   Voxtral 3 TTS / Transcribe, and Mistral-hosted `zai-glm-5-3` /
   `zai-glm-5-3-flash` and DeepSeek V4.1 Flash 1017 (Mistral cache rates)

@@ -1,6 +1,6 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://api-docs.deepseek.com/quick_start/pricing (verified 2026-10-28)
+// Source: https://api-docs.deepseek.com/quick_start/pricing (verified 2026-11-10)
 // DeepSeek uses cache hit/miss pricing plus time-of-day pricing: peak hours are
 // 01:00-04:00 and 06:00-10:00 UTC Mon-Fri, all other hours are off-peak at 50%
 // of the peak rate. Rates below are PEAK (full price) so estimates never come
@@ -10,7 +10,8 @@ import type { ProviderPricing } from "../types";
 // DeepSeek-V4-Pro-0813 at its own rates.
 export const deepseekPricing: ProviderPricing = {
   // DeepSeek V4.1 Flash — served on the `deepseek-flash` route (released
-  // 2026-09-10). 1M context, 384K max output, native image input; thinking and
+  // 2026-09-10; upgraded in place to DeepSeek-V4.1-Flash-1017 at the same
+  // rates). 1M context, 384K max output, native image input; thinking and
   // non-thinking are the same price. Cache hit $0.006 peak / $0.003 off-peak.
   "deepseek-flash": {
     inputPer1MTokens: 0.3,

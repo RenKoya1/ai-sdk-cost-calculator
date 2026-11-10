@@ -1,11 +1,17 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://docs.z.ai/guides/overview/pricing (snapshot 2026-09-17)
+// Source: https://docs.z.ai/guides/overview/pricing (snapshot 2026-11-10)
 // Z.ai (Zhipu) GLM models. Cache read = "Cached Input" tier.
 // Free-tier models (glm-4.7-flash, glm-4.5-flash, glm-4.6v-flash) priced at 0.
 export const glmPricing: ProviderPricing = {
   // Verified 2026-09-22: https://docs.z.ai/guides/overview/pricing
   "glm-5.3-flashx": {
+    inputPer1MTokens: 0.37,
+    outputPer1MTokens: 1.25,
+    cacheReadPer1MTokens: 0.075,
+  },
+  // Verified 2026-11-10: listed under Text Models at the same rates as FlashX
+  "glm-5.3-flashx-legal": {
     inputPer1MTokens: 0.37,
     outputPer1MTokens: 1.25,
     cacheReadPer1MTokens: 0.075,
