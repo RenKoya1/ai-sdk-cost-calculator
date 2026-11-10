@@ -1020,8 +1020,9 @@ Monday-Friday). Off-peak requests are billed at 50% of these rates.
 - Qwen Audio 3.1 Realtime Plus and ASR Flash / Filetrans / Message / Streaming
 - `decision-model-preview` (currently free)
 - GLM-5.3, GLM-5.3-Flash / FlashX, GLM-OCR, and the GLM-5 / 4.x families
-- Mistral Large 4 ($1.36/$4.18), Medium 3.5 (`mistral-medium-3` alias), and
-  Mistral-hosted `zai-glm-5-3` / `zai-glm-5-3-flash` (Mistral cache rates)
+- Mistral Large 4 ($0.70/$2.10), Medium 3.5 (`mistral-medium-3` alias),
+  Voxtral 3 TTS / Transcribe, and Mistral-hosted `zai-glm-5-3` /
+  `zai-glm-5-3-flash` and DeepSeek V4.1 Flash 1017 (Mistral cache rates)
 - Mistral, Groq, Cerebras, Cohere, Together, Fireworks, Moonshot, OpenRouter
 - Kimi K3.1 Pro / Pro Highspeed and Kimi K3 (5m-TTL cache writes at the input
   rate)

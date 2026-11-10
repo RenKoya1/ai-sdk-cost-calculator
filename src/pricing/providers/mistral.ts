@@ -1,6 +1,6 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://mistral.ai/pricing/api, https://docs.mistral.ai (2026-10-28)
+// Source: https://mistral.ai/pricing/api, https://docs.mistral.ai (2026-11-10)
 // Cached input: official "-90% on input tokens" rule → cacheRead = 10% of
 // input price, applied to current-generation models on the pricing page.
 // "-latest" aliases repointed 2026: medium → Medium 3.5 (2604),
@@ -19,25 +19,42 @@ export const mistralPricing: ProviderPricing = {
     outputPer1MTokens: 0.5,
     cacheReadPer1MTokens: 0.03,
   },
+  // DeepSeek V4.1 Flash 1017 on Mistral (released 2026-10-28), verified 2026-11-10:
+  // https://docs.mistral.ai/inference/pricing. Pricing-page slug is
+  // deepseek-v4-flash-1017; model page uses deepseek-v4-1-flash-1017 — both registered.
+  "deepseek-v4-flash-1017": {
+    inputPer1MTokens: 0.3,
+    outputPer1MTokens: 1.2,
+    cacheReadPer1MTokens: 0.007,
+  },
+  "deepseek-v4-1-flash-1017": {
+    inputPer1MTokens: 0.3,
+    outputPer1MTokens: 1.2,
+    cacheReadPer1MTokens: 0.007,
+  },
   // Retired 2026-09-30; kept for historical usage.
   "labs-leanstral-1-5": {
     inputPer1MTokens: 0,
     outputPer1MTokens: 0,
     cacheReadPer1MTokens: 0,
   },
-  // Mistral Large 4 (Public Preview, 2026-10-06). Launch discount ended ~10-20.
-  // `mistral-large-latest` still points to Large 3.
+  // Mistral Large 4 (released 2026-10-06). Repriced by 2026-11-10 from
+  // $1.36 / $4.18 / $0.14 to $0.70 / $2.10 / $0.07 (cache read) per
+  // https://docs.mistral.ai/inference/pricing, with no promo note.
+  // No official page confirms `mistral-large-latest` moved to Large 4, so it
+  // stays on Large 3 rates below.
   "mistral-large-4": {
-    inputPer1MTokens: 1.36,
-    outputPer1MTokens: 4.18,
-    cacheReadPer1MTokens: 0.14,
+    inputPer1MTokens: 0.7,
+    outputPer1MTokens: 2.1,
+    cacheReadPer1MTokens: 0.07,
   },
   "mistral-large-4-0": {
-    inputPer1MTokens: 1.36,
-    outputPer1MTokens: 4.18,
-    cacheReadPer1MTokens: 0.14,
+    inputPer1MTokens: 0.7,
+    outputPer1MTokens: 2.1,
+    cacheReadPer1MTokens: 0.07,
   },
-  // Mistral Large (Large 3 = 2512)
+  // Mistral Large (Large 3 = 2512). Deprecated 2026-10-31, retires 2027-04-30
+  // (alternative: Large 4) per https://docs.mistral.ai/getting-started/models/models_overview
   "mistral-large-latest": {
     inputPer1MTokens: 0.5,
     outputPer1MTokens: 1.5,
@@ -238,6 +255,29 @@ export const mistralPricing: ProviderPricing = {
     inputPer1MTokens: 0,
     outputPer1MTokens: 0,
     transcriptionPerMinute: 0.006,
+  },
+  // Voxtral 3 family (Public Preview, 2026-10-20), verified 2026-11-10 at
+  // https://docs.mistral.ai/inference/pricing. Cached-input rates not modeled.
+  // Voxtral TTS 3: $13 per 1M characters
+  "voxtral-mini-tts-3-0": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    speechPer1MCharacters: 13,
+  },
+  "voxtral-mini-transcribe-3-0": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    transcriptionPerMinute: 0.0035,
+  },
+  "voxtral-small-transcribe-3-0": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    transcriptionPerMinute: 0.004,
+  },
+  "voxtral-mini-transcribe-realtime-3-0": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    transcriptionPerMinute: 0.008,
   },
   // Magistral (reasoning) — AI SDK uses date-stamped IDs (2506, 2507)
   "magistral-small-latest": {

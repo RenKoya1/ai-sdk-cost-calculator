@@ -267,7 +267,7 @@ describe("October 2026 model updates", () => {
   });
 
   it.each([
-    ["mistral-large-4", 0.1088, 0.0028, 0.00627, 0.00209, 0.11996],
+    ["mistral-large-4", 0.056, 0.0014, 0.00315, 0.00105, 0.0616],
     ["mistral-medium-3", 0.12, 0.003, 0.01125, 0.00375, 0.138],
     ["zai-glm-5-3-flash", 0.012, 0.0006, 0.00075, 0.00025, 0.0136],
   ] as const)("bills Mistral-hosted %s at its published rates", (

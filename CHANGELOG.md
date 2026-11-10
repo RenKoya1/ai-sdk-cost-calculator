@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Mistral Voxtral 3 (Public Preview): `voxtral-mini-tts-3-0` at $13/1M
+  characters, `voxtral-mini-transcribe-3-0` at $0.0035/minute,
+  `voxtral-small-transcribe-3-0` at $0.004/minute and
+  `voxtral-mini-transcribe-realtime-3-0` at $0.008/minute. Mistral-hosted
+  DeepSeek V4.1 Flash 1017 (`deepseek-v4-flash-1017`,
+  `deepseek-v4-1-flash-1017`) at $0.30 / $1.20 ($0.007 cache read).
 - Gemini Omni 1.2 Flash (`gemini-omni-1.2-flash`, GA 2026-11-05): $1.50
   input, $9 text output (incl. thinking) and $12 video output per 1M tokens,
   about $0.0695 per generated 720p second (5,792 tokens/second). Omni 1.1
@@ -127,6 +133,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Mistral Large 4 (`mistral-large-4`, `mistral-large-4-0`) drops from $1.36 /
+  $4.18 ($0.14 cache read) to $0.70 / $2.10 ($0.07) per 1M tokens, per the
+  pricing page on 2026-11-10. `mistral-large-latest` stays on Large 3, which
+  is deprecated as of 2026-10-31 and retires 2027-04-30.
 - `mistral-medium-3` is now an official alias of Medium 3.5 and bills $1.50 /
   $7.50 ($0.15 cache read) instead of the retired Medium 3 rates.
 - `deepseek-v4-pro` bills DeepSeek-V4-Pro-0813 rates again ($1.32 input /
