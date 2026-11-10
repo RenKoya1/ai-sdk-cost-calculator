@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Gated OpenAI specialist models: GPT-6 Cyber (`gpt-6-cyber`, $20 / $100,
+  $2 cache read / $25 cache write; >272K input bills $40 / $150 / $4) and
+  GPT-6 Rosalind (`gpt-6-rosalind`, $15 / $75, $1.50 / $18.75; >272K input
+  bills $30 / $112.50 / $3 / $37.50). Cache writes use the 30-minute TTL rate.
+  GPT-6 Astra for Law (`gpt-6-astra-law`) bills its promotional $10 / $50
+  ($1 cache read) through at least 2026-12-31. Verified 2026-11-10.
+- GPT Image 2.6 Sunburst / Flare (`gpt-image-2.6-sunburst`,
+  `gpt-image-2.6-flare`) at the GPT Image 2.5 token rates: $5 text input
+  ($1.25 cached), $8 image input ($2 cached), $30 image output per 1M tokens.
+- Claude Fable 5.2 (`claude-fable-5-2`) and Claude Mythos 5.2
+  (`claude-mythos-5-2`): $8 input / $40 output, $0.20 cache read / $10 cache
+  write (5m TTL) per 1M tokens, standard pricing across the 1M window, plus
+  $10/1k web searches. Fast mode ($16 / $80) is a request parameter and is not
+  modeled. Previously the IDs fell back to Claude Fable 5 / Mythos 5 rates.
 - Gemini 4 Argon (`gemini-4-argon`): $2 input / $10 output (incl. thinking),
   $0.10 cache read per 1M tokens across the full 1M window, plus $14/1k Search
   and Maps grounding. Intro pricing ends 2026-11-30; every rate doubles on

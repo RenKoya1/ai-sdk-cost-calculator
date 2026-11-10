@@ -1,6 +1,6 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://developers.openai.com/api/docs/pricing (2026-10-28)
+// Source: https://developers.openai.com/api/docs/pricing (2026-11-10)
 // The Responses API native web-search tool is $10/1k calls for supported
 // models, plus search-content tokens at the model's input-token rate.
 const nativeWebSearch = { webSearchPer1kRequests: 10 } as const;
@@ -134,6 +134,42 @@ export const openaiPricing: ProviderPricing = {
     longContextCacheReadPer1MTokens: 0.04,
     longContextCacheWritePer1MTokens: 0.5,
     ...nativeWebSearch,
+  },
+  // GPT-6 Cyber — approval-gated security model. Cache write is the 30-minute
+  // rate (12-hour is $50). Long-context cache-write rate is not published, so
+  // it is omitted. Web search is not priced (no per-model tool listing).
+  // https://developers.openai.com/api/docs/models/gpt-6-cyber (2026-11-10)
+  "gpt-6-cyber": {
+    inputPer1MTokens: 20,
+    outputPer1MTokens: 100,
+    cacheReadPer1MTokens: 2,
+    cacheWritePer1MTokens: 25,
+    longContextThreshold: 272000,
+    longContextInputPer1MTokens: 40,
+    longContextOutputPer1MTokens: 150,
+    longContextCacheReadPer1MTokens: 4,
+  },
+  // GPT-6 Rosalind — trusted-access life-sciences model. Cache write is the
+  // 30-minute rate (12-hour is $37.50). Web search is not priced.
+  // https://developers.openai.com/api/docs/pricing (2026-11-10)
+  "gpt-6-rosalind": {
+    inputPer1MTokens: 15,
+    outputPer1MTokens: 75,
+    cacheReadPer1MTokens: 1.5,
+    cacheWritePer1MTokens: 18.75,
+    longContextThreshold: 272000,
+    longContextInputPer1MTokens: 30,
+    longContextOutputPer1MTokens: 112.5,
+    longContextCacheReadPer1MTokens: 3,
+    longContextCacheWritePer1MTokens: 37.5,
+  },
+  // GPT-6 Astra for Law — promotional pricing through at least 2026-12-31.
+  // Cache-write and long-context rates are not published. Web search is not priced.
+  // https://developers.openai.com/api/docs/pricing (2026-11-10)
+  "gpt-6-astra-law": {
+    inputPer1MTokens: 10,
+    outputPer1MTokens: 50,
+    cacheReadPer1MTokens: 1,
   },
   // GPT-5.6 Cyber — approval-gated offensive/defensive security (2026-08-07)
   "gpt-5.6-cyber": {
@@ -658,6 +694,25 @@ export const openaiPricing: ProviderPricing = {
     imageOutputOnly: true,
   },
   "gpt-image-2.5-flare": {
+    inputPer1MTokens: 5,
+    outputPer1MTokens: 0,
+    cacheReadPer1MTokens: 1.25,
+    imageInputPer1MTokens: 8,
+    imageCacheReadPer1MTokens: 2,
+    imageOutputPer1MTokens: 30,
+    imageOutputOnly: true,
+  },
+  // GPT Image 2.6 — same token rates as 2.5 (https://developers.openai.com/api/docs/pricing, 2026-11-10).
+  "gpt-image-2.6-sunburst": {
+    inputPer1MTokens: 5,
+    outputPer1MTokens: 0,
+    cacheReadPer1MTokens: 1.25,
+    imageInputPer1MTokens: 8,
+    imageCacheReadPer1MTokens: 2,
+    imageOutputPer1MTokens: 30,
+    imageOutputOnly: true,
+  },
+  "gpt-image-2.6-flare": {
     inputPer1MTokens: 5,
     outputPer1MTokens: 0,
     cacheReadPer1MTokens: 1.25,

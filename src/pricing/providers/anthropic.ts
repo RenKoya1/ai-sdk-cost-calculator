@@ -1,7 +1,7 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://platform.claude.com/docs/en/about-claude/pricing (2026-10-28)
-// Long context: Fable 5.1/5, Mythos 5.1/5, Opus 5.5/5, Opus 4.8/4.7/4.6, Sonnet 5.5/5, and
+// Source: https://platform.claude.com/docs/en/about-claude/pricing (2026-11-10)
+// Long context: Fable 5.2/5.1/5, Mythos 5.2/5.1/5, Opus 5.5/5, Opus 4.8/4.7/4.6, Sonnet 5.5/5, and
 // Sonnet 4.6 include the full 1M context window at standard pricing (no >200K
 // premium). Sonnet 4.5 keeps the legacy 1M-context beta premium above 200K.
 // Haiku 5.5 is priced by prompt length: prompts over 100K tokens pay 5x.
@@ -10,6 +10,25 @@ import type { ProviderPricing } from "../types";
 const nativeWebSearch = { webSearchPer1kRequests: 10 } as const;
 
 export const anthropicPricing: ProviderPricing = {
+  // Claude Fable 5.2 — 1M context (no long-context premium). Cache hits are
+  // 0.025x base input ($0.20/1M); cache writes are the 5-minute rate. Fast mode
+  // ($16/$80) is a request parameter, not modeled here. Without this entry,
+  // suffix normalization would fall back to claude-fable-5 rates.
+  "claude-fable-5-2": {
+    inputPer1MTokens: 8,
+    outputPer1MTokens: 40,
+    cacheReadPer1MTokens: 0.2,
+    cacheWritePer1MTokens: 10,
+    ...nativeWebSearch,
+  },
+  // Claude Mythos 5.2 — same pricing as Fable 5.2 (limited availability)
+  "claude-mythos-5-2": {
+    inputPer1MTokens: 8,
+    outputPer1MTokens: 40,
+    cacheReadPer1MTokens: 0.2,
+    cacheWritePer1MTokens: 10,
+    ...nativeWebSearch,
+  },
   // Claude Fable 5.1 — most capable model, 1M context (no long-context premium).
   // Cache hits are 0.025x base input ($0.25/1M) instead of the usual 0.1x.
   "claude-fable-5-1": {

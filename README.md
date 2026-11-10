@@ -933,11 +933,13 @@ const cost2 = calculateCost({
   >272K uses $4/$15, $0.20 cached input, $5 cache write per 1M tokens)
 - GPT-6.1 Terra ($1/$5 input/output, $0.05 cached input, $1.25 cache write;
   >272K uses $2/$7.50, $0.10 cached input, $2.50 cache write per 1M tokens)
+- GPT-6 Cyber and GPT-6 Rosalind (trusted access, >272K long context
+  pricing) and GPT-6 Astra for Law (promotional pricing through 2026-12-31)
 - GPT-5.5 Cyber and GPT-Rosalind Research / Discovery (trusted access)
 - GPT-Live 1 (session duration billing)
 - GPT-5.6 Sol, Terra, Luna, Cyber; `gpt-5.6` and Daybreak aliases
 - GPT-5.5, GPT-5.4, GPT-5.2, GPT-5.1, GPT-5 and their registered variants
-- GPT Image 2.5 Sunburst / Flare, GPT Image 2 / 1.5 / 1 / 1 Mini, ChatGPT Image
+- GPT Image 2.6 / 2.5 Sunburst / Flare, GPT Image 2 / 1.5 / 1 / 1 Mini, ChatGPT Image
 - GPT-4o, GPT-4o-mini
 - GPT-4.1, GPT-4.1-mini, GPT-4.1-nano
 - GPT-4 Turbo, GPT-4, GPT-4-32k
@@ -948,6 +950,8 @@ const cost2 = calculateCost({
 
 ### Anthropic
 
+- Claude Fable 5.2 / Mythos 5.2 ($8/$40 input/output, $0.20 cache read,
+  $10 cache write; full 1M context at standard rates)
 - Claude Fable 5.1 / 5, Mythos 5.1 / 5 (Fable 5.1 and Mythos 5.1 use the
   0.025x cache-hit rate)
 - Claude Opus 5.5 (0.05x cache-hit rate), Opus 5, Opus 4.8, Sonnet 5
