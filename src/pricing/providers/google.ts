@@ -105,6 +105,8 @@ export const googlePricing: ProviderPricing = {
   },
   // Gemini 3.7 Flash - previous Flash flagship (agentic + multimodal reasoning)
   // Same intro schedule as 3.8 Flash: $0.75/$3.75 through 2026-12-31, doubles 2027-01-01
+  // Deprecated 2026-10-08 in favor of gemini-3.8-flash; no longer on the
+  // pricing page (2026-11-13), so these are the last listed rates.
   "gemini-3.7-flash": {
     inputPer1MTokens: 0.75,
     outputPer1MTokens: 3.75,
