@@ -25,6 +25,54 @@ describe("November 2026 Google/xAI model updates", () => {
     });
   });
 
+  it.each([
+    "gemini-4-carbon",
+    "gemini-4-hydrogen",
+    "gemini-decision-1",
+    "gemini-2.5-flash-preview-tts",
+    "gemini-2.5-flash-preview-tts-batch",
+    "gemini-2.5-pro-preview-tts",
+    "gemini-2.5-pro-preview-tts-batch",
+  ])("registers %s explicitly", (modelId) => {
+    expect(getModelPricing("google", modelId)).toBeDefined();
+    expect(getAllSupportedModels()).toContainEqual({ provider: "google", modelId });
+  });
+
+  const textUsage: LanguageModelUsage = {
+    inputTokens: 100_000, outputTokens: 2000, totalTokens: 102_000,
+    inputTokenDetails: { noCacheTokens: 80_000, cacheReadTokens: 20_000, cacheWriteTokens: 0 },
+    outputTokenDetails: { textTokens: 1500, reasoningTokens: 500 },
+  };
+
+  it("bills Gemini 4 Carbon at its intro rate with grounding", () => {
+    // input 80k*2/1M = 0.16; cache 20k*0.1/1M = 0.002; text 1500*10/1M = 0.015;
+    // reasoning 500*10/1M = 0.005; 2 searches * 14/1k = 0.028
+    expect(calculateCost({ model: "gemini-4-carbon", usage: textUsage, webSearchRequests: 2 })).toMatchObject({
+      inputCost: 0.16, cacheReadCost: 0.002, outputCost: 0.015, reasoningCost: 0.005,
+      webSearchCost: 0.028, totalCost: 0.21,
+    });
+  });
+
+  it("bills Gemini 4 Hydrogen at $1.50 / $7.50", () => {
+    // input 80k*1.5/1M = 0.12; cache 20k*0.075/1M = 0.0015; text 1500*7.5/1M = 0.01125;
+    // reasoning 500*7.5/1M = 0.00375
+    expect(calculateCost({ model: "gemini-4-hydrogen", usage: textUsage })).toMatchObject({
+      inputCost: 0.12, cacheReadCost: 0.0015, outputCost: 0.01125, reasoningCost: 0.00375,
+      totalCost: 0.1365,
+    });
+  });
+
+  it("bills Gemini Decision 1 on input only", () => {
+    const decisionUsage: LanguageModelUsage = {
+      inputTokens: 50_000, outputTokens: 0, totalTokens: 50_000,
+      inputTokenDetails: { noCacheTokens: 50_000, cacheReadTokens: 0, cacheWriteTokens: 0 },
+      outputTokenDetails: { textTokens: 0, reasoningTokens: 0 },
+    };
+    expect(calculateCost({ model: "gemini-decision-1", usage: decisionUsage })).toMatchObject({
+      inputCost: 0.005, outputCost: 0, totalCost: 0.005,
+    });
+  });
+
   it("bills per-second video for 1.2 and keeps 1.1 rates", () => {
     expect(calculateVideoCost({ model: "gemini-omni-1.2-flash", seconds: 10 }).totalCost).toBe(0.69504);
     expect(calculateVideoCost({ model: "gemini-omni-1.1-flash", seconds: 10 }).totalCost).toBe(1.0136);

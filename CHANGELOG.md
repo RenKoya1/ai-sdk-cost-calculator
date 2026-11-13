@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Gemini 4 Carbon (`gemini-4-carbon`, GA 2026-11-10): $2 input / $10 output
+  (incl. thinking), $0.10 cache read per 1M tokens, plus $14/1k Search and
+  Maps grounding. Intro pricing ends 2026-11-30; every rate doubles on
+  2026-12-01, as with Argon. Gemini 4 Hydrogen (`gemini-4-hydrogen`, GA
+  2026-11-12): $1.50 / $7.50, $0.075 cache read, same grounding; no
+  scheduled change. Both use implicit caching only, so no storage rate.
+- Gemini Decision 1 (`gemini-decision-1`, Decisions API): $0.10/1M input for
+  every modality, zero output tokens, no caching or batch.
+- `gemini-2.5-flash-preview-tts` and `gemini-2.5-pro-preview-tts` (plus
+  `-batch` keys), the API IDs on the pricing page, at the existing 2.5 TTS
+  rates. Previously these IDs had no pricing.
+- Notes only: `gemini-2.5-pro` and `gemini-2.5-flash` route to
+  `gemini-3.8-flash` and `gemini-3.5-flash-lite` on 2026-12-01 and keep their
+  rates until then; `gemini-2.5-flash-image` shuts down 2027-03-15. Lyria 3.5
+  ($0.08/song) is still outside the per-token model and is not priced.
 - OpenRouter: `anthropic/claude-fable-5.2`, `openai/gpt-6.1-terra` and
   `openai/gpt-6.1-terra-pro` (including the >=272K long-context tier),
   `moonshotai/kimi-k3.1-pro`, `google/gemini-omni-1.1-flash` /

@@ -1,6 +1,6 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://ai.google.dev/gemini-api/docs/pricing (2026-11-10)
+// Source: https://aistudio.google.com/docs/pricing (2026-11-13)
 // Grounding with Google Search:
 //   - Gemini 3 family: 5,000 queries/month free (shared across Gemini 3), then $14/1k
 //   - Gemini 2.5 family: 1,500 RPD free, then $35/1k
@@ -56,6 +56,38 @@ export const googlePricing: ProviderPricing = {
     reasoningPer1MTokens: 10,
     webSearchPer1kRequests: 14,
     googleMapsPer1kRequests: 14,
+  },
+  // Gemini 4 Carbon - GA 2026-11-10, paid tier only. Verified 2026-11-13:
+  // https://aistudio.google.com/docs/pricing , changelog. Same schedule as
+  // Argon: intro pricing through 2026-11-30; rates double on 2026-12-01:
+  // input $2 -> $4, output (incl. thinking) $10 -> $20, cache read
+  // $0.10 -> $0.20. Implicit caching only, so there is no storage rate.
+  "gemini-4-carbon": {
+    inputPer1MTokens: 2,
+    outputPer1MTokens: 10,
+    cacheReadPer1MTokens: 0.1,
+    reasoningPer1MTokens: 10,
+    webSearchPer1kRequests: 14,
+    googleMapsPer1kRequests: 14,
+  },
+  // Gemini 4 Hydrogen - GA 2026-11-12, paid tier only. Verified 2026-11-13.
+  // No scheduled price change. Implicit caching only (no storage rate).
+  // Grounding: $14/1k Search and Maps (5k free/month shared across Gemini 3+).
+  "gemini-4-hydrogen": {
+    inputPer1MTokens: 1.5,
+    outputPer1MTokens: 7.5,
+    cacheReadPer1MTokens: 0.075,
+    reasoningPer1MTokens: 7.5,
+    webSearchPer1kRequests: 14,
+    googleMapsPer1kRequests: 14,
+  },
+  // Gemini Decision 1 (Decisions API, released 2026-11-11). Shared input is
+  // billed once per request at $0.10/1M for every modality (text, image,
+  // video, audio, PDF); questions add input tokens and there are zero output
+  // tokens. No caching or Batch API.
+  "gemini-decision-1": {
+    inputPer1MTokens: 0.1,
+    outputPer1MTokens: 0,
   },
   // Gemini 3.8 Flash - newest Flash flagship (long-horizon SWE + autonomous agents)
   // Intro pricing through 2026-12-31; rates double on 2027-01-01:
@@ -366,6 +398,8 @@ export const googlePricing: ProviderPricing = {
     imageOutputDefaultSize: "1K",
   },
   // Gemini 2.5 Pro - with long context pricing (grounding: $35/1k, maps: $25/1k)
+  // Deprecated 2026-11-02: requests route to gemini-3.8-flash (billed at its
+  // rates) on 2026-12-01; these rates stay until then.
   // Output price includes thinking tokens. Cache storage: $4.50/1M tokens/hour
   "gemini-2.5-pro": {
     inputPer1MTokens: 1.25,
@@ -396,6 +430,8 @@ export const googlePricing: ProviderPricing = {
     googleMapsPer1kRequests: 25,
   },
   // Gemini 2.5 Flash (grounding: $35/1k, maps: $25/1k)
+  // Deprecated 2026-11-02: requests route to gemini-3.5-flash-lite (billed at
+  // its rates) on 2026-12-01; these rates stay until then.
   // Audio input: $1/1M, Cache audio: $0.10/1M, Storage: $1/1M/hour
   "gemini-2.5-flash": {
     inputPer1MTokens: 0.3,
@@ -572,6 +608,7 @@ export const googlePricing: ProviderPricing = {
     },
   },
   // Gemini 2.5 Flash Image - Native image generation
+  // Deprecated; shutdown 2027-03-15 (migrate to gemini-3.1-flash-lite-image).
   // Output: $30/1M tokens. 1K (1024x1024) = 1290 tokens = $0.039 per image
   "gemini-2.5-flash-image": {
     inputPer1MTokens: 0.3, // Text/image input
@@ -626,12 +663,30 @@ export const googlePricing: ProviderPricing = {
     inputPer1MTokens: 0.25, // Batch pricing
     outputPer1MTokens: 5, // Batch pricing
   },
+  // API model ID listed on the pricing page; same rates as gemini-2.5-flash-tts.
+  "gemini-2.5-flash-preview-tts": {
+    inputPer1MTokens: 0.5,
+    outputPer1MTokens: 10,
+  },
+  "gemini-2.5-flash-preview-tts-batch": {
+    inputPer1MTokens: 0.25,
+    outputPer1MTokens: 5,
+  },
   // Gemini 2.5 Pro TTS - Text-to-Speech (higher quality)
   "gemini-2.5-pro-tts": {
     inputPer1MTokens: 1,
     outputPer1MTokens: 20,
   },
   "gemini-2.5-pro-tts-batch": {
+    inputPer1MTokens: 0.5,
+    outputPer1MTokens: 10,
+  },
+  // API model ID listed on the pricing page; same rates as gemini-2.5-pro-tts.
+  "gemini-2.5-pro-preview-tts": {
+    inputPer1MTokens: 1,
+    outputPer1MTokens: 20,
+  },
+  "gemini-2.5-pro-preview-tts-batch": {
     inputPer1MTokens: 0.5,
     outputPer1MTokens: 10,
   },
@@ -820,7 +875,8 @@ export const googlePricing: ProviderPricing = {
     outputPer1MTokens: 0,
     videoGenerationPerSecond: 0.05,
   },
-  // TODO: Music generation (Lyria 3 — lyria-3-clip-preview $0.04/song 30s,
+  // TODO: Music generation (Lyria 3.5 — lyria-3.5 $0.08/song full, GA
+  // 2026-09-03; Lyria 3 — lyria-3-clip-preview $0.04/song 30s,
   // lyria-3-pro-preview $0.08/song full) needs a per-request music pricing
   // type; not yet a first-class AI SDK modality.
 };
