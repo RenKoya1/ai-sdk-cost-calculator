@@ -24,6 +24,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   International (Singapore) list price, one tier across the 1M context for
   thinking and non-thinking modes; $0.075 cache hit and $1.875 cache creation
   (5-minute). Global endpoints bill $1.413 / $4.24. Verified 2026-11-19.
+- OpenRouter: `google/gemini-4-neon`, `openai/gpt-6.2-astra` / `-astra-pro`
+  and `openai/gpt-6.2-sol` / `-sol-pro` (including the >=272K long-context
+  tier), `qwen/qwen4-max` ($1.425 / $4.275), `tencent/hy4-flash`,
+  `baidu/ernie-light-dt-1.0-intl` and `nex-agi/nex-n2.6`, plus the
+  previously missing `google/gemini-4-argon`, `-carbon` and `-hydrogen`
+  slugs, using rates from the OpenRouter models API on 2026-11-19.
 - Gemini 4 Carbon (`gemini-4-carbon`, GA 2026-11-10): $2 input / $10 output
   (incl. thinking), $0.10 cache read per 1M tokens, plus $14/1k Search and
   Maps grounding. Intro pricing ends 2026-11-30; every rate doubles on

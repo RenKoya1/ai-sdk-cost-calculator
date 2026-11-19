@@ -1,9 +1,120 @@
-// Source: https://openrouter.ai/api/v1/models (verified 2026-11-10)
+// Source: https://openrouter.ai/api/v1/models (verified 2026-11-19)
 // OpenRouter prices match upstream provider rates. Note: payment surcharges
 // (5% BYOK / 5.5% credit purchase) are not encoded — they apply at billing layer.
 import type { ProviderPricing } from "../types";
 
 export const openrouterPricing: ProviderPricing = {
+  // Verified 2026-11-19. GPT-6.2 slugs carry the same inclusive
+  // min_prompt_tokens: 272000 override as GPT-6.1 Terra. Gemini 4 slugs list
+  // input_cache_write as $1/12 per 1M (Neon, Hydrogen) or $0.1875 (Argon,
+  // Carbon); Argon and Carbon show intro rates, which double upstream on
+  // 2026-12-01.
+  "google/gemini-4-neon": {
+    inputPer1MTokens: 3,
+    outputPer1MTokens: 15,
+    cacheReadPer1MTokens: 0.15,
+    cacheWritePer1MTokens: 1 / 12,
+    reasoningPer1MTokens: 15,
+    webSearchPer1kRequests: 14,
+  },
+  "google/gemini-4-hydrogen": {
+    inputPer1MTokens: 1.5,
+    outputPer1MTokens: 7.5,
+    cacheReadPer1MTokens: 0.075,
+    cacheWritePer1MTokens: 1 / 12,
+    reasoningPer1MTokens: 7.5,
+    webSearchPer1kRequests: 14,
+  },
+  "google/gemini-4-carbon": {
+    inputPer1MTokens: 2,
+    outputPer1MTokens: 10,
+    cacheReadPer1MTokens: 0.1,
+    cacheWritePer1MTokens: 0.1875,
+    reasoningPer1MTokens: 10,
+    webSearchPer1kRequests: 14,
+  },
+  "google/gemini-4-argon": {
+    inputPer1MTokens: 2,
+    outputPer1MTokens: 10,
+    cacheReadPer1MTokens: 0.1,
+    cacheWritePer1MTokens: 0.1875,
+    reasoningPer1MTokens: 10,
+    webSearchPer1kRequests: 14,
+  },
+  "openai/gpt-6.2-astra": {
+    inputPer1MTokens: 8,
+    outputPer1MTokens: 40,
+    cacheReadPer1MTokens: 0.4,
+    cacheWritePer1MTokens: 10,
+    longContextThreshold: 272000,
+    longContextThresholdInclusive: true,
+    longContextInputPer1MTokens: 16,
+    longContextOutputPer1MTokens: 60,
+    longContextCacheReadPer1MTokens: 0.8,
+    longContextCacheWritePer1MTokens: 20,
+    webSearchPer1kRequests: 10,
+  },
+  "openai/gpt-6.2-astra-pro": {
+    inputPer1MTokens: 8,
+    outputPer1MTokens: 40,
+    cacheReadPer1MTokens: 0.4,
+    cacheWritePer1MTokens: 10,
+    longContextThreshold: 272000,
+    longContextThresholdInclusive: true,
+    longContextInputPer1MTokens: 16,
+    longContextOutputPer1MTokens: 60,
+    longContextCacheReadPer1MTokens: 0.8,
+    longContextCacheWritePer1MTokens: 20,
+    webSearchPer1kRequests: 10,
+  },
+  "openai/gpt-6.2-sol": {
+    inputPer1MTokens: 2,
+    outputPer1MTokens: 10,
+    cacheReadPer1MTokens: 0.1,
+    cacheWritePer1MTokens: 2.5,
+    longContextThreshold: 272000,
+    longContextThresholdInclusive: true,
+    longContextInputPer1MTokens: 4,
+    longContextOutputPer1MTokens: 15,
+    longContextCacheReadPer1MTokens: 0.2,
+    longContextCacheWritePer1MTokens: 5,
+    webSearchPer1kRequests: 10,
+  },
+  "openai/gpt-6.2-sol-pro": {
+    inputPer1MTokens: 2,
+    outputPer1MTokens: 10,
+    cacheReadPer1MTokens: 0.1,
+    cacheWritePer1MTokens: 2.5,
+    longContextThreshold: 272000,
+    longContextThresholdInclusive: true,
+    longContextInputPer1MTokens: 4,
+    longContextOutputPer1MTokens: 15,
+    longContextCacheReadPer1MTokens: 0.2,
+    longContextCacheWritePer1MTokens: 5,
+    webSearchPer1kRequests: 10,
+  },
+  // OpenRouter lists Qwen4 Max 5% below the Model Studio Singapore list price.
+  "qwen/qwen4-max": {
+    inputPer1MTokens: 1.425,
+    outputPer1MTokens: 4.275,
+    cacheReadPer1MTokens: 0.07125,
+    cacheWritePer1MTokens: 1.78125,
+  },
+  "tencent/hy4-flash": {
+    inputPer1MTokens: 0.035,
+    outputPer1MTokens: 0.1405,
+    cacheReadPer1MTokens: 0.0015,
+  },
+  "baidu/ernie-light-dt-1.0-intl": {
+    inputPer1MTokens: 1.13,
+    outputPer1MTokens: 3.94,
+    cacheReadPer1MTokens: 0.113,
+  },
+  "nex-agi/nex-n2.6": {
+    inputPer1MTokens: 0.12,
+    outputPer1MTokens: 0.4,
+    cacheReadPer1MTokens: 0.024,
+  },
   // GPT-6.1 Terra slugs carry OpenRouter's min_prompt_tokens: 272000 override
   // (2x input/cache, 1.5x output), so the long-context tier is inclusive.
   "anthropic/claude-fable-5.2": {
