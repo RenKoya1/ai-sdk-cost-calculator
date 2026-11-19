@@ -93,7 +93,7 @@ describe("native web-search pricing", () => {
       ([, pricing]) => pricing.webSearchPer1kRequests !== undefined,
     );
 
-    expect(searchableModels).toHaveLength(45);
+    expect(searchableModels).toHaveLength(47);
     for (const [model, pricing] of searchableModels) {
       const expectedRate = model.endsWith("search-preview") ? 25 : 10;
       expect(pricing.webSearchPer1kRequests, model).toBe(expectedRate);

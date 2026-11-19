@@ -16,6 +16,9 @@ describe("November 2026 Anthropic/OpenAI model updates", () => {
     ["openai", "gpt-6-cyber"],
     ["openai", "gpt-6-rosalind"],
     ["openai", "gpt-6-astra-law"],
+    ["openai", "gpt-6.2-astra"],
+    ["openai", "gpt-6.2-sol"],
+    ["openai", "gpt-6.2-astra-law"],
     ["openai", "gpt-image-2.6-sunburst"],
     ["openai", "gpt-image-2.6-flare"],
   ])("registers %s/%s without relying on suffix normalization", (provider, modelId) => {
@@ -58,6 +61,9 @@ describe("November 2026 Anthropic/OpenAI model updates", () => {
     ["gpt-6-cyber", 1.6, 0.04, 0.15, 0.05, 1.84],
     ["gpt-6-rosalind", 1.2, 0.03, 0.1125, 0.0375, 1.38],
     ["gpt-6-astra-law", 0.8, 0.02, 0.075, 0.025, 0.92],
+    ["gpt-6.2-astra", 0.64, 0.008, 0.06, 0.02, 0.728],
+    ["gpt-6.2-sol", 0.16, 0.002, 0.015, 0.005, 0.182],
+    ["gpt-6.2-astra-law", 0.64, 0.008, 0.06, 0.02, 0.728],
   ] as const)("bills %s at its published rates", (
     model, inputCost, cacheReadCost, outputCost, reasoningCost, totalCost,
   ) => {
@@ -73,6 +79,18 @@ describe("November 2026 Anthropic/OpenAI model updates", () => {
     } })).toMatchObject({
       isLongContext: true, inputCost: 11.6, cacheReadCost: 0.04,
       outputCost: 0.225, reasoningCost: 0.075, totalCost: 11.94,
+    });
+  });
+
+  it.each(["gpt-6.2-astra", "gpt-6.2-astra-law"])("bills %s over 272K at long-context rates", (model) => {
+    // input 290k*16/1M = 4.64; cache 10k*0.8/1M = 0.008; text 1500*60/1M = 0.09;
+    // reasoning 500*60/1M = 0.03
+    expect(calculateCost({ model, usage: {
+      ...usage, inputTokens: 300_000, totalTokens: 302_000,
+      inputTokenDetails: { noCacheTokens: 290_000, cacheReadTokens: 10_000, cacheWriteTokens: 0 },
+    } })).toMatchObject({
+      isLongContext: true, inputCost: 4.64, cacheReadCost: 0.008,
+      outputCost: 0.09, reasoningCost: 0.03, totalCost: 4.768,
     });
   });
 });

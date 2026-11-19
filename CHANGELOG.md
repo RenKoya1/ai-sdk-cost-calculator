@@ -13,6 +13,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (incl. thinking), $0.15 cache read per 1M tokens across the 1M window, plus
   $14/1k Search and Maps grounding. Implicit caching only, so no storage
   rate; no scheduled price change. Verified 2026-11-19.
+- GPT-6.2 Astra (`gpt-6.2-astra`): $8 / $40, $0.40 cache read / $10 cache
+  write per 1M tokens; >272K input bills $16 / $60 / $0.80 / $20 on the full
+  request. GPT-6.2 Sol (`gpt-6.2-sol`) keeps GPT-6.1 Sol's $2 / $10, $0.10 /
+  $2.50 (>272K: $4 / $15 / $0.20 / $5). Both support the $10/1k Responses API
+  web search. GPT-6.2 Astra for Law (`gpt-6.2-astra-law`) bills Astra's rates
+  as promotional pricing through at least 2026-12-31; web search is not
+  priced. Cache writes use the 30-minute TTL rate. Verified 2026-11-19.
 - Gemini 4 Carbon (`gemini-4-carbon`, GA 2026-11-10): $2 input / $10 output
   (incl. thinking), $0.10 cache read per 1M tokens, plus $14/1k Search and
   Maps grounding. Intro pricing ends 2026-11-30; every rate doubles on

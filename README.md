@@ -217,7 +217,7 @@ reported in `usage` continue to use the model's normal token rates.
 
 | Provider / verified model family | One Web search | Other native search | Notes |
 | --- | ---: | ---: | --- |
-| OpenAI GPT-6 Astra/Sol/Luna, GPT-6.1 Sol, GPT-5.6/5.5/5.4/5, GPT-4o/4.1, supported o-series | $0.010 | — | Search-content tokens billed at model rates |
+| OpenAI GPT-6.2 Astra/Sol, GPT-6 Astra/Sol/Luna, GPT-6.1 Sol, GPT-5.6/5.5/5.4/5, GPT-4o/4.1, supported o-series | $0.010 | — | Search-content tokens billed at model rates |
 | Anthropic Claude (all models in the native table) | $0.010 | — | Search-content tokens billed at model rates |
 | Google Gemini 3.x and Robotics ER | $0.014 | Maps $0.014 | Includes Gemini 3.5 Flash-Lite |
 | Google Gemini 2.5 | $0.035 | Maps $0.025 | Provider free allowance is not subtracted |
@@ -928,6 +928,11 @@ const cost2 = calculateCost({
 
 ### OpenAI
 
+- GPT-6.2 Astra ($8/$40 input/output, $0.40 cached input, $10 cache write;
+  >272K uses $16/$60, $0.80 cached input, $20 cache write per 1M tokens) and
+  GPT-6.2 Sol (GPT-6.1 Sol's rates)
+- GPT-6.2 Astra for Law (GPT-6.2 Astra's rates; promotional pricing through
+  2026-12-31)
 - GPT-6 Astra, Sol, Luna (including cache reads/writes and >272K long context pricing)
 - GPT-6.1 Sol ($2/$10 input/output, $0.10 cached input, $2.50 cache write;
   >272K uses $4/$15, $0.20 cached input, $5 cache write per 1M tokens)
@@ -1095,6 +1100,8 @@ Some models have tiered pricing based on input token count:
 
 | Model             | Threshold | Standard    | Long Context |
 | ----------------- | --------- | ----------- | ------------ |
+| GPT-6.2 Astra     | 272K      | $8/$40      | $16/$60      |
+| GPT-6.2 Sol       | 272K      | $2/$10      | $4/$15       |
 | GPT-6 Astra       | 272K      | $10/$50     | $20/$75      |
 | GPT-6 Sol         | 272K      | $2/$10      | $4/$15       |
 | GPT-6.1 Sol       | 272K      | $2/$10      | $4/$15       |
