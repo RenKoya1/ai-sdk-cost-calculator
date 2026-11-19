@@ -93,4 +93,16 @@ describe("November 2026 Anthropic/OpenAI model updates", () => {
       outputCost: 0.09, reasoningCost: 0.03, totalCost: 4.768,
     });
   });
+
+  it("bills GPT-6 Astra for Law over 272K at its published long-context rates", () => {
+    // input 290k*20/1M = 5.8; cache 10k*2/1M = 0.02; text 1500*75/1M = 0.1125;
+    // reasoning 500*75/1M = 0.0375
+    expect(calculateCost({ model: "gpt-6-astra-law", usage: {
+      ...usage, inputTokens: 300_000, totalTokens: 302_000,
+      inputTokenDetails: { noCacheTokens: 290_000, cacheReadTokens: 10_000, cacheWriteTokens: 0 },
+    } })).toMatchObject({
+      isLongContext: true, inputCost: 5.8, cacheReadCost: 0.02,
+      outputCost: 0.1125, reasoningCost: 0.0375, totalCost: 5.97,
+    });
+  });
 });

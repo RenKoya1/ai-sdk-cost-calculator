@@ -195,12 +195,18 @@ export const openaiPricing: ProviderPricing = {
     longContextCacheWritePer1MTokens: 37.5,
   },
   // GPT-6 Astra for Law — promotional pricing through at least 2026-12-31.
-  // Cache-write and long-context rates are not published. Web search is not priced.
-  // https://developers.openai.com/api/docs/pricing (2026-11-10)
+  // Cache-write rates are not published. Long-context rates ($20 / $75 / $2)
+  // are now listed; the row gives no threshold, so it uses GPT-6 Astra's
+  // >272K whole-request rule. Web search is not priced.
+  // https://developers.openai.com/api/docs/pricing (2026-11-19)
   "gpt-6-astra-law": {
     inputPer1MTokens: 10,
     outputPer1MTokens: 50,
     cacheReadPer1MTokens: 1,
+    longContextThreshold: 272000,
+    longContextInputPer1MTokens: 20,
+    longContextOutputPer1MTokens: 75,
+    longContextCacheReadPer1MTokens: 2,
   },
   // GPT-6.2 Astra for Law — promotional pricing through at least 2026-12-31,
   // at GPT-6.2 Astra's rates. Cache write is the 30-minute rate (12-hour is
