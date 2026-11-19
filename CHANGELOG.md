@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   web search. GPT-6.2 Astra for Law (`gpt-6.2-astra-law`) bills Astra's rates
   as promotional pricing through at least 2026-12-31; web search is not
   priced. Cache writes use the 30-minute TTL rate. Verified 2026-11-19.
+- Qwen4 Max (`qwen4-max`): $1.50 input / $4.50 output per 1M tokens at the
+  International (Singapore) list price, one tier across the 1M context for
+  thinking and non-thinking modes; $0.075 cache hit and $1.875 cache creation
+  (5-minute). Global endpoints bill $1.413 / $4.24. Verified 2026-11-19.
 - Gemini 4 Carbon (`gemini-4-carbon`, GA 2026-11-10): $2 input / $10 output
   (incl. thinking), $0.10 cache read per 1M tokens, plus $14/1k Search and
   Maps grounding. Intro pricing ends 2026-11-30; every rate doubles on

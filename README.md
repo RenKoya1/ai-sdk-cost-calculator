@@ -1025,6 +1025,7 @@ Monday-Friday). Off-peak requests are billed at 50% of these rates.
 
 ### Qwen, GLM, and other providers
 
+- Qwen4 Max (`qwen4-max`, $1.50/$4.50, $0.075 cache read, $1.875 cache write)
 - Qwen3.8 Max / Flash (including `qwen3.8-max-0902`), Qwen3.7 Max / Plus,
   Qwen3.6 Plus / Flash, and the Qwen3 family
 - Qwen3.8 2.4T-A95B / 27B, Omni Flash / Omni Flash Realtime

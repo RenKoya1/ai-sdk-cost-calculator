@@ -14,6 +14,7 @@ describe("November 2026 CN provider updates", () => {
     ["glm", "glm-5.3-flashx-legal"],
     ["qwen", "qwen3.6-plus"],
     ["qwen", "qwen3.6-flash"],
+    ["qwen", "qwen4-max"],
     ["deepseek", "deepseek-flash"],
   ])("registers %s/%s", (provider, id) => {
     expect(getModelPricing(provider, id)).toBeDefined();
@@ -38,5 +39,14 @@ describe("November 2026 CN provider updates", () => {
   it("keeps deepseek-flash rates", () => {
     const r = calculateCost({ model: "deepseek-flash", usage: usage(1_000_000, 100_000) });
     expect(r.totalCost).toBeCloseTo(0.42, 8); // 0.30 + 0.12
+  });
+
+  it("prices qwen4-max with cache reads and writes", () => {
+    const r = calculateCost({ model: "qwen4-max", usage: {
+      ...usage(100_000, 10_000, 20_000),
+      inputTokenDetails: { noCacheTokens: 70_000, cacheReadTokens: 20_000, cacheWriteTokens: 10_000 },
+    } });
+    // 70k*1.5 + 20k*0.075 + 10k*1.875 + 10k*4.5 per 1M = 0.105 + 0.0015 + 0.01875 + 0.045
+    expect(r.totalCost).toBeCloseTo(0.17025, 8);
   });
 });

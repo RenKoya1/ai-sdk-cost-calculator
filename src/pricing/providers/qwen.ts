@@ -70,6 +70,16 @@ export const qwenPricing: ProviderPricing = {
     inputPer1MTokens: 0,
     outputPer1MTokens: 0,
   },
+  // Qwen4 Max — new flagship, verified 2026-11-19. One tier up to the 1M
+  // context, same rate for thinking and non-thinking. Explicit and implicit
+  // cache hits are 5% of input; cache creation is the 5-minute rate (1-hour
+  // is $3). Global endpoints bill $1.413 / $4.24; use customPricing there.
+  "qwen4-max": {
+    inputPer1MTokens: 1.5,
+    outputPer1MTokens: 4.5,
+    cacheReadPer1MTokens: 0.075,
+    cacheWritePer1MTokens: 1.875,
+  },
   // Official September snapshot; verified against Model Studio pricing 2026-09-22.
   "qwen3.8-max-0902": {
     inputPer1MTokens: 2,
