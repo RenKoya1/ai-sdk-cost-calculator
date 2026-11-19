@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Gemini 4 Neon (`gemini-4-neon`, GA 2026-11-18): $3 input / $15 output
+  (incl. thinking), $0.15 cache read per 1M tokens across the 1M window, plus
+  $14/1k Search and Maps grounding. Implicit caching only, so no storage
+  rate; no scheduled price change. Verified 2026-11-19.
 - Gemini 4 Carbon (`gemini-4-carbon`, GA 2026-11-10): $2 input / $10 output
   (incl. thinking), $0.10 cache read per 1M tokens, plus $14/1k Search and
   Maps grounding. Intro pricing ends 2026-11-30; every rate doubles on

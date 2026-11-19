@@ -26,6 +26,7 @@ describe("November 2026 Google/xAI model updates", () => {
   });
 
   it.each([
+    "gemini-4-neon",
     "gemini-4-carbon",
     "gemini-4-hydrogen",
     "gemini-decision-1",
@@ -59,6 +60,17 @@ describe("November 2026 Google/xAI model updates", () => {
     expect(calculateCost({ model: "gemini-4-hydrogen", usage: textUsage })).toMatchObject({
       inputCost: 0.12, cacheReadCost: 0.0015, outputCost: 0.01125, reasoningCost: 0.00375,
       totalCost: 0.1365,
+    });
+  });
+
+  it("bills Gemini 4 Neon at $3 / $15 with grounding", () => {
+    // input 80k*3/1M = 0.24; cache 20k*0.15/1M = 0.003; text 1500*15/1M = 0.0225;
+    // reasoning 500*15/1M = 0.0075; 1 search + 1 maps query * 14/1k = 0.028
+    expect(calculateCost({
+      model: "gemini-4-neon", usage: textUsage, webSearchRequests: 1, googleMapsRequests: 1,
+    })).toMatchObject({
+      inputCost: 0.24, cacheReadCost: 0.003, outputCost: 0.0225, reasoningCost: 0.0075,
+      webSearchCost: 0.014, googleMapsCost: 0.014, totalCost: 0.301,
     });
   });
 

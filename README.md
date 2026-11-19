@@ -967,6 +967,8 @@ const cost2 = calculateCost({
 
 ### Google Gemini
 
+- Gemini 4 Neon ($3/$15 input/output, $0.15 cache read; one rate across the
+  1M window)
 - Gemini 4 Carbon ($2/$10 and $0.10 cache read through 2026-11-30, doubling
   on 2026-12-01) and Gemini 4 Hydrogen ($1.50/$7.50, $0.075 cache read)
 - Gemini Decision 1 (`gemini-decision-1`, $0.10/1M input, no output tokens)

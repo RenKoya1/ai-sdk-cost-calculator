@@ -1,6 +1,6 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://aistudio.google.com/docs/pricing (2026-11-13)
+// Source: https://aistudio.google.com/docs/pricing (2026-11-19)
 // Grounding with Google Search:
 //   - Gemini 3 family: 5,000 queries/month free (shared across Gemini 3), then $14/1k
 //   - Gemini 2.5 family: 1,500 RPD free, then $35/1k
@@ -78,6 +78,20 @@ export const googlePricing: ProviderPricing = {
     outputPer1MTokens: 7.5,
     cacheReadPer1MTokens: 0.075,
     reasoningPer1MTokens: 7.5,
+    webSearchPer1kRequests: 14,
+    googleMapsPer1kRequests: 14,
+  },
+  // Gemini 4 Neon - GA 2026-11-18, paid tier only. Verified 2026-11-19:
+  // https://aistudio.google.com/docs/pricing , changelog. One rate across the
+  // full 1M window; no scheduled price change. Implicit caching only (no
+  // storage rate). Batch/Flex are half ($1.50 / $7.50 / $0.075) and Priority
+  // is $5.40 / $27 / $0.27; neither tier is modeled.
+  // Grounding: $14/1k Search and Maps (5k free/month shared across Gemini 3+).
+  "gemini-4-neon": {
+    inputPer1MTokens: 3,
+    outputPer1MTokens: 15,
+    cacheReadPer1MTokens: 0.15,
+    reasoningPer1MTokens: 15,
     webSearchPer1kRequests: 14,
     googleMapsPer1kRequests: 14,
   },
