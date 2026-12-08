@@ -224,6 +224,7 @@ reported in `usage` continue to use the model's normal token rates.
 | xAI searchable Grok models | $0.005 | X $0.005/post, $0.010/profile; file/collections $0.0025 | Includes Grok 4.7 |
 | Groq GPT-OSS 20B/120B | $0 | — | Browser Search is free during beta |
 | Moonshot Kimi K3.1 Pro/K3/K2.7/K2.6/K2.5 | $0.005 | — | Successful calls only |
+| Meta Muse Wonder/Spark/Ember | $0.0025 | — | Model API `web_search` tool |
 | Perplexity Sonar defaults | $0.005 | Pro/Reasoning Pro $0.006 | Low-context default; higher tiers vary |
 
 OpenAI's legacy non-reasoning `*-search-preview` models use $0.025 per search.
@@ -425,6 +426,7 @@ Legacy / other providers — per image (flat by size):
 | **OpenAI** | DALL-E 2          | $0.02            | 1024x1024: $0.02, 512x512: $0.018, 256x256: $0.016 |
 | **Google** | Imagen 3          | $0.04            | 1024x1024: $0.04, 1536x1536: $0.08                |
 | **Google** | Imagen 3 Fast     | $0.02            | 1024x1024: $0.02, 1536x1536: $0.04                |
+| **Meta**   | Muse Image 1.0    | $0.01            | Flat for every size, generation or edit           |
 
 ### Auto-Detection for Image Generation
 
@@ -602,7 +604,8 @@ across many calls.
 **Models with pricing**: OpenAI `tts-1` / `tts-1-hd` / `gpt-4o-mini-tts`,
 `whisper-1` / `gpt-4o-transcribe` / `gpt-4o-mini-transcribe`, Groq
 `whisper-large-v3` / `whisper-large-v3-turbo`, Google Gemini TTS models,
-Qwen Audio 3.1 ASR Flash / Filetrans / Message / Streaming.
+Qwen Audio 3.1 ASR Flash / Filetrans / Message / Streaming, Meta
+`muse-voice-transcribe-1.0` ($0.18/hour, streaming or not).
 
 Gemini 3.8 Flash TTS and Flash-Lite TTS accept `textTokens` and `audioTokens`
 in `calculateSpeechCost()`. Standard prices are $0.50/1M text input and $9/$6
@@ -1053,6 +1056,27 @@ rates are console-only, so cached requests require `customPricing` for an exact
 cost; the default falls back to the full input rate. See
 [cache billing](https://www.alibabacloud.com/help/en/model-studio/context-cache).
 
+### Meta (Model API)
+
+Meta's first-party API at `https://api.meta.ai/v1` is OpenAI-compatible; there
+is no dedicated AI SDK provider package, so use an OpenAI-compatible provider
+with that base URL and pass the model ID unchanged. Every ID is versioned (no
+`muse-ember` / `muse-spark` aliases). Use provider key `meta` with
+`getModelPricing()`.
+
+| Model ID | Input /1M | Cached /1M | Output /1M | Notes |
+| --- | ---: | ---: | ---: | --- |
+| `muse-wonder-1.0` | $4.00 | $0.20 | $20.00 | Preview |
+| `muse-spark-1.3`, `-1.2`, `-1.1` | $1.25 | $0.15 | $4.25 | Standard mode |
+| `muse-spark-1.3-contributor`, `-1.2-contributor` | $0.10 | $0.002 | $0.20 | Meta may train on content |
+| `muse-ember-1.1` | $0.07 | $0.002 | $0.35 | Free until 2026-12-15; list price encoded |
+| `muse-ember-1.0` | $0.10 | $0.004 | $0.50 | >200K input (cached included): $0.30 / $0.012 / $1.50 on the whole request |
+
+Web search grounding adds $2.50 per 1,000 queries. `muse-image-1.0` is $0.01
+per image and `muse-voice-transcribe-1.0` is $0.18 per hour of audio. SAM 3.1
+(per image / video frame) is not priced. Verified 2026-12-09 against
+[Meta Model API pricing](https://dev.meta.ai/docs/pricing-rate-limits).
+
 ### Perplexity (10 models)
 
 - Sonar, Sonar Small
@@ -1177,6 +1201,7 @@ Pricing data is sourced from official provider documentation:
 - [xAI Grok API](https://docs.x.ai/docs/models)
 - [DeepSeek API Pricing](https://api-docs.deepseek.com/quick_start/pricing)
 - [Perplexity API Pricing](https://docs.perplexity.ai/getting-started/pricing)
+- [Meta Model API Pricing](https://dev.meta.ai/docs/pricing-rate-limits)
 
 **Note**: Prices may change. Please verify current pricing with official sources for production use.
 

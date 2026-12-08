@@ -17,6 +17,7 @@ export { openrouterPricing } from "./providers/openrouter";
 export { glmPricing } from "./providers/glm";
 export { qwenPricing } from "./providers/qwen";
 export { moonshotPricing } from "./providers/moonshot";
+export { metaPricing } from "./providers/meta";
 
 import { openaiPricing } from "./providers/openai";
 import { anthropicPricing } from "./providers/anthropic";
@@ -34,6 +35,7 @@ import { openrouterPricing } from "./providers/openrouter";
 import { glmPricing } from "./providers/glm";
 import { qwenPricing } from "./providers/qwen";
 import { moonshotPricing } from "./providers/moonshot";
+import { metaPricing } from "./providers/meta";
 import type { ModelPricing, ProviderPricing } from "./types";
 
 // Provider name to pricing map
@@ -60,6 +62,7 @@ export const allPricing: Record<string, ProviderPricing> = {
   alibaba: qwenPricing,
   moonshot: moonshotPricing,
   moonshotai: moonshotPricing,
+  meta: metaPricing,
 };
 
 // Combined flat pricing for all models. OpenRouter spread LAST so its
@@ -80,6 +83,7 @@ export const flatPricing: ProviderPricing = {
   ...glmPricing,
   ...qwenPricing,
   ...moonshotPricing,
+  ...metaPricing,
   ...openrouterPricing,
 };
 

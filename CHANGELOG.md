@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Meta Model API as a native provider (`meta`), verified 2026-12-09 against
+  dev.meta.ai: Muse Wonder (`muse-wonder-1.0`, preview) at $4 / $20, $0.20
+  cache read per 1M; Muse Spark `muse-spark-1.3` / `-1.2` / `-1.1` at $1.25 /
+  $4.25, $0.15; Contributor mode (`muse-spark-1.3-contributor`,
+  `muse-spark-1.2-contributor`) at $0.10 / $0.20, $0.002; Muse Ember 1.1
+  (`muse-ember-1.1`, 2026-12-08) at $0.07 / $0.35, $0.002 with no length
+  tier; Muse Ember 1.0 (`muse-ember-1.0`) at $0.10 / $0.50, $0.004, with
+  requests over 200K input tokens (cached included) billed entirely at $0.30 /
+  $1.50 / $0.012. Web search grounding is $2.50/1k for all three families.
+  Muse Image (`muse-image-1.0`) is $0.01 per image and Muse Voice Transcribe
+  (`muse-voice-transcribe-1.0`) $0.18 per hour. Ember 1.1 is free until
+  2026-12-15 23:59 PT; its list price is encoded rather than $0, so pass
+  zero `customPricing` for free-period requests. Only versioned IDs are
+  registered because the API has no aliases. SAM 3.1 ($2.50/1k images,
+  $0.20/1k video frames) is not priced.
 - Gemini 4 Neon (`gemini-4-neon`, GA 2026-11-18): $3 input / $15 output
   (incl. thinking), $0.15 cache read per 1M tokens across the 1M window, plus
   $14/1k Search and Maps grounding. Implicit caching only, so no storage
