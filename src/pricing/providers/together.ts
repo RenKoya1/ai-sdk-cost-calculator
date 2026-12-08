@@ -1,8 +1,10 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://docs.together.ai/docs/serverless-models, https://www.together.ai/pricing (2026-11-10)
+// Source: https://docs.together.ai/docs/serverless-models, https://www.together.ai/pricing (2026-12-09)
 // Most pre-Oct 2026 entries have left the serverless catalog and are kept for
-// historical usage.
+// historical usage. DeepSeek-V4-Pro-0813 and gpt-oss-120b leave serverless on
+// 2026-12-09 and Beam 1.0 on 2026-12-18. The US-only endpoint
+// (us-api.together.ai) costs 25% more and is not modeled.
 export const togetherPricing: ProviderPricing = {
   // Llama 4
   "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8": {
@@ -129,6 +131,39 @@ export const togetherPricing: ProviderPricing = {
     inputPer1MTokens: 1,
     outputPer1MTokens: 3.2,
   },
+  // Late Nov / Dec 2026 additions (verified 2026-12-09)
+  "elorian-labs/glimpse-1.0": {
+    inputPer1MTokens: 0.6,
+    outputPer1MTokens: 3,
+    cacheReadPer1MTokens: 0.06,
+  },
+  "thinkingmachines/Inkling-2-Small": {
+    inputPer1MTokens: 0.3,
+    outputPer1MTokens: 1,
+    cacheReadPer1MTokens: 0.03,
+  },
+  // Passthrough at the Model Studio list price; streaming only, unavailable
+  // with zero data retention.
+  "Qwen/Qwen4-Max": {
+    inputPer1MTokens: 1.5,
+    outputPer1MTokens: 4.5,
+    cacheReadPer1MTokens: 0.075,
+  },
+  "tencent/Hy4": {
+    inputPer1MTokens: 0.834,
+    outputPer1MTokens: 2.501,
+    cacheReadPer1MTokens: 0.042,
+  },
+  "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast": {
+    inputPer1MTokens: 0.6,
+    outputPer1MTokens: 2.4,
+    cacheReadPer1MTokens: 0.012,
+  },
+  "stepfun-ai/Step-5": {
+    inputPer1MTokens: 1,
+    outputPer1MTokens: 2.7,
+    cacheReadPer1MTokens: 0.1,
+  },
   // Meta Muse (Nov 2026)
   "meta-models/Muse-Spark-Open-816B-A42B": {
     inputPer1MTokens: 1.25,
@@ -171,6 +206,7 @@ export const togetherPricing: ProviderPricing = {
   "ricursive-ai/Ripple-65B-Preview": {
     inputPer1MTokens: 0.2,
     outputPer1MTokens: 0.6,
+    cacheReadPer1MTokens: 0.02,
   },
   "reflection/Beam-1.0-501B-A23B": {
     inputPer1MTokens: 0.4,

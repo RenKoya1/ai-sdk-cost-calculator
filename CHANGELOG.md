@@ -34,6 +34,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   down from $0.05-$0.07 and $0.07. `grok-build-0.1` reached end of life on
   2026-11-19; it and the `grok-code-fast` aliases keep their rates for
   historical usage. Verified 2026-12-09 against the xAI release notes.
+- Groq repriced GPT-OSS around 2026-12-01: `openai/gpt-oss-120b` now bills
+  $0.33 / $0.71 with $0.17 cache read (was $0.15 / $0.60 / $0.075), and
+  `openai/gpt-oss-20b` and `openai/gpt-oss-safeguard-20b` bill $0.17 / $0.36
+  / $0.09 (was $0.075 / $0.30 / $0.0375). OpenRouter's
+  `openai/gpt-oss-safeguard-20b` follows. Verified 2026-12-09 on the Groq
+  model pages.
+- OpenRouter `google/gemini-4-carbon` and `-argon` doubled to $4 / $20, $0.20
+  cache read, $0.375 cache write; `tencent/hy4-flash` moved to $0.07 /
+  $0.281 / $0.003 (the launch listing was half that). `nex-agi/nex-n2.6` has
+  left the API and is kept for historical usage.
 
 ### Added
 
@@ -60,6 +70,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Nano Banana 3 (`gemini-nano-banana-3`, GA 2026-12-08): $1.50 / $7.50, $30
   per 1M image output, $0.0336 / $0.0504 / $0.113 / $0.3402 per 1K / 2K /
   4K / 8K image. Verified 2026-12-09.
+- OpenRouter: `meta/muse-wonder`, `meta/muse-spark-1.3` / `-1.2` / `-1.1`,
+  the `-contributor` slugs, `meta/muse-spark-open` and
+  `meta/muse-glimmer-30b` (the Meta-hosted slugs keep the $2.50/1k web
+  search fee); `google/gemini-nano-banana-3`, `z-ai/glm-5.4`,
+  `qwen/qwen4-35b-a3b`, `minimax/minimax-m4`, `amazon/ergo-1.0`,
+  `stepfun/step-5`, `xiaomi/mimo-v2.6-flash-mopd`, `inclusionai/ling-3.2-air`,
+  `inclusionai/lingsante-3.1-air-vl`, `thinkingmachines/inkling-2-mini` and
+  `mistralai/pixtral-large-2502`, from the OpenRouter models API on
+  2026-12-09. `:free` / `:tee` / `:batch` variants, `~*-latest` aliases and
+  slugs listed with an endpoint discount (Upstage Solar, Radixark Daisyrose)
+  are not registered.
+- Together: `elorian-labs/glimpse-1.0`, `thinkingmachines/Inkling-2-Small`,
+  `Qwen/Qwen4-Max` ($1.50 / $4.50 / $0.075), `tencent/Hy4`,
+  `deepseek-ai/DeepSeek-V4.1-Flash-1017-fast` and `stepfun-ai/Step-5`, plus
+  a $0.02 cache read for Ripple 65B Preview. Fireworks: `qwen4-max`,
+  `hy4-flash`, `inkling-2-mini`, `inkling-2-small`, `ultramarine-1-flash-us`
+  and the input-only `rune` decision model. Verified 2026-12-09.
 - Gemini 4 Neon (`gemini-4-neon`, GA 2026-11-18): $3 input / $15 output
   (incl. thinking), $0.15 cache read per 1M tokens across the 1M window, plus
   $14/1k Search and Maps grounding. Implicit caching only, so no storage

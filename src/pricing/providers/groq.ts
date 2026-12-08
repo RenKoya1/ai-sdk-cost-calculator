@@ -1,30 +1,32 @@
 import type { ProviderPricing } from "../types";
 
-// Sources: https://console.groq.com/docs/models (2026-11-10; groq.com/pricing
+// Sources: https://console.groq.com/docs/models (2026-12-09; groq.com/pricing
 // now redirects to the homepage),
 // https://ai-sdk.dev/providers/ai-sdk-providers/groq (Aug 2026)
-// Cache hits = 50% of input price (where applicable)
+// Prompt caching now covers the three GPT-OSS models only. Their cache rates
+// come from the model pages ($0.17 / $0.09), not the caching page's "50%".
 // The AI SDK's provider-executed browser search is currently free during beta
 // and is supported only by the two GPT-OSS models below.
 export const groqPricing: ProviderPricing = {
-  // OpenAI GPT-OSS via Groq
+  // OpenAI GPT-OSS via Groq. Repriced around 2026-12-01 (was $0.075 / $0.30
+  // for 20B and $0.15 / $0.60 for 120B); verified 2026-12-09.
   "openai/gpt-oss-20b": {
-    inputPer1MTokens: 0.075,
-    outputPer1MTokens: 0.3,
-    cacheReadPer1MTokens: 0.0375,
+    inputPer1MTokens: 0.17,
+    outputPer1MTokens: 0.36,
+    cacheReadPer1MTokens: 0.09,
     webSearchPer1kRequests: 0,
   },
   "openai/gpt-oss-120b": {
-    inputPer1MTokens: 0.15,
-    outputPer1MTokens: 0.6,
-    cacheReadPer1MTokens: 0.075,
+    inputPer1MTokens: 0.33,
+    outputPer1MTokens: 0.71,
+    cacheReadPer1MTokens: 0.17,
     webSearchPer1kRequests: 0,
   },
-  // Prompt caching applies at 50%, but browser search is GPT-OSS 20B/120B only.
+  // Browser search is GPT-OSS 20B/120B only.
   "openai/gpt-oss-safeguard-20b": {
-    inputPer1MTokens: 0.075,
-    outputPer1MTokens: 0.3,
-    cacheReadPer1MTokens: 0.0375,
+    inputPer1MTokens: 0.17,
+    outputPer1MTokens: 0.36,
+    cacheReadPer1MTokens: 0.09,
   },
   // Qwen3.8 27B (preview; not on the prompt-caching list)
   "qwen/qwen3.8-27b": {

@@ -1,14 +1,121 @@
-// Source: https://openrouter.ai/api/v1/models (verified 2026-11-19)
+// Source: https://openrouter.ai/api/v1/models (verified 2026-12-09)
 // OpenRouter prices match upstream provider rates. Note: payment surcharges
 // (5% BYOK / 5.5% credit purchase) are not encoded — they apply at billing layer.
 import type { ProviderPricing } from "../types";
 
 export const openrouterPricing: ProviderPricing = {
-  // Verified 2026-11-19. GPT-6.2 slugs carry the same inclusive
+  // Verified 2026-12-09. Meta slugs list $2.50/1k web search on the Meta
+  // endpoint; Muse Wonder and Spark 1.3 omit it from the top-level price but
+  // the fee is kept to match the first-party API. :free, :tee and :batch
+  // variants, ~*-latest aliases and slugs whose endpoint carries a discount
+  // (Upstage Solar, Radixark Daisyrose) are not registered.
+  "meta/muse-wonder": {
+    inputPer1MTokens: 4,
+    outputPer1MTokens: 20,
+    cacheReadPer1MTokens: 0.2,
+    webSearchPer1kRequests: 2.5,
+  },
+  "meta/muse-spark-1.3": {
+    inputPer1MTokens: 1.25,
+    outputPer1MTokens: 4.25,
+    cacheReadPer1MTokens: 0.15,
+    webSearchPer1kRequests: 2.5,
+  },
+  "meta/muse-spark-1.3-contributor": {
+    inputPer1MTokens: 0.1,
+    outputPer1MTokens: 0.2,
+    cacheReadPer1MTokens: 0.002,
+    webSearchPer1kRequests: 2.5,
+  },
+  "meta/muse-spark-1.2": {
+    inputPer1MTokens: 1.25,
+    outputPer1MTokens: 4.25,
+    cacheReadPer1MTokens: 0.15,
+    webSearchPer1kRequests: 2.5,
+  },
+  "meta/muse-spark-1.2-contributor": {
+    inputPer1MTokens: 0.1,
+    outputPer1MTokens: 0.2,
+    cacheReadPer1MTokens: 0.002,
+    webSearchPer1kRequests: 2.5,
+  },
+  "meta/muse-spark-1.1": {
+    inputPer1MTokens: 1.25,
+    outputPer1MTokens: 4.25,
+    cacheReadPer1MTokens: 0.15,
+    webSearchPer1kRequests: 2.5,
+  },
+  "meta/muse-spark-open": {
+    inputPer1MTokens: 1.25,
+    outputPer1MTokens: 4.25,
+    cacheReadPer1MTokens: 0.15,
+  },
+  "meta/muse-glimmer-30b": {
+    inputPer1MTokens: 0.3,
+    outputPer1MTokens: 1.2,
+    cacheReadPer1MTokens: 0.04,
+  },
+  "google/gemini-nano-banana-3": {
+    inputPer1MTokens: 1.5,
+    outputPer1MTokens: 7.5,
+    reasoningPer1MTokens: 7.5,
+    imageOutputPer1MTokens: 30,
+    webSearchPer1kRequests: 14,
+  },
+  "z-ai/glm-5.4": {
+    inputPer1MTokens: 1.4,
+    outputPer1MTokens: 4.4,
+    cacheReadPer1MTokens: 0.26,
+  },
+  "qwen/qwen4-35b-a3b": {
+    inputPer1MTokens: 0.06,
+    outputPer1MTokens: 0.36,
+    cacheReadPer1MTokens: 0.003,
+  },
+  "minimax/minimax-m4": {
+    inputPer1MTokens: 0.8,
+    outputPer1MTokens: 3.1,
+    cacheReadPer1MTokens: 0.05,
+  },
+  "amazon/ergo-1.0": {
+    inputPer1MTokens: 1,
+    outputPer1MTokens: 3,
+    cacheReadPer1MTokens: 0.03,
+  },
+  "stepfun/step-5": {
+    inputPer1MTokens: 1,
+    outputPer1MTokens: 2.7,
+    cacheReadPer1MTokens: 0.1,
+  },
+  "xiaomi/mimo-v2.6-flash-mopd": {
+    inputPer1MTokens: 0.5,
+    outputPer1MTokens: 1,
+    cacheReadPer1MTokens: 0.05,
+  },
+  "inclusionai/ling-3.2-air": {
+    inputPer1MTokens: 0.5,
+    outputPer1MTokens: 1,
+    cacheReadPer1MTokens: 0.05,
+  },
+  "inclusionai/lingsante-3.1-air-vl": {
+    inputPer1MTokens: 0.12,
+    outputPer1MTokens: 0.36,
+    cacheReadPer1MTokens: 0.024,
+  },
+  "thinkingmachines/inkling-2-mini": {
+    inputPer1MTokens: 0.06,
+    outputPer1MTokens: 0.24,
+    cacheReadPer1MTokens: 0.012,
+  },
+  "mistralai/pixtral-large-2502": {
+    inputPer1MTokens: 2,
+    outputPer1MTokens: 6,
+  },
+  // Verified 2026-11-19 unless noted. GPT-6.2 slugs carry the same inclusive
   // min_prompt_tokens: 272000 override as GPT-6.1 Terra. Gemini 4 slugs list
-  // input_cache_write as $1/12 per 1M (Neon, Hydrogen) or $0.1875 (Argon,
-  // Carbon); Argon and Carbon show intro rates, which double upstream on
-  // 2026-12-01.
+  // input_cache_write as $1/12 per 1M (Neon, Hydrogen) or $0.375 (Argon,
+  // Carbon). Argon and Carbon doubled with the upstream intro pricing ending
+  // on 2026-12-01 (re-verified 2026-12-09).
   "google/gemini-4-neon": {
     inputPer1MTokens: 3,
     outputPer1MTokens: 15,
@@ -26,19 +133,19 @@ export const openrouterPricing: ProviderPricing = {
     webSearchPer1kRequests: 14,
   },
   "google/gemini-4-carbon": {
-    inputPer1MTokens: 2,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.1,
-    cacheWritePer1MTokens: 0.1875,
-    reasoningPer1MTokens: 10,
+    inputPer1MTokens: 4,
+    outputPer1MTokens: 20,
+    cacheReadPer1MTokens: 0.2,
+    cacheWritePer1MTokens: 0.375,
+    reasoningPer1MTokens: 20,
     webSearchPer1kRequests: 14,
   },
   "google/gemini-4-argon": {
-    inputPer1MTokens: 2,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.1,
-    cacheWritePer1MTokens: 0.1875,
-    reasoningPer1MTokens: 10,
+    inputPer1MTokens: 4,
+    outputPer1MTokens: 20,
+    cacheReadPer1MTokens: 0.2,
+    cacheWritePer1MTokens: 0.375,
+    reasoningPer1MTokens: 20,
     webSearchPer1kRequests: 14,
   },
   "openai/gpt-6.2-astra": {
@@ -100,16 +207,19 @@ export const openrouterPricing: ProviderPricing = {
     cacheReadPer1MTokens: 0.07125,
     cacheWritePer1MTokens: 1.78125,
   },
+  // Doubled to the Tencent first-party / Fireworks rate (re-verified
+  // 2026-12-09); the 2026-11-19 listing was likely a launch promotion.
   "tencent/hy4-flash": {
-    inputPer1MTokens: 0.035,
-    outputPer1MTokens: 0.1405,
-    cacheReadPer1MTokens: 0.0015,
+    inputPer1MTokens: 0.07,
+    outputPer1MTokens: 0.281,
+    cacheReadPer1MTokens: 0.003,
   },
   "baidu/ernie-light-dt-1.0-intl": {
     inputPer1MTokens: 1.13,
     outputPer1MTokens: 3.94,
     cacheReadPer1MTokens: 0.113,
   },
+  // Removed from the models API by 2026-12-09; kept for historical usage.
   "nex-agi/nex-n2.6": {
     inputPer1MTokens: 0.12,
     outputPer1MTokens: 0.4,
@@ -584,10 +694,11 @@ export const openrouterPricing: ProviderPricing = {
     outputPer1MTokens: 0.3,
     cacheReadPer1MTokens: 0.01,
   },
+  // Follows the ~2026-12-01 Groq reprice (re-verified 2026-12-09).
   "openai/gpt-oss-safeguard-20b": {
-    inputPer1MTokens: 0.075,
-    outputPer1MTokens: 0.3,
-    cacheReadPer1MTokens: 0.037,
+    inputPer1MTokens: 0.17,
+    outputPer1MTokens: 0.36,
+    cacheReadPer1MTokens: 0.09,
   },
   "qwen/qwen3-vl-32b-instruct": {
     inputPer1MTokens: 0.104,

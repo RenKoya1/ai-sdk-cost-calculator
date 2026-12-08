@@ -1,7 +1,8 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://fireworks.ai/pricing, https://docs.fireworks.ai/serverless/pricing (2026-11-10)
-// Standard-tier rates. Most pre-Oct 2026 entries have left serverless and are
+// Source: https://fireworks.ai/pricing, https://docs.fireworks.ai/serverless/pricing (2026-12-09)
+// Standard-tier rates; Priority, Fast, Ultra-fast, Flex and Spot variants are
+// not modeled. Most pre-Oct 2026 entries have left serverless and are
 // kept for historical usage; gpt-oss-120b leaves serverless on 2026-11-07.
 export const fireworksPricing: ProviderPricing = {
   // Kimi
@@ -22,6 +23,40 @@ export const fireworksPricing: ProviderPricing = {
   "accounts/fireworks/models/kimi-k2p5": {
     inputPer1MTokens: 0.6,
     outputPer1MTokens: 3,
+  },
+  // Late Nov 2026 additions (verified 2026-12-09)
+  "accounts/fireworks/models/qwen4-max": {
+    inputPer1MTokens: 1.5,
+    outputPer1MTokens: 4.5,
+    cacheReadPer1MTokens: 0.075,
+  },
+  "accounts/fireworks/models/hy4-flash": {
+    inputPer1MTokens: 0.07,
+    outputPer1MTokens: 0.281,
+    cacheReadPer1MTokens: 0.003,
+  },
+  "accounts/fireworks/models/inkling-2-mini": {
+    inputPer1MTokens: 0.15,
+    outputPer1MTokens: 0.5,
+    cacheReadPer1MTokens: 0.015,
+  },
+  "accounts/fireworks/models/inkling-2-small": {
+    inputPer1MTokens: 0.3,
+    outputPer1MTokens: 1,
+    cacheReadPer1MTokens: 0.03,
+  },
+  // Paper Instruments LoRA on GLM-5.3 Flash (US capacity)
+  "accounts/fireworks/models/ultramarine-1-flash-us": {
+    inputPer1MTokens: 0.15,
+    outputPer1MTokens: 0.5,
+    cacheReadPer1MTokens: 0.03,
+  },
+  // Rune 26B-A4B decision model (System One decisions API): input only,
+  // cached input at 20% of the input rate.
+  "accounts/fireworks/models/rune": {
+    inputPer1MTokens: 0.042,
+    outputPer1MTokens: 0,
+    cacheReadPer1MTokens: 0.0084,
   },
   // Fireworks-hosted Ember-1, Meta Muse Spark Open, NVIDIA Nemotron 3.5 Lightning
   "accounts/fireworks/models/ember-1": {

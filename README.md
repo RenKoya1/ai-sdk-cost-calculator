@@ -1053,6 +1053,14 @@ Monday-Friday). Off-peak requests are billed at 50% of these rates.
   and MiniMax M3 / M3.1 Flash on Fireworks, Together, Groq, and Cerebras
   (verified 2026-11-10; most older host entries have left serverless and are
   kept for historical usage)
+- Hosted Qwen4 Max, Tencent Hy4 / Hy4 Flash, Inkling 2 Small / Mini, Step 5,
+  Glimpse 1.0, DeepSeek V4.1 Flash 1017 Fast, Ultramarine 1 Flash and Rune on
+  Together and Fireworks, and Groq GPT-OSS at its December rates ($0.33 /
+  $0.71 for 120B, $0.17 / $0.36 for 20B and Safeguard 20B), verified
+  2026-12-09
+- OpenRouter Meta Muse Wonder / Spark 1.1-1.3 (incl. Contributor) / Spark
+  Open / Glimmer 30B, GLM-5.4, Qwen4 35B-A3B, MiniMax M4, Amazon Ergo 1.0,
+  Step 5, Nano Banana 3 and other late-November slugs (verified 2026-12-09)
 
 Qwen additions use the International/Singapore endpoint rates, verified
 2026-10-01 against [Model Studio pricing](https://www.alibabacloud.com/help/en/model-studio/model-pricing).
