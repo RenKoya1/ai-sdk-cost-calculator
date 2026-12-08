@@ -21,10 +21,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   $4 / $20 with $0.20 cache read. Argon is deprecated and routes to Carbon at
   the same rates from 2026-12-15.
 - `gemini-2.5-pro` and `gemini-2.5-flash` have routed to `gemini-3.8-flash`
-  and `gemini-3.5-flash-lite` since 2026-12-01 and now carry those records:
-  2.5 Pro loses its >200K tier and drops to $0.75 / $3.75 (3.8 Flash intro
-  rates, doubling 2027-01-01); both move from $35 / $25 to $14 / $14 per 1k
-  Search / Maps grounding, and 2.5 Flash audio input drops from $1 to $0.30.
+  and `gemini-3.5-flash-lite` on the Developer API since 2026-12-01 and now
+  carry those token rates: 2.5 Pro loses its >200K tier and drops to $0.75 /
+  $3.75 (3.8 Flash intro rates, doubling 2027-01-01), and 2.5 Flash audio
+  input drops from $1 to $0.30. Google has not published how grounding bills
+  after the reroute, so both keep the 2.5 per-prompt $35 / $25 per 1k Search
+  / Maps fees. Vertex AI still serves the real 2.5 models; use
+  `customPricing` there.
 - `gemini-omni-1.1-flash` has billed at Omni 1.2 rates since 2026-12-03:
   video output falls from $17.50 to $12 per 1M.
   Verified 2026-12-09 against the AI Studio pricing and deprecations pages.
@@ -53,7 +56,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `openai/gpt-oss-20b` and `openai/gpt-oss-safeguard-20b` bill $0.17 / $0.36
   / $0.09 (was $0.075 / $0.30 / $0.0375). OpenRouter's
   `openai/gpt-oss-safeguard-20b` follows. Verified 2026-12-09 on the Groq
-  model pages.
+  model pages. These IDs are also OpenRouter slugs, and `calculateCost`
+  resolves bare IDs to the OpenRouter entry, so read Groq rates with
+  `getModelPricing("groq", id)` and pass them as `customPricing`.
 - OpenRouter `google/gemini-4-carbon` and `-argon` doubled to $4 / $20, $0.20
   cache read, $0.375 cache write; `tencent/hy4-flash` moved to $0.07 /
   $0.281 / $0.003 (the launch listing was half that). `nex-agi/nex-n2.6` has

@@ -26,18 +26,24 @@ describe("December 2026 Google model updates", () => {
     },
   );
 
-  it("bills gemini-2.5-pro at gemini-3.8-flash rates after the 2026-12-01 reroute", () => {
-    expect(googlePricing["gemini-2.5-pro"]).toEqual(googlePricing["gemini-3.8-flash"]);
+  // Token rates follow the reroute target; grounding keeps the 2.5 per-prompt
+  // fees because Google has not published post-reroute grounding billing.
+  const tokenRates = ({ webSearchPer1kRequests, googleMapsPer1kRequests, ...rest }:
+    (typeof googlePricing)[string]) => rest;
+
+  it("bills gemini-2.5-pro at gemini-3.8-flash token rates after the 2026-12-01 reroute", () => {
+    expect(tokenRates(googlePricing["gemini-2.5-pro"])).toEqual(tokenRates(googlePricing["gemini-3.8-flash"]));
     // No >200K tier any more: input 200k*0.75 + cache 50k*0.075 + text 1500*3.75
-    // + reasoning 500*3.75; 1 search * 14/1k
+    // + reasoning 500*3.75; 1 grounded prompt * 35/1k
     expect(calculateCost({ model: "gemini-2.5-pro", usage: longUsage, webSearchRequests: 1 })).toMatchObject({
       isLongContext: false, inputCost: 0.15, cacheReadCost: 0.00375,
-      outputCost: 0.005625, reasoningCost: 0.001875, webSearchCost: 0.014,
+      outputCost: 0.005625, reasoningCost: 0.001875, webSearchCost: 0.035,
     });
   });
 
-  it("bills gemini-2.5-flash at gemini-3.5-flash-lite rates after the 2026-12-01 reroute", () => {
-    expect(googlePricing["gemini-2.5-flash"]).toEqual(googlePricing["gemini-3.5-flash-lite"]);
+  it("bills gemini-2.5-flash at gemini-3.5-flash-lite token rates after the 2026-12-01 reroute", () => {
+    expect(tokenRates(googlePricing["gemini-2.5-flash"])).toEqual(tokenRates(googlePricing["gemini-3.5-flash-lite"]));
+    expect(googlePricing["gemini-2.5-flash"]).toMatchObject({ webSearchPer1kRequests: 35, googleMapsPer1kRequests: 25 });
   });
 
   it("bills Genie 4 video at 5,760 tokens/second and $17.50/1M", () => {

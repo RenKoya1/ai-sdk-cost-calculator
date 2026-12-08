@@ -219,7 +219,7 @@ reported in `usage` continue to use the model's normal token rates.
 | --- | ---: | ---: | --- |
 | OpenAI GPT-6.2 Astra/Sol, GPT-6 Astra/Sol/Luna, GPT-6.1 Sol, GPT-5.6/5.5/5.4/5, GPT-4o/4.1, supported o-series | $0.010 | — | Search-content tokens billed at model rates |
 | Anthropic Claude (all models in the native table) | $0.010 | — | Search-content tokens billed at model rates |
-| Google Gemini 3.x and Robotics ER | $0.014 | Maps $0.014 | Includes Gemini 3.5 Flash-Lite |
+| Google Gemini 3.x / 4, Nano Banana and Robotics ER | $0.014 | Maps $0.014 | Per search query; includes Gemini 3.5 Flash-Lite |
 | Google Gemini 2.5 | $0.035 | Maps $0.025 | Provider free allowance is not subtracted |
 | xAI searchable Grok models | $0.005 | X $0.005/post, $0.010/profile; file/collections $0.0025 | Includes Grok 4.7 |
 | Groq GPT-OSS 20B/120B | $0 | — | Browser Search is free during beta |
@@ -1002,8 +1002,9 @@ const cost2 = calculateCost({
   bills at 1.2 rates since 2026-12-03)
 - Gemini 3 Pro, 3 Flash
 - Gemini 2.5 Flash-Lite. `gemini-2.5-pro` and `gemini-2.5-flash` have routed
-  to Gemini 3.8 Flash and 3.5 Flash-Lite since 2026-12-01 and bill at those
-  rates
+  to Gemini 3.8 Flash and 3.5 Flash-Lite since 2026-12-01 and use those token
+  rates; grounding keeps the 2.5 per-prompt fees until Google publishes
+  otherwise (Vertex callers need `customPricing`)
 - Gemini 2.0 Flash, 2.0 Flash-Lite
 - Gemini 1.5 Pro, 1.5 Flash, 1.5 Flash-8B
 

@@ -454,19 +454,21 @@ export const googlePricing: ProviderPricing = {
     imageGenerationPerImage: 0.0336,
     imageOutputDefaultSize: "1K",
   },
-  // Gemini 2.5 Pro - deprecated 2026-11-02. Since 2026-12-01 requests route
-  // to gemini-3.8-flash and bill at its rates (deprecations page, verified
-  // 2026-12-09), so this mirrors that record: the old >200K tier, $35/1k
-  // Search and $25/1k Maps grounding and $4.50 storage no longer apply.
-  // 3.8 Flash intro rates last through 2026-12-31 and double on 2027-01-01.
+  // Gemini 2.5 Pro - deprecated 2026-11-02. Since 2026-12-01 Developer API
+  // requests route to gemini-3.8-flash and bill at its token rates
+  // (deprecations page, verified 2026-12-09): the old >200K tier and $4.50
+  // storage no longer apply. 3.8 Flash intro rates last through 2026-12-31
+  // and double on 2027-01-01. Google has not said how grounding bills after
+  // the reroute, so the 2.5 per-prompt $35/1k Search and $25/1k Maps fees are
+  // kept. Vertex AI still serves the real 2.5 Pro; use customPricing there.
   "gemini-2.5-pro": {
     inputPer1MTokens: 0.75,
     outputPer1MTokens: 3.75,
     cacheReadPer1MTokens: 0.075,
     cacheStoragePer1MTokensPerHour: 0.5,
     reasoningPer1MTokens: 3.75,
-    webSearchPer1kRequests: 14,
-    googleMapsPer1kRequests: 14,
+    webSearchPer1kRequests: 35,
+    googleMapsPer1kRequests: 25,
   },
   "gemini-2.5-pro-preview": {
     inputPer1MTokens: 1.25,
@@ -482,10 +484,12 @@ export const googlePricing: ProviderPricing = {
     webSearchPer1kRequests: 35,
     googleMapsPer1kRequests: 25,
   },
-  // Gemini 2.5 Flash - deprecated 2026-11-02. Since 2026-12-01 requests
-  // route to gemini-3.5-flash-lite and bill at its rates (deprecations page,
-  // verified 2026-12-09), so this mirrors that record: audio input drops from
-  // $1 to the single $0.30 rate and grounding from $35/$25 to $14/$14 per 1k.
+  // Gemini 2.5 Flash - deprecated 2026-11-02. Since 2026-12-01 Developer API
+  // requests route to gemini-3.5-flash-lite and bill at its token rates
+  // (deprecations page, verified 2026-12-09): audio input drops from $1 to
+  // the single $0.30 rate. Google has not said how grounding bills after the
+  // reroute, so the 2.5 per-prompt $35/1k Search and $25/1k Maps fees are
+  // kept. Vertex AI still serves the real 2.5 Flash; use customPricing there.
   "gemini-2.5-flash": {
     inputPer1MTokens: 0.3,
     audioInputPer1MTokens: 0.3,
@@ -493,8 +497,8 @@ export const googlePricing: ProviderPricing = {
     cacheReadPer1MTokens: 0.03,
     cacheStoragePer1MTokensPerHour: 1,
     reasoningPer1MTokens: 2.5,
-    webSearchPer1kRequests: 14,
-    googleMapsPer1kRequests: 14,
+    webSearchPer1kRequests: 35,
+    googleMapsPer1kRequests: 25,
   },
   "gemini-2.5-flash-preview": {
     inputPer1MTokens: 0.3,
