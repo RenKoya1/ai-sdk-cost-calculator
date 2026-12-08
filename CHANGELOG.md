@@ -34,6 +34,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   down from $0.05-$0.07 and $0.07. `grok-build-0.1` reached end of life on
   2026-11-19; it and the `grok-code-fast` aliases keep their rates for
   historical usage. Verified 2026-12-09 against the xAI release notes.
+- GPT-5.6 Sol's promotional pricing ended 2026-11-30: `gpt-5.6-sol`,
+  `gpt-5.6` and the Daybreak Blue aliases now bill $5 / $30, $0.50 cache
+  read, $6.25 cache write, and >272K $10 / $45 / $1 / $12.50 (was $4 / $20).
+- GPT-6 Rosalind (`gpt-6-rosalind`) has promotional pricing through at least
+  2026-12-31: $10 / $50, $1 cache read, $12.50 cache write; >272K $20 / $75 /
+  $2 / $25 (was $15 / $75). GPT-6 Cyber gains its published >272K cache
+  write ($50) and the $10/1k web search fee now that its model page lists
+  the tool.
+- Notes only: `gpt-image-1.5`, `gpt-image-1-mini` and `chatgpt-image-latest`
+  shut down 2026-12-01, and `gpt-5`, `gpt-5-mini`, `gpt-5-nano`,
+  `gpt-5-pro`, `o3` and `o3-pro` shut down 2026-12-11, all with no reroute;
+  `gpt-live-1` is deprecated (shutdown 2027-06-01). Entries are kept for
+  historical usage. Verified 2026-12-09 against the OpenAI pricing, model
+  and deprecations pages.
 - Groq repriced GPT-OSS around 2026-12-01: `openai/gpt-oss-120b` now bills
   $0.33 / $0.71 with $0.17 cache read (was $0.15 / $0.60 / $0.075), and
   `openai/gpt-oss-20b` and `openai/gpt-oss-safeguard-20b` bill $0.17 / $0.36
@@ -62,6 +76,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   zero `customPricing` for free-period requests. Only versioned IDs are
   registered because the API has no aliases. SAM 3.1 ($2.50/1k images,
   $0.20/1k video frames) is not priced.
+- OpenAI healthcare configurations (2026-11-24, Responses API only) at
+  promotional base-model rates through at least 2026-12-31:
+  `gpt-6.2-astra-healthcare` ($8 / $40, $0.40 / $10 cache),
+  `gpt-6.2-sol-healthcare` ($2 / $10, $0.10 / $2.50), `gpt-6-astra-healthcare`
+  ($10 / $50, $1 cache read) and `gpt-6.1-sol-healthcare` ($2 / $10, $0.10),
+  all with the >272K whole-request tier. Their medical-index search has no
+  published fee and is not priced. GPT-Live 1.1 (`gpt-live-1.1`) at $0.05 per
+  active minute; the new $0.02/min WebRTC standby rate is not modeled.
+  `gpt-5.5-cyber-preview`, the ID the pricing page uses, aliases
+  `gpt-5.5-cyber`.
 - Genie 4 (`genie-4`, GA 2026-11-19, Interactions API): $1.50 input, $9 text
   output and $17.50 video output (audio included) per 1M tokens, at 240
   tokens per frame (5,760 tokens/second, about $0.1008/s). Gemini 4 Live

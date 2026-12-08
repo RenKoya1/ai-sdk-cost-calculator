@@ -59,7 +59,8 @@ describe("November 2026 Anthropic/OpenAI model updates", () => {
 
   it.each([
     ["gpt-6-cyber", 1.6, 0.04, 0.15, 0.05, 1.84],
-    ["gpt-6-rosalind", 1.2, 0.03, 0.1125, 0.0375, 1.38],
+    // Promotional $10 / $50 since ~2026-11-18
+    ["gpt-6-rosalind", 0.8, 0.02, 0.075, 0.025, 0.92],
     ["gpt-6-astra-law", 0.8, 0.02, 0.075, 0.025, 0.92],
     ["gpt-6.2-astra", 0.64, 0.008, 0.06, 0.02, 0.728],
     ["gpt-6.2-sol", 0.16, 0.002, 0.015, 0.005, 0.182],

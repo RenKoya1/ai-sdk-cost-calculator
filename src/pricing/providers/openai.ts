@@ -1,6 +1,6 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://developers.openai.com/api/docs/pricing (2026-11-19)
+// Source: https://developers.openai.com/api/docs/pricing (2026-12-09)
 // The Responses API native web-search tool is $10/1k calls for supported
 // models, plus search-content tokens at the model's input-token rate.
 const nativeWebSearch = { webSearchPer1kRequests: 10 } as const;
@@ -8,7 +8,17 @@ const nativeWebSearch = { webSearchPer1kRequests: 10 } as const;
 export const openaiPricing: ProviderPricing = {
   // Verified 2026-09-22: https://developers.openai.com/api/docs/pricing
   // Voice-session duration only; delegated backend model/tool costs are separate.
+  // Deprecated 2026-12-01 (shutdown 2027-06-01) in favor of gpt-live-1.1.
   "gpt-live-1": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    sessionPerMinute: 0.05,
+  },
+  // GPT-Live 1.1 (2026-11-19): $0.05 per active minute, billed per second.
+  // WebRTC standby while inference is paused costs $0.02/min (also on
+  // gpt-live-1); it is not modeled, so pass active seconds only and add
+  // standby separately. https://developers.openai.com/api/docs/models/gpt-live-1.1
+  "gpt-live-1.1": {
     inputPer1MTokens: 0,
     outputPer1MTokens: 0,
     sessionPerMinute: 0.05,
@@ -117,29 +127,32 @@ export const openaiPricing: ProviderPricing = {
   // >272K-input long-context premium (2x input / 1.5x output on the whole
   // request). Terra/Luna price cuts effective 2026-07-30. Cache reads 90% off;
   // cache writes 1.25x input (explicit opt-in caching, min 30-minute TTL).
+  // Sol's $4 / $20 promotional pricing ended 2026-11-30; list rates apply
+  // from 2026-12-01 (cache write 30-minute rate; 12-hour is $12.50).
+  // https://developers.openai.com/api/docs/models/gpt-5.6-sol (2026-12-09)
   "gpt-5.6-sol": {
-    inputPer1MTokens: 4,
-    outputPer1MTokens: 20,
-    cacheReadPer1MTokens: 0.4,
-    cacheWritePer1MTokens: 5,
+    inputPer1MTokens: 5,
+    outputPer1MTokens: 30,
+    cacheReadPer1MTokens: 0.5,
+    cacheWritePer1MTokens: 6.25,
     longContextThreshold: 272000,
-    longContextInputPer1MTokens: 8,
-    longContextOutputPer1MTokens: 30,
-    longContextCacheReadPer1MTokens: 0.8,
-    longContextCacheWritePer1MTokens: 10,
+    longContextInputPer1MTokens: 10,
+    longContextOutputPer1MTokens: 45,
+    longContextCacheReadPer1MTokens: 1,
+    longContextCacheWritePer1MTokens: 12.5,
     ...nativeWebSearch,
   },
   // Official alias for GPT-5.6 Sol.
   "gpt-5.6": {
-    inputPer1MTokens: 4,
-    outputPer1MTokens: 20,
-    cacheReadPer1MTokens: 0.4,
-    cacheWritePer1MTokens: 5,
+    inputPer1MTokens: 5,
+    outputPer1MTokens: 30,
+    cacheReadPer1MTokens: 0.5,
+    cacheWritePer1MTokens: 6.25,
     longContextThreshold: 272000,
-    longContextInputPer1MTokens: 8,
-    longContextOutputPer1MTokens: 30,
-    longContextCacheReadPer1MTokens: 0.8,
-    longContextCacheWritePer1MTokens: 10,
+    longContextInputPer1MTokens: 10,
+    longContextOutputPer1MTokens: 45,
+    longContextCacheReadPer1MTokens: 1,
+    longContextCacheWritePer1MTokens: 12.5,
     ...nativeWebSearch,
   },
   "gpt-5.6-terra": {
@@ -167,9 +180,9 @@ export const openaiPricing: ProviderPricing = {
     ...nativeWebSearch,
   },
   // GPT-6 Cyber — approval-gated security model. Cache write is the 30-minute
-  // rate (12-hour is $50). Long-context cache-write rate is not published, so
-  // it is omitted. Web search is not priced (no per-model tool listing).
-  // https://developers.openai.com/api/docs/models/gpt-6-cyber (2026-11-10)
+  // rate (12-hour is $50; >272K $100). The model page lists web search as
+  // supported, so the standard tool fee applies.
+  // https://developers.openai.com/api/docs/models/gpt-6-cyber (2026-12-09)
   "gpt-6-cyber": {
     inputPer1MTokens: 20,
     outputPer1MTokens: 100,
@@ -179,20 +192,24 @@ export const openaiPricing: ProviderPricing = {
     longContextInputPer1MTokens: 40,
     longContextOutputPer1MTokens: 150,
     longContextCacheReadPer1MTokens: 4,
+    longContextCacheWritePer1MTokens: 50,
+    ...nativeWebSearch,
   },
-  // GPT-6 Rosalind — trusted-access life-sciences model. Cache write is the
-  // 30-minute rate (12-hour is $37.50). Web search is not priced.
-  // https://developers.openai.com/api/docs/pricing (2026-11-10)
+  // GPT-6 Rosalind — trusted-access life-sciences model. Promotional pricing
+  // (cut from $15 / $75 around 2026-11-18) through at least 2026-12-31.
+  // Cache write is the 30-minute rate (12-hour is $25; >272K $50). FedRAMP
+  // endpoints add 10% (not modeled). Web search is not priced.
+  // https://developers.openai.com/api/docs/pricing (2026-12-09)
   "gpt-6-rosalind": {
-    inputPer1MTokens: 15,
-    outputPer1MTokens: 75,
-    cacheReadPer1MTokens: 1.5,
-    cacheWritePer1MTokens: 18.75,
+    inputPer1MTokens: 10,
+    outputPer1MTokens: 50,
+    cacheReadPer1MTokens: 1,
+    cacheWritePer1MTokens: 12.5,
     longContextThreshold: 272000,
-    longContextInputPer1MTokens: 30,
-    longContextOutputPer1MTokens: 112.5,
-    longContextCacheReadPer1MTokens: 3,
-    longContextCacheWritePer1MTokens: 37.5,
+    longContextInputPer1MTokens: 20,
+    longContextOutputPer1MTokens: 75,
+    longContextCacheReadPer1MTokens: 2,
+    longContextCacheWritePer1MTokens: 25,
   },
   // GPT-6 Astra for Law — promotional pricing through at least 2026-12-31.
   // Cache-write rates are not published. Long-context rates ($20 / $75 / $2)
@@ -224,6 +241,53 @@ export const openaiPricing: ProviderPricing = {
     longContextCacheReadPer1MTokens: 0.8,
     longContextCacheWritePer1MTokens: 20,
   },
+  // Healthcare configurations (2026-11-24, Responses API only) — promotional
+  // pricing through at least 2026-12-31 at the base models' rates, with the
+  // page-wide >272K whole-request rule. Cache write is the 30-minute rate
+  // (12-hour: $20 / $40 long for 6.2 Astra, $5 / $10 for 6.2 Sol; unpublished
+  // for 6 Astra and 6.1 Sol). Search uses a dedicated medical index with no
+  // published fee, so web search is not priced.
+  // https://developers.openai.com/api/docs/pricing (2026-12-09)
+  "gpt-6.2-astra-healthcare": {
+    inputPer1MTokens: 8,
+    outputPer1MTokens: 40,
+    cacheReadPer1MTokens: 0.4,
+    cacheWritePer1MTokens: 10,
+    longContextThreshold: 272000,
+    longContextInputPer1MTokens: 16,
+    longContextOutputPer1MTokens: 60,
+    longContextCacheReadPer1MTokens: 0.8,
+    longContextCacheWritePer1MTokens: 20,
+  },
+  "gpt-6.2-sol-healthcare": {
+    inputPer1MTokens: 2,
+    outputPer1MTokens: 10,
+    cacheReadPer1MTokens: 0.1,
+    cacheWritePer1MTokens: 2.5,
+    longContextThreshold: 272000,
+    longContextInputPer1MTokens: 4,
+    longContextOutputPer1MTokens: 15,
+    longContextCacheReadPer1MTokens: 0.2,
+    longContextCacheWritePer1MTokens: 5,
+  },
+  "gpt-6-astra-healthcare": {
+    inputPer1MTokens: 10,
+    outputPer1MTokens: 50,
+    cacheReadPer1MTokens: 1,
+    longContextThreshold: 272000,
+    longContextInputPer1MTokens: 20,
+    longContextOutputPer1MTokens: 75,
+    longContextCacheReadPer1MTokens: 2,
+  },
+  "gpt-6.1-sol-healthcare": {
+    inputPer1MTokens: 2,
+    outputPer1MTokens: 10,
+    cacheReadPer1MTokens: 0.1,
+    longContextThreshold: 272000,
+    longContextInputPer1MTokens: 4,
+    longContextOutputPer1MTokens: 15,
+    longContextCacheReadPer1MTokens: 0.2,
+  },
   // GPT-5.6 Cyber — approval-gated offensive/defensive security (2026-08-07)
   "gpt-5.6-cyber": {
     inputPer1MTokens: 12.5,
@@ -253,17 +317,18 @@ export const openaiPricing: ProviderPricing = {
     outputPer1MTokens: 25,
     cacheReadPer1MTokens: 0.5,
   },
-  // Daybreak aliases currently route to GPT-5.6 Sol / Cyber.
+  // Daybreak aliases currently route to GPT-5.6 Sol / Cyber (Blue is
+  // deprecated but still routes to Sol at its post-promotion rates).
   "daybreak-blue-latest": {
-    inputPer1MTokens: 4,
-    outputPer1MTokens: 20,
-    cacheReadPer1MTokens: 0.4,
-    cacheWritePer1MTokens: 5,
+    inputPer1MTokens: 5,
+    outputPer1MTokens: 30,
+    cacheReadPer1MTokens: 0.5,
+    cacheWritePer1MTokens: 6.25,
     longContextThreshold: 272000,
-    longContextInputPer1MTokens: 8,
-    longContextOutputPer1MTokens: 30,
-    longContextCacheReadPer1MTokens: 0.8,
-    longContextCacheWritePer1MTokens: 10,
+    longContextInputPer1MTokens: 10,
+    longContextOutputPer1MTokens: 45,
+    longContextCacheReadPer1MTokens: 1,
+    longContextCacheWritePer1MTokens: 12.5,
     ...nativeWebSearch,
   },
   "daybreak-red-latest": {
@@ -336,6 +401,9 @@ export const openaiPricing: ProviderPricing = {
     cacheReadPer1MTokens: 0.125,
     ...nativeWebSearch,
   },
+  // gpt-5, gpt-5-mini, gpt-5-nano, gpt-5-pro, o3 and o3-pro (and their dated
+  // snapshots) shut down on 2026-12-11 with no reroute; kept for historical
+  // usage.
   "gpt-5": {
     inputPer1MTokens: 1.25,
     outputPer1MTokens: 10,
@@ -797,6 +865,9 @@ export const openaiPricing: ProviderPricing = {
       "auto": 0.053,
     },
   },
+  // gpt-image-1.5 (and its 2025-12-16 snapshot), chatgpt-image-latest and
+  // gpt-image-1-mini shut down on 2026-12-01 with no reroute; kept for
+  // historical usage.
   // gpt-image-1.5: text in $5, image in $8, image out $32 /1M.
   "gpt-image-1.5": {
     inputPer1MTokens: 5,
@@ -954,5 +1025,8 @@ export const openaiPricing: ProviderPricing = {
 
 // Official Daybreak IDs include the gpt- prefix. Keep the existing unprefixed
 // IDs above available for callers that already use them.
+// The pricing and deprecations pages name GPT-5.5 Cyber gpt-5.5-cyber-preview
+// (deprecated, shutdown 2027-02-01).
+openaiPricing["gpt-5.5-cyber-preview"] = { ...openaiPricing["gpt-5.5-cyber"] };
 openaiPricing["gpt-daybreak-blue-latest"] = { ...openaiPricing["daybreak-blue-latest"] };
 openaiPricing["gpt-daybreak-red-latest"] = { ...openaiPricing["daybreak-red-latest"] };

@@ -937,18 +937,27 @@ const cost2 = calculateCost({
   GPT-6.2 Sol (GPT-6.1 Sol's rates)
 - GPT-6.2 Astra for Law (GPT-6.2 Astra's rates; promotional pricing through
   2026-12-31)
+- Healthcare configurations `gpt-6.2-astra-healthcare`, `gpt-6.2-sol-healthcare`,
+  `gpt-6-astra-healthcare` and `gpt-6.1-sol-healthcare` (base models' rates,
+  promotional through 2026-12-31; medical search is not priced)
 - GPT-6 Astra, Sol, Luna (including cache reads/writes and >272K long context pricing)
 - GPT-6.1 Sol ($2/$10 input/output, $0.10 cached input, $2.50 cache write;
   >272K uses $4/$15, $0.20 cached input, $5 cache write per 1M tokens)
 - GPT-6.1 Terra ($1/$5 input/output, $0.05 cached input, $1.25 cache write;
   >272K uses $2/$7.50, $0.10 cached input, $2.50 cache write per 1M tokens)
 - GPT-6 Cyber and GPT-6 Rosalind (trusted access, >272K long context
-  pricing) and GPT-6 Astra for Law (promotional pricing through 2026-12-31)
-- GPT-5.5 Cyber and GPT-Rosalind Research / Discovery (trusted access)
-- GPT-Live 1 (session duration billing)
-- GPT-5.6 Sol, Terra, Luna, Cyber; `gpt-5.6` and Daybreak aliases
+  pricing; Rosalind's $10/$50 is promotional through 2026-12-31) and GPT-6
+  Astra for Law (promotional pricing through 2026-12-31)
+- GPT-5.5 Cyber (also as `gpt-5.5-cyber-preview`) and GPT-Rosalind Research /
+  Discovery (trusted access)
+- GPT-Live 1.1 and 1 (active session duration billing; $0.02/min standby is
+  not modeled)
+- GPT-5.6 Sol ($5/$30 since its promotion ended on 2026-11-30), Terra, Luna,
+  Cyber; `gpt-5.6` and Daybreak aliases
 - GPT-5.5, GPT-5.4, GPT-5.2, GPT-5.1, GPT-5 and their registered variants
-- GPT Image 2.6 / 2.5 Sunburst / Flare, GPT Image 2 / 1.5 / 1 / 1 Mini, ChatGPT Image
+  (GPT-5, 5 Mini / Nano / Pro, o3 and o3-pro shut down 2026-12-11)
+- GPT Image 2.6 / 2.5 Sunburst / Flare, GPT Image 2 / 1.5 / 1 / 1 Mini, ChatGPT
+  Image (1.5, 1 Mini and ChatGPT Image shut down 2026-12-01)
 - GPT-4o, GPT-4o-mini
 - GPT-4.1, GPT-4.1-mini, GPT-4.1-nano
 - GPT-4 Turbo, GPT-4, GPT-4-32k
