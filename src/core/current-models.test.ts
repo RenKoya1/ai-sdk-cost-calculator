@@ -59,8 +59,12 @@ describe("September 2026 model updates", () => {
       .toMatchObject({ audioInputCost: 0.00525, audioOutputCost: 0.0315, totalCost: 0.03675 });
   });
 
-  it.each(["gemini-omni-1.1-flash", "gemini-omni-flash-preview"])(
-    "splits video and text output without double billing for %s", (model) => {
+  // gemini-omni-1.1-flash has billed at 1.2's $12/1M video rate since 2026-12-03.
+  it.each([
+    ["gemini-omni-1.1-flash", 0.69504, 0.70554],
+    ["gemini-omni-flash-preview", 1.0136, 1.0241],
+  ] as const)(
+    "splits video and text output without double billing for %s", (model, videoCost, totalCost) => {
       const videoUsage: LanguageModelUsage = {
         ...zeroUsage, inputTokens: 1000, outputTokens: 58920, totalTokens: 59920,
         inputTokenDetails: { noCacheTokens: 1000, cacheReadTokens: 0, cacheWriteTokens: 0 },
@@ -68,9 +72,9 @@ describe("September 2026 model updates", () => {
       };
       expect(getCost(model, videoUsage, { videoOutputTokens: 57920 })).toMatchObject({
         inputCost: 0.0015, outputCost: 0.0045, reasoningCost: 0.0045,
-        videoGenerationCost: 1.0136, totalCost: 1.0241,
+        videoGenerationCost: videoCost, totalCost,
       });
-      expect(calculateVideoCost({ model, seconds: 10 }).totalCost).toBe(1.0136);
+      expect(calculateVideoCost({ model, seconds: 10 }).totalCost).toBe(videoCost);
       expect(getCost(model, videoUsage, { videoOutputTokens: -10 }).videoGenerationCost).toBe(0);
     },
   );

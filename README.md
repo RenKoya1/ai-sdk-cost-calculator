@@ -977,17 +977,23 @@ const cost2 = calculateCost({
 
 - Gemini 4 Neon ($3/$15 input/output, $0.15 cache read; one rate across the
   1M window)
-- Gemini 4 Carbon ($2/$10 and $0.10 cache read through 2026-11-30, doubling
-  on 2026-12-01) and Gemini 4 Hydrogen ($1.50/$7.50, $0.075 cache read)
+- Gemini 4 Carbon ($4/$20, $0.20 cache read since the intro rates ended on
+  2026-12-01) and Gemini 4 Hydrogen ($1.50/$7.50, $0.075 cache read)
 - Gemini Decision 1 (`gemini-decision-1`, $0.10/1M input, no output tokens)
-- Gemini 4 Argon ($2/$10 input/output and $0.10 cache read through
-  2026-11-30, doubling on 2026-12-01; one rate across the 1M window)
+- Gemini 4 Argon ($4/$20 input/output and $0.20 cache read since 2026-12-01;
+  one rate across the 1M window; routes to Carbon from 2026-12-15)
+- Gemini 4 Live and Live Translate (priced as 3.8 Live / 3.5 Live Translate)
 - Gemini 3.8 Flash, 3.8 Live, 3.8 Live Extended Thinking
-- Nano Banana 2.1 (`gemini-nano-banana-2.1`, per-size image pricing)
+- Nano Banana 3 (`gemini-nano-banana-3`, 1K to 8K per-size image pricing) and
+  Nano Banana 2.1
+- Genie 4 (`genie-4`, $17.50/1M video output at 5,760 tokens/second)
 - Gemini 3.8 Flash TTS / Flash-Lite TTS, including batch pricing
-- Gemini 3.5 Transcribe / Transcribe Live, Gemini Omni 1.2 / 1.1 Flash
+- Gemini 3.5 Transcribe / Transcribe Live, Gemini Omni 1.2 / 1.1 Flash (1.1
+  bills at 1.2 rates since 2026-12-03)
 - Gemini 3 Pro, 3 Flash
-- Gemini 2.5 Pro, 2.5 Flash, 2.5 Flash-Lite
+- Gemini 2.5 Flash-Lite. `gemini-2.5-pro` and `gemini-2.5-flash` have routed
+  to Gemini 3.8 Flash and 3.5 Flash-Lite since 2026-12-01 and bill at those
+  rates
 - Gemini 2.0 Flash, 2.0 Flash-Lite
 - Gemini 1.5 Pro, 1.5 Flash, 1.5 Flash-8B
 
@@ -1109,10 +1115,11 @@ for customers with continued Sonar access.
 - `gemini-3.5-transcribe` / `gemini-3.5-transcribe-live`: pass `audioTokens`
   and `textTokens` to `calculateTranscriptionCost`. Their advertised per-minute
   costs are estimates; actual token usage determines the bill.
-- `gemini-omni-1.1-flash`: pass `videoOutputTokens` (included in
+- `gemini-omni-1.2-flash` / `-1.1-flash`: pass `videoOutputTokens` (included in
   `usage.outputTokens`) to `calculateCost` for mixed text/video output.
   `calculateVideoCost({ model, seconds })` estimates 720p video output only at
   5,792 tokens/second; calculate input and text separately in that mode.
+  `genie-4` works the same way at 5,760 tokens/second (240 tokens per frame).
   [Google pricing](https://ai.google.dev/gemini-api/docs/pricing).
 
 The September audit also checked the current OpenAI, Anthropic, Kimi, Qwen,
@@ -1134,7 +1141,7 @@ Some models have tiered pricing based on input token count:
 | GPT-6 Luna        | 272K      | $0.10/$0.50 | $0.20/$0.75  |
 | Claude Sonnet 4.5 | 200K      | $3/$15      | $6/$22.50    |
 | Claude Haiku 5.5  | 100K      | $0.10/$0.50 | $0.50/$2.50  |
-| Gemini 2.5 Pro    | 200K      | $1.25/$10   | $2.50/$15    |
+| Gemini 3.1 Pro    | 200K      | $2/$12      | $4/$18       |
 | Gemini 1.5 Pro    | 128K      | $1.25/$5    | $2.50/$10    |
 | Grok 4 Fast       | 128K      | $0.20/$0.50 | $0.40/$1.00  |
 | Grok 4.7          | ≥200K     | $2/$6       | $4/$12       |

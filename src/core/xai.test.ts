@@ -68,6 +68,7 @@ describe("Grok 4.7 pricing", () => {
 
   it("uses inclusive thresholds only for models that specify them", () => {
     expect(calculateCost({ model: "grok-4.6", usage: usage(200000) }).isLongContext).toBe(true);
-    expect(calculateCost({ model: "gemini-2.5-pro", usage: usage(200000) }).isLongContext).toBe(false);
+    expect(calculateCost({ model: "gemini-3.1-pro-preview", usage: usage(200000) }).isLongContext).toBe(false);
+    expect(calculateCost({ model: "gemini-3.1-pro-preview", usage: usage(200001) }).isLongContext).toBe(true);
   });
 });

@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Gemini 4 Argon and Carbon intro pricing ended 2026-11-30; both now bill
+  $4 / $20 with $0.20 cache read. Argon is deprecated and routes to Carbon at
+  the same rates from 2026-12-15.
+- `gemini-2.5-pro` and `gemini-2.5-flash` have routed to `gemini-3.8-flash`
+  and `gemini-3.5-flash-lite` since 2026-12-01 and now carry those records:
+  2.5 Pro loses its >200K tier and drops to $0.75 / $3.75 (3.8 Flash intro
+  rates, doubling 2027-01-01); both move from $35 / $25 to $14 / $14 per 1k
+  Search / Maps grounding, and 2.5 Flash audio input drops from $1 to $0.30.
+- `gemini-omni-1.1-flash` has billed at Omni 1.2 rates since 2026-12-03:
+  video output falls from $17.50 to $12 per 1M.
+  Verified 2026-12-09 against the AI Studio pricing and deprecations pages.
+
 ### Added
 
 - Meta Model API as a native provider (`meta`), verified 2026-12-09 against
@@ -24,6 +38,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   zero `customPricing` for free-period requests. Only versioned IDs are
   registered because the API has no aliases. SAM 3.1 ($2.50/1k images,
   $0.20/1k video frames) is not priced.
+- Genie 4 (`genie-4`, GA 2026-11-19, Interactions API): $1.50 input, $9 text
+  output and $17.50 video output (audio included) per 1M tokens, at 240
+  tokens per frame (5,760 tokens/second, about $0.1008/s). Gemini 4 Live
+  (`gemini-4-live`) and Gemini 4 Live Translate (`gemini-4-live-translate`),
+  released 2026-12-02, at the Gemini 3.8 Live and 3.5 Live Translate rates.
+  Nano Banana 3 (`gemini-nano-banana-3`, GA 2026-12-08): $1.50 / $7.50, $30
+  per 1M image output, $0.0336 / $0.0504 / $0.113 / $0.3402 per 1K / 2K /
+  4K / 8K image. Verified 2026-12-09.
 - Gemini 4 Neon (`gemini-4-neon`, GA 2026-11-18): $3 input / $15 output
   (incl. thinking), $0.15 cache read per 1M tokens across the 1M window, plus
   $14/1k Search and Maps grounding. Implicit caching only, so no storage

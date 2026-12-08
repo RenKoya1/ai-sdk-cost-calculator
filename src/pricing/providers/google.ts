@@ -1,6 +1,6 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://aistudio.google.com/docs/pricing (2026-11-19)
+// Source: https://aistudio.google.com/docs/pricing (2026-12-09)
 // Grounding with Google Search:
 //   - Gemini 3 family: 5,000 queries/month free (shared across Gemini 3), then $14/1k
 //   - Gemini 2.5 family: 1,500 RPD free, then $35/1k
@@ -23,20 +23,21 @@ export const googlePricing: ProviderPricing = {
     audioInputPer1MTokens: 3.5,
     outputPer1MTokens: 21,
   },
+  // Since 2026-12-03 requests route to gemini-omni-1.2-flash and bill at its
+  // rates (pricing page, verified 2026-12-09); was $17.50/1M video output.
   "gemini-omni-1.1-flash": {
     inputPer1MTokens: 1.5,
-    audioInputPer1MTokens: 1.5,
     outputPer1MTokens: 9,
     reasoningPer1MTokens: 9,
-    videoOutputPer1MTokens: 17.5,
-    videoGenerationPerSecond: 5792 * 17.5 / 1_000_000,
+    videoOutputPer1MTokens: 12,
+    videoGenerationPerSecond: 5792 * 12 / 1_000_000,
   },
   // Gemini Omni 1.2 Flash - GA 2026-11-05. Verified 2026-11-10:
   // https://ai.google.dev/gemini-api/docs/pricing , changelog. Video output
   // dropped 30% vs 1.1 ($17.50 -> $12.00/1M). Per-second rate keeps the 5,792
   // tokens/second convention used for 1.1 (~$0.07/s at 720p). No audio-input,
-  // cache or batch rates are listed. gemini-omni-1.1-flash auto-routes to 1.2
-  // (billed at 1.2 rates) on 2026-12-03; 1.1 rates stay until then.
+  // cache or batch rates are listed. gemini-omni-1.1-flash has routed here
+  // (billed at 1.2 rates) since 2026-12-03.
   "gemini-omni-1.2-flash": {
     inputPer1MTokens: 1.5,
     outputPer1MTokens: 9,
@@ -44,29 +45,44 @@ export const googlePricing: ProviderPricing = {
     videoOutputPer1MTokens: 12,
     videoGenerationPerSecond: 5792 * 12 / 1_000_000,
   },
+  // Genie 4 (GA 2026-11-19, Interactions API v1beta only; verified
+  // 2026-12-09). Paid only; no caching, Batch, Flex or Priority. Input
+  // (text or reference image) $1.50/1M; text output $9/1M; video output
+  // $17.50/1M with 48 kHz stereo audio included, at 240 tokens/frame
+  // (5,760 tokens/second at 24 fps, ~$0.1008/s). Billing runs until
+  // complete() is called. No separate thinking rate is published.
+  "genie-4": {
+    inputPer1MTokens: 1.5,
+    outputPer1MTokens: 9,
+    videoOutputPer1MTokens: 17.5,
+    videoGenerationPerSecond: 5760 * 17.5 / 1_000_000,
+  },
   // Gemini 4 Argon - flagship reasoning model (GA 2026-10-13), paid tier only.
-  // One rate across the full 1M window. Intro pricing through 2026-11-30;
-  // rates double on 2026-12-01: input $2 -> $4, output (incl. thinking)
-  // $10 -> $20, cache read $0.10 -> $0.20. Implicit caching only, so there is
-  // no storage rate. Grounding: $14/1k Search and Maps (5k free/month shared).
+  // One rate across the full 1M window. Intro pricing ($2 / $10 / $0.10)
+  // ended 2026-11-30; every rate doubled on 2026-12-01 (verified 2026-12-09).
+  // Batch/Flex are half and Priority is $7.20 / $36 / $0.36; neither tier is
+  // modeled. Deprecated 2026-12-01: from 2026-12-15 requests route to
+  // gemini-4-carbon at Carbon's identical rates. Implicit caching only, so
+  // there is no storage rate. Grounding: $14/1k Search and Maps (5k
+  // free/month shared).
   "gemini-4-argon": {
-    inputPer1MTokens: 2,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.1,
-    reasoningPer1MTokens: 10,
+    inputPer1MTokens: 4,
+    outputPer1MTokens: 20,
+    cacheReadPer1MTokens: 0.2,
+    reasoningPer1MTokens: 20,
     webSearchPer1kRequests: 14,
     googleMapsPer1kRequests: 14,
   },
-  // Gemini 4 Carbon - GA 2026-11-10, paid tier only. Verified 2026-11-13:
+  // Gemini 4 Carbon - GA 2026-11-10, paid tier only. Verified 2026-12-09:
   // https://aistudio.google.com/docs/pricing , changelog. Same schedule as
-  // Argon: intro pricing through 2026-11-30; rates double on 2026-12-01:
-  // input $2 -> $4, output (incl. thinking) $10 -> $20, cache read
-  // $0.10 -> $0.20. Implicit caching only, so there is no storage rate.
+  // Argon: intro pricing ($2 / $10 / $0.10) ended 2026-11-30 and every rate
+  // doubled on 2026-12-01. Batch/Flex are half and Priority is $7.20 / $36 /
+  // $0.36 (not modeled). Implicit caching only, so there is no storage rate.
   "gemini-4-carbon": {
-    inputPer1MTokens: 2,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.1,
-    reasoningPer1MTokens: 10,
+    inputPer1MTokens: 4,
+    outputPer1MTokens: 20,
+    cacheReadPer1MTokens: 0.2,
+    reasoningPer1MTokens: 20,
     webSearchPer1kRequests: 14,
     googleMapsPer1kRequests: 14,
   },
@@ -330,6 +346,31 @@ export const googlePricing: ProviderPricing = {
     imageOutputDefaultSize: "1K",
     webSearchPer1kRequests: 14,
   },
+  // Nano Banana 3 (GA 2026-12-08, paid tier only; verified 2026-12-09). No
+  // caching. Adds an 8K tier (11,340 tokens). Layered SVG output bills at the
+  // same rates. Batch is half ($0.75 / $3.75 / $15 image) and is not modeled.
+  // Grounding covers Web and Image Search.
+  "gemini-nano-banana-3": {
+    inputPer1MTokens: 1.5,
+    outputPer1MTokens: 7.5, // Text and thinking output
+    reasoningPer1MTokens: 7.5,
+    imageOutputPer1MTokens: 30,
+    imageOutputTokensBySize: {
+      "1K": 1120,
+      "2K": 1680,
+      "4K": 3780,
+      "8K": 11340,
+    },
+    imageGenerationPricing: {
+      "1K": 0.0336,
+      "2K": 0.0504,
+      "4K": 0.113,
+      "8K": 0.3402,
+    },
+    imageGenerationPerImage: 0.0336, // Default 1K
+    imageOutputDefaultSize: "1K",
+    webSearchPer1kRequests: 14,
+  },
   // Nano Banana 2.1 (GA 2026-10-06; replaces 3.1 Flash Image). No caching
   // and no 512px tier. Grounding covers Web and Image Search.
   "gemini-nano-banana-2.1": {
@@ -413,23 +454,19 @@ export const googlePricing: ProviderPricing = {
     imageGenerationPerImage: 0.0336,
     imageOutputDefaultSize: "1K",
   },
-  // Gemini 2.5 Pro - with long context pricing (grounding: $35/1k, maps: $25/1k)
-  // Deprecated 2026-11-02: requests route to gemini-3.8-flash (billed at its
-  // rates) on 2026-12-01; these rates stay until then.
-  // Output price includes thinking tokens. Cache storage: $4.50/1M tokens/hour
+  // Gemini 2.5 Pro - deprecated 2026-11-02. Since 2026-12-01 requests route
+  // to gemini-3.8-flash and bill at its rates (deprecations page, verified
+  // 2026-12-09), so this mirrors that record: the old >200K tier, $35/1k
+  // Search and $25/1k Maps grounding and $4.50 storage no longer apply.
+  // 3.8 Flash intro rates last through 2026-12-31 and double on 2027-01-01.
   "gemini-2.5-pro": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.125,
-    cacheStoragePer1MTokensPerHour: 4.5,
-    reasoningPer1MTokens: 10,
-    longContextThreshold: 200000,
-    longContextInputPer1MTokens: 2.5,
-    longContextOutputPer1MTokens: 15,
-    longContextCacheReadPer1MTokens: 0.25,
-    longContextReasoningPer1MTokens: 15,
-    webSearchPer1kRequests: 35,
-    googleMapsPer1kRequests: 25,
+    inputPer1MTokens: 0.75,
+    outputPer1MTokens: 3.75,
+    cacheReadPer1MTokens: 0.075,
+    cacheStoragePer1MTokensPerHour: 0.5,
+    reasoningPer1MTokens: 3.75,
+    webSearchPer1kRequests: 14,
+    googleMapsPer1kRequests: 14,
   },
   "gemini-2.5-pro-preview": {
     inputPer1MTokens: 1.25,
@@ -445,19 +482,19 @@ export const googlePricing: ProviderPricing = {
     webSearchPer1kRequests: 35,
     googleMapsPer1kRequests: 25,
   },
-  // Gemini 2.5 Flash (grounding: $35/1k, maps: $25/1k)
-  // Deprecated 2026-11-02: requests route to gemini-3.5-flash-lite (billed at
-  // its rates) on 2026-12-01; these rates stay until then.
-  // Audio input: $1/1M, Cache audio: $0.10/1M, Storage: $1/1M/hour
+  // Gemini 2.5 Flash - deprecated 2026-11-02. Since 2026-12-01 requests
+  // route to gemini-3.5-flash-lite and bill at its rates (deprecations page,
+  // verified 2026-12-09), so this mirrors that record: audio input drops from
+  // $1 to the single $0.30 rate and grounding from $35/$25 to $14/$14 per 1k.
   "gemini-2.5-flash": {
     inputPer1MTokens: 0.3,
-    audioInputPer1MTokens: 1,
+    audioInputPer1MTokens: 0.3,
     outputPer1MTokens: 2.5,
     cacheReadPer1MTokens: 0.03,
     cacheStoragePer1MTokensPerHour: 1,
     reasoningPer1MTokens: 2.5,
-    webSearchPer1kRequests: 35,
-    googleMapsPer1kRequests: 25,
+    webSearchPer1kRequests: 14,
+    googleMapsPer1kRequests: 14,
   },
   "gemini-2.5-flash-preview": {
     inputPer1MTokens: 0.3,
@@ -715,6 +752,24 @@ export const googlePricing: ProviderPricing = {
     inputPer1MTokens: 0.5,
     outputPer1MTokens: 10,
   },
+  // Gemini 4 Live (released 2026-12-02, verified 2026-12-09) - priced
+  // identically to gemini-3.8-live. 128K context; no caching or batch.
+  // Input: $0.75 text, $3 audio (or $0.005/min), $1 image/video (or $0.002/min).
+  // Output: $4.50 text, $12 audio incl. thinking (or $0.018/min).
+  // Grounding $14/1k after the shared Gemini 3+ free tier.
+  "gemini-4-live": {
+    inputPer1MTokens: 0.75,
+    audioInputPer1MTokens: 3,
+    imageInputPer1MTokens: 1,
+    videoInputPer1MTokens: 1,
+    outputPer1MTokens: 4.5,
+    audioOutputPer1MTokens: 12,
+    audioInputPerMinute: 0.005,
+    imageInputPerMinute: 0.002,
+    videoInputPerMinute: 0.002,
+    audioOutputPerMinute: 0.018,
+    webSearchPer1kRequests: 14,
+  },
   // Gemini 3.8 Live (released 2026-09-15) - low-latency audio-to-audio, the
   // current stable replacement for gemini-3.1-flash-live-preview. Same rates:
   // Input: $0.75 text, $3 audio (or $0.005/min), $1 image/video (or $0.002/min).
@@ -773,6 +828,15 @@ export const googlePricing: ProviderPricing = {
     videoInputPer1MTokens: 3,
     outputPer1MTokens: 2,
     audioOutputPer1MTokens: 12,
+  },
+  // Gemini 4 Live Translate (released 2026-12-02, verified 2026-12-09) -
+  // priced identically to gemini-3.5-live-translate-preview. Audio bills at
+  // 25 tokens/second ($0.0053/min in, $0.0315/min out).
+  "gemini-4-live-translate": {
+    inputPer1MTokens: 3.5,
+    audioInputPer1MTokens: 3.5,
+    outputPer1MTokens: 21,
+    audioOutputPer1MTokens: 21,
   },
   // Gemini 3.5 Live Translate Preview - Speech-to-speech translation
   // Audio input: $3.50/1M, Audio output: $21/1M

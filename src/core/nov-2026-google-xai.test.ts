@@ -45,12 +45,13 @@ describe("November 2026 Google/xAI model updates", () => {
     outputTokenDetails: { textTokens: 1500, reasoningTokens: 500 },
   };
 
-  it("bills Gemini 4 Carbon at its intro rate with grounding", () => {
-    // input 80k*2/1M = 0.16; cache 20k*0.1/1M = 0.002; text 1500*10/1M = 0.015;
-    // reasoning 500*10/1M = 0.005; 2 searches * 14/1k = 0.028
+  it("bills Gemini 4 Carbon at its doubled post-intro rate with grounding", () => {
+    // Intro pricing ended 2026-11-30.
+    // input 80k*4/1M = 0.32; cache 20k*0.2/1M = 0.004; text 1500*20/1M = 0.03;
+    // reasoning 500*20/1M = 0.01; 2 searches * 14/1k = 0.028
     expect(calculateCost({ model: "gemini-4-carbon", usage: textUsage, webSearchRequests: 2 })).toMatchObject({
-      inputCost: 0.16, cacheReadCost: 0.002, outputCost: 0.015, reasoningCost: 0.005,
-      webSearchCost: 0.028, totalCost: 0.21,
+      inputCost: 0.32, cacheReadCost: 0.004, outputCost: 0.03, reasoningCost: 0.01,
+      webSearchCost: 0.028, totalCost: 0.392,
     });
   });
 
@@ -85,8 +86,8 @@ describe("November 2026 Google/xAI model updates", () => {
     });
   });
 
-  it("bills per-second video for 1.2 and keeps 1.1 rates", () => {
+  it("bills per-second video for 1.2 and for 1.1, which routes to 1.2", () => {
     expect(calculateVideoCost({ model: "gemini-omni-1.2-flash", seconds: 10 }).totalCost).toBe(0.69504);
-    expect(calculateVideoCost({ model: "gemini-omni-1.1-flash", seconds: 10 }).totalCost).toBe(1.0136);
+    expect(calculateVideoCost({ model: "gemini-omni-1.1-flash", seconds: 10 }).totalCost).toBe(0.69504);
   });
 });

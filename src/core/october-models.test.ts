@@ -126,13 +126,13 @@ describe("October 2026 model updates", () => {
     });
   });
 
-  it("bills Gemini 4 Argon at one intro rate across its 1M window", () => {
+  it("bills Gemini 4 Argon at one post-intro rate across its 1M window", () => {
     expect(calculateCost({ model: "gemini-4-argon", webSearchRequests: 2, usage: {
       ...usage, inputTokens: 900_000, totalTokens: 902_000,
       inputTokenDetails: { noCacheTokens: 890_000, cacheReadTokens: 10_000, cacheWriteTokens: 0 },
     } })).toMatchObject({
-      isLongContext: false, inputCost: 1.78, cacheReadCost: 0.001,
-      outputCost: 0.015, reasoningCost: 0.005, webSearchCost: 0.028, totalCost: 1.829,
+      isLongContext: false, inputCost: 3.56, cacheReadCost: 0.002,
+      outputCost: 0.03, reasoningCost: 0.01, webSearchCost: 0.028, totalCost: 3.63,
     });
   });
 
