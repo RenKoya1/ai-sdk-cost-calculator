@@ -29,6 +29,14 @@ describe("detectRequestsFromResult — Google Search grounding billing", () => {
     expect(webSearchRequests).toBe(3);
   });
 
+  it.each(["gemini-4-carbon", "gemini-4-live", "gemini-nano-banana-3"])(
+    "Gemini 4 and Nano Banana (%s) also count per query",
+    (model) => {
+      const { webSearchRequests } = detectRequestsFromResult(groundedResult(threeQueries), { model });
+      expect(webSearchRequests).toBe(3);
+    },
+  );
+
   it("Gemini 2.5 family is billed once per grounded prompt regardless of query count", () => {
     const { webSearchRequests } = detectRequestsFromResult(groundedResult(threeQueries), {
       model: "gemini-2.5-flash",

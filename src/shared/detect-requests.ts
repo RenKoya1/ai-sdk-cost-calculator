@@ -118,7 +118,7 @@ export interface DetectOptions {
   imageGenerationTools?: string[];
   /**
    * Model used for the request. Required to bill Google Search grounding
-   * correctly: the Gemini 3 family is charged per individual search query,
+   * correctly: Gemini 3 and newer are charged per individual search query,
    * while Gemini 2.5/2.0/1.5 (and the same models on Vertex AI) are charged
    * once per grounded prompt regardless of how many queries the model issued.
    * When omitted, grounding defaults to the conservative per-prompt count.
@@ -128,13 +128,16 @@ export interface DetectOptions {
 
 /**
  * Google Search grounding billing differs by model family:
- *   - Gemini 3 family: billed per individual search query
+ *   - Gemini 3 and newer (Gemini 4, Nano Banana): billed per individual
+ *     search query
  *   - Gemini 2.5 / 2.0 / 1.5 (incl. Vertex AI): billed per grounded prompt
- * See https://ai.google.dev/gemini-api/docs/pricing.
+ * See https://aistudio.google.com/docs/pricing.
  */
+const PER_QUERY_GROUNDING_MODEL = /^gemini-([3-9]|\d{2,}|nano-banana)/;
+
 function billsGroundingPerQuery(model: LanguageModel | string | undefined): boolean {
   if (!model) return false;
-  return getModelId(model).startsWith("gemini-3");
+  return PER_QUERY_GROUNDING_MODEL.test(getModelId(model));
 }
 
 interface ToolCall {

@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `detectRequestsFromResult` counted Google Search grounding once per prompt
+  for Gemini 4 and Nano Banana models because only `gemini-3*` IDs were
+  treated as per-query. Every Gemini 3-and-newer ID (`gemini-4-*`,
+  `gemini-nano-banana-*`) now counts each search query, as the pricing page
+  states. Gemini 2.5 / 2.0 / 1.5 stay per grounded prompt.
+
 ### Changed
 
 - Gemini 4 Argon and Carbon intro pricing ended 2026-11-30; both now bill

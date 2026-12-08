@@ -299,8 +299,9 @@ const cost = calculateCost({
 ```
 
 > **Pass `model` when detecting Google Search grounding.** Google bills grounding
-> differently by model family: the **Gemini 3** family is charged **per search
-> query** ($14/1k), while **Gemini 2.5 / 2.0 / 1.5** (and the same models on
+> differently by model family: **Gemini 3 and newer** (including Gemini 4 and
+> Nano Banana) are charged **per search query** ($14/1k), while
+> **Gemini 2.5 / 2.0 / 1.5** (and the same models on
 > **Vertex AI**) are charged **once per grounded prompt** ($35/1k for 2.5),
 > regardless of how many queries the model issued internally. Detection reads
 > grounding metadata from `providerMetadata.google` (`@ai-sdk/google`) **and**
@@ -883,7 +884,7 @@ const result = await generateText({
 });
 
 // Pass `model` so Google Search grounding is billed per the model's family
-// (Gemini 3 = per query, Gemini 2.5/2.0/1.5 + Vertex = per grounded prompt).
+// (Gemini 3+ = per query, Gemini 2.5/2.0/1.5 + Vertex = per grounded prompt).
 const { webSearchRequests, googleMapsRequests } = detectRequestsFromResult(result, {
   model: "gemini-2.0-flash",
 });
