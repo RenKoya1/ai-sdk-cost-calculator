@@ -76,6 +76,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   zero `customPricing` for free-period requests. Only versioned IDs are
   registered because the API has no aliases. SAM 3.1 ($2.50/1k images,
   $0.20/1k video frames) is not priced.
+- GLM-5.4 (`glm-5.4`, API ~2026-12-02) at GLM-5.3's $1.40 / $4.40 with
+  $0.26 cache read, and Mistral-hosted `zai-glm-5-4` at $1.40 / $4.40 with
+  $0.14 cache read. Qwen4 35B-A3B (`qwen4-35b-a3b`, 2026-12-04): $0.06 /
+  $0.36, $0.003 cache hit and $0.075 5-minute cache creation, one tier across
+  1M. Qwen `decision-model` (GA 2026-11-25, $0.042/1M input; the free
+  preview goes offline 2026-12-14) and Qwen Audio 3.1 Live
+  (`qwen-audio-3.1-live`, $0.000710 per session second; the 3-second minimum
+  is not modeled). Perplexity contextual embeddings v2
+  (`pplx-embed-v2-context-9b` $0.12 text / $0.42 image,
+  `pplx-embed-v2-context-0.6b` $0.02 / $0.40) and Decisions API v1.3
+  (`pplx-decider-v1.3` $0.02, `pplx-decider-flash-v1.3` $0.01 per 1M input,
+  $0.001 per grounding search). Kimi K2.7 Code Highspeed
+  (`kimi-k2.7-code-highspeed`, $1.90 / $8 / $0.38). Verified 2026-12-09.
+- Notes only: Codestral 25.08 (`codestral-2508`, `codestral-latest`) is
+  deprecated and retires 2026-12-31.
 - OpenAI healthcare configurations (2026-11-24, Responses API only) at
   promotional base-model rates through at least 2026-12-31:
   `gpt-6.2-astra-healthcare` ($8 / $40, $0.40 / $10 cache),

@@ -1045,11 +1045,18 @@ Monday-Friday). Off-peak requests are billed at 50% of these rates.
 ### Qwen, GLM, and other providers
 
 - Qwen4 Max (`qwen4-max`, $1.50/$4.50, $0.075 cache read, $1.875 cache write)
+  and Qwen4 35B-A3B (`qwen4-35b-a3b`, $0.06/$0.36, $0.003 cache read, $0.075
+  cache write)
+- Qwen `decision-model` ($0.042/1M input) and Qwen Audio 3.1 Live
+  (`qwen-audio-3.1-live`, $0.000710 per session second via
+  `sessionDurationSeconds`)
+- GLM-5.4 (`glm-5.4`, $1.40/$4.40, $0.26 cache read) and Mistral-hosted
+  `zai-glm-5-4` ($0.14 cache read)
 - Qwen3.8 Max / Flash (including `qwen3.8-max-0902`), Qwen3.7 Max / Plus,
   Qwen3.6 Plus / Flash, and the Qwen3 family
 - Qwen3.8 2.4T-A95B / 27B, Omni Flash / Omni Flash Realtime
 - Qwen Audio 3.1 Realtime Plus and ASR Flash / Filetrans / Message / Streaming
-- `decision-model-preview` (currently free)
+- `decision-model-preview` (free; goes offline 2026-12-14)
 - GLM-5.3, GLM-5.3-Flash / FlashX / FlashX-Legal, GLM-OCR, and the GLM-5 / 4.x families
 - Mistral Large 4 ($0.70/$2.10), Medium 3.5 (`mistral-medium-3` alias),
   Voxtral 3 TTS / Transcribe, and Mistral-hosted `zai-glm-5-3` /
@@ -1101,12 +1108,16 @@ per image and `muse-voice-transcribe-1.0` is $0.18 per hour of audio. SAM 3.1
 (per image / video frame) is not priced. Verified 2026-12-09 against
 [Meta Model API pricing](https://dev.meta.ai/docs/pricing-rate-limits).
 
-### Perplexity (10 models)
+### Perplexity
 
 - Sonar, Sonar Small
 - Sonar Pro
 - Sonar Reasoning, Sonar Reasoning Pro
 - Sonar Deep Research ($3/1M reasoning tokens; citation tokens not modeled)
+- Embeddings v1 and contextual embeddings v2 (`pplx-embed-v2-context-9b` /
+  `-0.6b`; image tokens via `imageInputTokens` in `calculateCost`)
+- Decisions API `pplx-decider-v1.3` / `pplx-decider-flash-v1.3` (input only,
+  $0.001 per grounding search)
 
 Sonar Chat Completions support ended 2026-09-27. These are the legacy rates
 for customers with continued Sonar access.

@@ -142,15 +142,19 @@ describe("native web-search pricing", () => {
     const moonshotModels = Object.entries(moonshotPricing).filter(
       ([, pricing]) => pricing.webSearchPer1kRequests !== undefined,
     );
-    expect(moonshotModels).toHaveLength(6);
+    expect(moonshotModels).toHaveLength(7);
     for (const [model, pricing] of moonshotModels) {
       expect(pricing.webSearchPer1kRequests, model).toBe(5);
     }
 
     const perplexityModels = Object.entries(perplexityPricing).filter(
-      ([, pricing]) => pricing.webSearchPer1kRequests !== undefined,
+      ([model, pricing]) =>
+        pricing.webSearchPer1kRequests !== undefined && !model.startsWith("pplx-decider"),
     );
     expect(perplexityModels).toHaveLength(6);
+    // Decisions API grounding is $0.001 per search.
+    expect(perplexityPricing["pplx-decider-v1.3"].webSearchPer1kRequests).toBe(1);
+    expect(perplexityPricing["pplx-decider-flash-v1.3"].webSearchPer1kRequests).toBe(1);
     for (const [model, pricing] of perplexityModels) {
       expect([5, 6], model).toContain(pricing.webSearchPer1kRequests);
     }

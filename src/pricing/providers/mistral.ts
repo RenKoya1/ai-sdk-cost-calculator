@@ -1,6 +1,6 @@
 import type { ProviderPricing } from "../types";
 
-// Source: https://mistral.ai/pricing/api, https://docs.mistral.ai (2026-11-10)
+// Source: https://mistral.ai/pricing/api, https://docs.mistral.ai (2026-12-09)
 // Cached input: official "-90% on input tokens" rule → cacheRead = 10% of
 // input price, applied to current-generation models on the pricing page.
 // "-latest" aliases repointed 2026: medium → Medium 3.5 (2604),
@@ -8,6 +8,14 @@ import type { ProviderPricing } from "../types";
 export const mistralPricing: ProviderPricing = {
   // Verified 2026-09-22: https://docs.mistral.ai/inference/pricing
   // Mistral-hosted GLM uses Mistral's cache rate, distinct from native Z.ai.
+  // GLM 5.4 on Mistral (2026-12-02, verified 2026-12-09): 1M context, 128K
+  // max output. zai-glm-latest / zai-glm-5 still point to GLM 5.3. EU and
+  // global regional endpoints add 10% (not modeled).
+  "zai-glm-5-4": {
+    inputPer1MTokens: 1.4,
+    outputPer1MTokens: 4.4,
+    cacheReadPer1MTokens: 0.14,
+  },
   "zai-glm-5-3": {
     inputPer1MTokens: 1.4,
     outputPer1MTokens: 4.4,
@@ -174,7 +182,8 @@ export const mistralPricing: ProviderPricing = {
     inputPer1MTokens: 0.1,
     outputPer1MTokens: 0.1,
   },
-  // Codestral
+  // Codestral 25.08 — deprecated 2026-11-30, retires 2026-12-31 with no named
+  // replacement; already removed from the pricing page.
   "codestral-latest": {
     inputPer1MTokens: 0.3,
     outputPer1MTokens: 0.9,

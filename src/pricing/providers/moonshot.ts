@@ -9,8 +9,9 @@ import type { ProviderPricing } from "../types";
 // (90% discount). Flat across the full 1M context window — no long-context
 // surcharge. Thinking cannot be disabled; reasoning tokens billed as output.
 // Web search tool: $0.005 per successful call ($5/1k); result tokens billed
-// as prompt tokens. Batch API = 60% of standard price (k2.7-code/k2.6/k2.5
-// only — not k3).
+// as prompt tokens. Batch API = 60% of standard price plus cache-write fees;
+// since October 2026 it also covers k3.1-pro and k3 (not modeled).
+// Re-verified 2026-12-09.
 export const moonshotPricing: ProviderPricing = {
   // Kimi K3.1 Pro (Oct 2026) — 1M context, always-on thinking, flat pricing.
   "kimi-k3.1-pro": {
@@ -35,6 +36,13 @@ export const moonshotPricing: ProviderPricing = {
     cacheReadPer1MTokens: 0.3,
     cacheWritePer1MTokens: 3,
     reasoningPer1MTokens: 15,
+    webSearchPer1kRequests: 5,
+  },
+  // Kimi K2.7 Code Highspeed — 2x K2.7 Code rates (verified 2026-12-09)
+  "kimi-k2.7-code-highspeed": {
+    inputPer1MTokens: 1.9,
+    outputPer1MTokens: 8,
+    cacheReadPer1MTokens: 0.38,
     webSearchPer1kRequests: 5,
   },
   // Kimi K2.7 Code — agentic coding model, 256K context

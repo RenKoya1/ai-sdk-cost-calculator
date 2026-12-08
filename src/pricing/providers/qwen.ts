@@ -1,7 +1,7 @@
 import type { ProviderPricing } from "../types";
 
 // Source: https://www.alibabacloud.com/help/en/model-studio/model-pricing
-// (International/Singapore endpoint, USD, snapshot 2026-11-10)
+// (International/Singapore endpoint, USD, snapshot 2026-12-09)
 // Tiered pricing simplified to base (lowest input-length) tier.
 // Cache rates follow the documented model/mode; request-specific modes may
 // require customPricing. See https://www.alibabacloud.com/help/en/model-studio/context-cache
@@ -65,10 +65,37 @@ export const qwenPricing: ProviderPricing = {
     audioInputPer1MTokens: 0.93,
     outputPer1MTokens: 0.7,
   },
-  // Input-only decision model, free during its current preview.
+  // Input-only decision model, free during its preview, which goes offline
+  // on 2026-12-14 in favor of decision-model.
   "decision-model-preview": {
     inputPer1MTokens: 0,
     outputPer1MTokens: 0,
+  },
+  // Decision Model (GA 2026-11-25): $0.042/1M input, no output charge.
+  // https://www.alibabacloud.com/help/en/model-studio/decision-model-stable
+  "decision-model": {
+    inputPer1MTokens: 0.042,
+    outputPer1MTokens: 0,
+  },
+  // Qwen Audio 3.1 Live (2026-11-23): realtime voice billed on session time,
+  // $0.000710/second (idle and mute included); backend model calls are
+  // separate. The 3-second minimum is not modeled.
+  // https://www.alibabacloud.com/help/en/model-studio/qwen-audio-3-1-live
+  "qwen-audio-3.1-live": {
+    inputPer1MTokens: 0,
+    outputPer1MTokens: 0,
+    sessionPerMinute: 0.00071 * 60,
+  },
+  // Qwen4 35B-A3B (2026-12-04, verified 2026-12-09): one tier up to the 1M
+  // context, same rate for thinking and non-thinking. Implicit and explicit
+  // cache hits $0.003; cache creation is the 5-minute rate (1-hour is $0.12).
+  // Global endpoints bill $0.057 / $0.339; use customPricing there.
+  // https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b
+  "qwen4-35b-a3b": {
+    inputPer1MTokens: 0.06,
+    outputPer1MTokens: 0.36,
+    cacheReadPer1MTokens: 0.003,
+    cacheWritePer1MTokens: 0.075,
   },
   // Qwen4 Max — new flagship, verified 2026-11-19. One tier up to the 1M
   // context, same rate for thinking and non-thinking. Explicit and implicit

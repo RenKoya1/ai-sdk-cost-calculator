@@ -45,6 +45,31 @@ export const perplexityPricing: ProviderPricing = {
     reasoningPer1MTokens: 3,
     webSearchPer1kRequests: 5,
   },
+  // Contextual embeddings v2 (Nov 2026, verified 2026-12-09): text and image
+  // tokens priced separately.
+  "pplx-embed-v2-context-9b": {
+    inputPer1MTokens: 0.12,
+    outputPer1MTokens: 0,
+    imageInputPer1MTokens: 0.42,
+  },
+  "pplx-embed-v2-context-0.6b": {
+    inputPer1MTokens: 0.02,
+    outputPer1MTokens: 0,
+    imageInputPer1MTokens: 0.4,
+  },
+  // Decisions API v1.3 (Nov 2026): input only. Web grounding is $0.001 per
+  // search; its $0.10-per-request cap and the $0.0005 per URL fetch are not
+  // modeled.
+  "pplx-decider-v1.3": {
+    inputPer1MTokens: 0.02,
+    outputPer1MTokens: 0,
+    webSearchPer1kRequests: 1,
+  },
+  "pplx-decider-flash-v1.3": {
+    inputPer1MTokens: 0.01,
+    outputPer1MTokens: 0,
+    webSearchPer1kRequests: 1,
+  },
   // Embeddings (GA Feb 2026)
   "pplx-embed-v1-0.6b": {
     inputPer1MTokens: 0.004,
