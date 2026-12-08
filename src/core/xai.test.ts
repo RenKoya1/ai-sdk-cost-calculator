@@ -72,3 +72,22 @@ describe("Grok 4.7 pricing", () => {
     expect(calculateCost({ model: "gemini-3.1-pro-preview", usage: usage(200001) }).isLongContext).toBe(true);
   });
 });
+
+describe("retired Grok Imagine image IDs", () => {
+  const noTokens: LanguageModelUsage = {
+    inputTokens: 0, outputTokens: 0, totalTokens: 0,
+    inputTokenDetails: { noCacheTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 },
+    outputTokenDetails: { textTokens: 0, reasoningTokens: 0 },
+  };
+
+  it.each(["grok-imagine-image-quality", "grok-imagine-image-pro"])(
+    "bills %s at grok-imagine-image-2.0 low-quality rates since 2026-11-02",
+    (model) => {
+      const at = (imageSize?: string) =>
+        calculateCost({ model, usage: noTokens, imageGenerations: 1, imageSize }).imageGenerationCost;
+      expect(at()).toBe(0.04);
+      expect(at("1K")).toBe(0.04);
+      expect(at("2K")).toBe(0.06);
+    },
+  );
+});

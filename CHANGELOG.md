@@ -28,6 +28,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `gemini-omni-1.1-flash` has billed at Omni 1.2 rates since 2026-12-03:
   video output falls from $17.50 to $12 per 1M.
   Verified 2026-12-09 against the AI Studio pricing and deprecations pages.
+- `grok-imagine-image-quality` and `grok-imagine-image-pro` retired on
+  2026-11-02 and are served by `grok-imagine-image-2.0` at quality low: both
+  now bill $0.04 (1K) / $0.05 (1.5K) / $0.06 (2K) plus $0.01 per input image,
+  down from $0.05-$0.07 and $0.07. `grok-build-0.1` reached end of life on
+  2026-11-19; it and the `grok-code-fast` aliases keep their rates for
+  historical usage. Verified 2026-12-09 against the xAI release notes.
 
 ### Added
 

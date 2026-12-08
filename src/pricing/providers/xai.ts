@@ -347,8 +347,10 @@ export const xaiPricing: ProviderPricing = {
     documentSearchPer1kRequests: 2.5,
     collectionsSearchPer1kRequests: 2.5,
   },
-  // Grok Build 0.1 (256K context) — coding/agentic model.
-  // grok-code-fast-1 / grok-code-fast now route here at this pricing.
+  // Grok Build 0.1 (256K context) — coding/agentic model. Reached end of life
+  // on 2026-11-19 and is no longer served; kept for historical usage, along
+  // with grok-code-fast-1 / grok-code-fast, which routed here. xAI has not
+  // said whether those aliases now error or route elsewhere.
   "grok-build-0.1": {
     inputPer1MTokens: 1,
     outputPer1MTokens: 2,
@@ -536,17 +538,24 @@ export const xaiPricing: ProviderPricing = {
     imageGenerationPerImage: 0.02,
     imageInputPerImage: 0.002,
   },
+  // grok-imagine-image-quality and -pro retired 2026-11-02; requests are now
+  // served by grok-imagine-image-2.0 at quality low ($0.04 1K, $0.06 2K, plus
+  // $0.01 per input image on edits), per the xAI release notes and the
+  // imagine-image-quality-nov-2 migration guide (verified 2026-12-09). The
+  // guide omits 1.5K, so 2.0's low-1.5K rate is used.
   "grok-imagine-image-quality": {
     inputPer1MTokens: 0,
     outputPer1MTokens: 0,
-    imageGenerationPerImage: 0.05,
+    imageGenerationPerImage: 0.04,
     imageInputPerImage: 0.01,
-    imageGenerationPricing: { "1K": 0.05, "1.5K": 0.06, "2K": 0.07 },
+    imageGenerationPricing: { "1K": 0.04, "1.5K": 0.05, "2K": 0.06 },
   },
   "grok-imagine-image-pro": {
     inputPer1MTokens: 0,
     outputPer1MTokens: 0,
-    imageGenerationPerImage: 0.07,
+    imageGenerationPerImage: 0.04,
+    imageInputPerImage: 0.01,
+    imageGenerationPricing: { "1K": 0.04, "1.5K": 0.05, "2K": 0.06 },
   },
   // REST $0.10/hour; WebSocket streaming $0.20/hour for both STT versions.
   "grok-voice-transcribe-2.0": {
