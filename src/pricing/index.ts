@@ -1,5 +1,12 @@
 // Re-export types and pricing from modular files
-export type { ModelPricing, ProviderPricing, ImageGenerationPricing } from "./types";
+export type {
+  ModelPricing,
+  ProviderPricing,
+  ImageGenerationPricing,
+  PricingSchedule,
+  PricingScheduleWindow,
+} from "./types";
+export { applyPricingSchedule, type PricingAtOptions } from "./schedule";
 
 export { openaiPricing } from "./providers/openai";
 export { anthropicPricing } from "./providers/anthropic";
@@ -36,6 +43,9 @@ import { glmPricing } from "./providers/glm";
 import { qwenPricing } from "./providers/qwen";
 import { moonshotPricing } from "./providers/moonshot";
 import { metaPricing } from "./providers/meta";
+import type { LanguageModel } from "ai";
+import { getModelId } from "../shared/model";
+import { applyPricingSchedule, type PricingAtOptions } from "./schedule";
 import type { ModelPricing, ProviderPricing } from "./types";
 
 // Provider name to pricing map
@@ -148,6 +158,31 @@ export function getModelPricingByModelId(
   }
 
   return undefined;
+}
+
+/**
+ * Look up a model's pricing and resolve its time-of-use schedule at `date`
+ * (default: now). Pass the request's send time and use the result as
+ * `customPricing`. Returns undefined for unknown models.
+ *
+ * @example
+ * ```typescript
+ * const sentAt = new Date();
+ * const result = await generateText({ model: deepseek("deepseek-flash"), prompt });
+ * const cost = calculateCost({
+ *   model: "deepseek-flash",
+ *   usage: result.usage,
+ *   customPricing: pricingAt("deepseek-flash", sentAt),
+ * });
+ * ```
+ */
+export function pricingAt(
+  model: LanguageModel | string,
+  date: Date = new Date(),
+  options?: PricingAtOptions,
+): ModelPricing | undefined {
+  const pricing = getModelPricingByModelId(getModelId(model));
+  return pricing && applyPricingSchedule(pricing, date, options);
 }
 
 export function getAllSupportedModels(): {

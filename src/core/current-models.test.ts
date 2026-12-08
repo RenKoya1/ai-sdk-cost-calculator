@@ -32,7 +32,7 @@ describe("September 2026 model updates", () => {
   });
 
   it("bills the DeepSeek Pro route at V4 Pro 0813 rates", () => {
-    expect(getModelPricingByModelId("deepseek-v4-pro")).toEqual({
+    expect(getModelPricingByModelId("deepseek-v4-pro")).toMatchObject({
       inputPer1MTokens: 1.32, outputPer1MTokens: 3.96, cacheReadPer1MTokens: 0.044,
     });
   });

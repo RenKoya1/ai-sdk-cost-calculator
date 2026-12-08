@@ -104,6 +104,8 @@ export {
   getModelPricing,
   getModelPricingByModelId,
   getAllSupportedModels,
+  pricingAt,
+  applyPricingSchedule,
   openaiPricing,
   anthropicPricing,
   googlePricing,
@@ -115,4 +117,7 @@ export {
   type ModelPricing,
   type ProviderPricing,
   type Provider,
+  type PricingSchedule,
+  type PricingScheduleWindow,
+  type PricingAtOptions,
 } from "./pricing";

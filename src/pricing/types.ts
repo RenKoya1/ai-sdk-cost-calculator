@@ -98,6 +98,30 @@ export interface ModelPricing {
   imageOutputOnly?: boolean;
   imageOutputTokensBySize?: Record<string, number>; // e.g., { "1K": 1120, "2K": 1680 }
   imageOutputDefaultSize?: string; // Default size key when imageSize is not specified (e.g., "1K")
+
+  // Time-of-use pricing (DeepSeek peak / off-peak). The rates above apply
+  // inside the schedule's windows; outside them every per-1M-token rate is
+  // multiplied by `outside.multiplier`. calculateCost ignores the schedule and
+  // always bills the in-window rates; resolve the rate for a request time with
+  // pricingAt() / applyPricingSchedule() and pass it as customPricing.
+  schedule?: PricingSchedule;
+}
+
+/**
+ * A recurring weekly window, in UTC. `days` uses Date#getUTCDay numbering
+ * (0 = Sunday … 6 = Saturday). `hours` is a half-open [start, end) range of
+ * UTC hours with 0 <= start < end <= 24; split windows that cross midnight.
+ */
+export interface PricingScheduleWindow {
+  days: number[];
+  hours: [number, number];
+}
+
+export interface PricingSchedule {
+  /** Windows in which the model's listed rates apply. */
+  windowsUtc: PricingScheduleWindow[];
+  /** Outside every window, per-1M-token rates are multiplied by this factor. */
+  outside: { multiplier: number };
 }
 
 /**

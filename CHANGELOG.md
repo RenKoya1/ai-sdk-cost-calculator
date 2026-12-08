@@ -66,6 +66,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Time-of-use pricing. `ModelPricing` accepts an optional `schedule`
+  (`windowsUtc` weekday/hour windows in UTC and an `outside.multiplier`), and
+  `pricingAt(model, date, { excludedDates })` / `applyPricingSchedule()`
+  resolve it to flat rates for `customPricing`. `calculateCost` still bills
+  the listed (in-window) rates, so existing call sites are unchanged.
+  DeepSeek's `deepseek-flash`, `deepseek-v4-pro`, `deepseek-v4-flash` and
+  `deepseek-v4-flash-vision-exp` carry the peak schedule: 01:00-04:00 and
+  06:00-10:00 UTC Monday to Friday at the listed rates, every other hour at
+  half price. Chinese public holidays are off-peak in full; pass them as
+  `excludedDates` because no holiday calendar is bundled. Rates and windows
+  verified 2026-12-09 against the DeepSeek pricing page (issue #1).
 - Meta Model API as a native provider (`meta`), verified 2026-12-09 against
   dev.meta.ai: Muse Wonder (`muse-wonder-1.0`, preview) at $4 / $20, $0.20
   cache read per 1M; Muse Spark `muse-spark-1.3` / `-1.2` / `-1.1` at $1.25 /

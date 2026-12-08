@@ -1041,7 +1041,8 @@ ID. Sources: [API pricing](https://docs.x.ai/developers/pricing) and
 - DeepSeek Coder
 
 DeepSeek rates are the peak-hour prices (01:00-04:00 and 06:00-10:00 UTC,
-Monday-Friday). Off-peak requests are billed at 50% of these rates.
+Monday-Friday, excluding Chinese public holidays). Off-peak requests are
+billed at 50% of these rates; see [Time-of-Use Pricing](#time-of-use-pricing).
 
 ### Qwen, GLM, and other providers
 
@@ -1195,6 +1196,43 @@ const cost = calculateCost({
   },
 });
 ```
+
+## Time-of-Use Pricing
+
+DeepSeek bills off-peak traffic at half price. Peak is 01:00-04:00 and
+06:00-10:00 UTC, Monday to Friday; weekends and Chinese public holidays are
+off-peak all day. `calculateCost` always uses the peak rate, so estimates
+never come in under the invoice. To bill the rate in effect when the request
+was sent, resolve it with `pricingAt` and pass it as `customPricing`:
+
+```typescript
+import { calculateCost, pricingAt } from "ai-sdk-cost-calculator";
+
+const sentAt = new Date();
+const result = await generateText({ model: deepseek("deepseek-flash"), prompt });
+
+const cost = calculateCost({
+  model: "deepseek-flash",
+  usage: result.usage,
+  customPricing: pricingAt("deepseek-flash", sentAt, {
+    // Chinese public holidays (UTC dates) are off-peak in full. The library
+    // ships no holiday calendar; without these dates a weekday holiday is
+    // billed at the peak rate.
+    excludedDates: ["2027-01-01"],
+  }),
+});
+```
+
+Outside the peak windows every per-1M-token rate (input, cached input,
+output, reasoning) is halved; per-request fees are unchanged. The schedule is
+attached to `deepseek-flash`, `deepseek-v4-pro` and the legacy
+`deepseek-v4-flash` / `deepseek-v4-flash-vision-exp` routes, not to gateway
+IDs such as `deepseek-v4.1-flash`. DeepSeek does not say whether billing uses
+the request start or completion time.
+
+Any `ModelPricing` can carry a `schedule` (`windowsUtc` with weekday/hour
+windows and an `outside.multiplier`); `applyPricingSchedule(pricing, date)`
+resolves a custom record the same way.
 
 ## TypeScript Types
 
