@@ -61,13 +61,18 @@ export function applyPricingSchedule(
 ): ModelPricing {
   const { schedule, ...rates } = pricing;
   if (!schedule) return pricing;
-  if (Number.isNaN(date.getTime())) {
+  if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
     throw new RangeError("applyPricingSchedule requires a valid Date.");
+  }
+  const multiplier = schedule.outside.multiplier;
+  if (typeof multiplier !== "number" || !Number.isFinite(multiplier) || multiplier < 0) {
+    throw new RangeError(
+      `Pricing schedule outside.multiplier must be a finite non-negative number, got ${String(multiplier)}.`,
+    );
   }
   if (isInsideWindow(schedule, date, options)) return rates;
 
   const resolved: ModelPricing = { ...rates };
-  const multiplier = schedule.outside.multiplier;
   for (const key of Object.keys(resolved)) {
     if (isPer1MTokenKey(key)) {
       const value = resolved[key];

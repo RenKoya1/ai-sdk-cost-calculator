@@ -48,29 +48,40 @@ import { getModelId } from "../shared/model";
 import { applyPricingSchedule, type PricingAtOptions } from "./schedule";
 import type { ModelPricing, ProviderPricing } from "./types";
 
+function deepFreeze<T>(value: T, seen = new WeakSet<object>()): T {
+  if (value === null || typeof value !== "object") return value;
+  const obj = value as unknown as object;
+  if (seen.has(obj) || Object.isFrozen(obj)) return value;
+  seen.add(obj);
+  for (const key of Object.keys(obj)) {
+    deepFreeze((obj as Record<string, unknown>)[key], seen);
+  }
+  return Object.freeze(value);
+}
+
 // Canonical provider registry (OpenRouter last so namespaced IDs never shadow native IDs).
 const CANONICAL_PROVIDERS: ReadonlyArray<readonly [string, ProviderPricing]> = [
-  ["openai", openaiPricing],
-  ["anthropic", anthropicPricing],
-  ["google", googlePricing],
-  ["xai", xaiPricing],
-  ["deepseek", deepseekPricing],
-  ["perplexity", perplexityPricing],
-  ["mistral", mistralPricing],
-  ["groq", groqPricing],
-  ["cerebras", cerebrasPricing],
-  ["cohere", coherePricing],
-  ["together", togetherPricing],
-  ["fireworks", fireworksPricing],
-  ["glm", glmPricing],
-  ["qwen", qwenPricing],
-  ["moonshot", moonshotPricing],
-  ["meta", metaPricing],
-  ["openrouter", openrouterPricing],
+  ["openai", deepFreeze(openaiPricing)],
+  ["anthropic", deepFreeze(anthropicPricing)],
+  ["google", deepFreeze(googlePricing)],
+  ["xai", deepFreeze(xaiPricing)],
+  ["deepseek", deepFreeze(deepseekPricing)],
+  ["perplexity", deepFreeze(perplexityPricing)],
+  ["mistral", deepFreeze(mistralPricing)],
+  ["groq", deepFreeze(groqPricing)],
+  ["cerebras", deepFreeze(cerebrasPricing)],
+  ["cohere", deepFreeze(coherePricing)],
+  ["together", deepFreeze(togetherPricing)],
+  ["fireworks", deepFreeze(fireworksPricing)],
+  ["glm", deepFreeze(glmPricing)],
+  ["qwen", deepFreeze(qwenPricing)],
+  ["moonshot", deepFreeze(moonshotPricing)],
+  ["meta", deepFreeze(metaPricing)],
+  ["openrouter", deepFreeze(openrouterPricing)],
 ];
 
 // Provider name to pricing map (includes common aliases for getModelPricing)
-export const allPricing: Record<string, ProviderPricing> = {
+export const allPricing: Record<string, ProviderPricing> = Object.freeze({
   openai: openaiPricing,
   anthropic: anthropicPricing,
   google: googlePricing,
@@ -94,11 +105,11 @@ export const allPricing: Record<string, ProviderPricing> = {
   moonshot: moonshotPricing,
   moonshotai: moonshotPricing,
   meta: metaPricing,
-};
+});
 
 // Combined flat pricing for all models. OpenRouter spread LAST so its
 // namespaced IDs (e.g., "anthropic/claude-...") never shadow native IDs.
-export const flatPricing: ProviderPricing = {
+export const flatPricing: ProviderPricing = Object.freeze({
   ...openaiPricing,
   ...anthropicPricing,
   ...googlePricing,
@@ -116,10 +127,11 @@ export const flatPricing: ProviderPricing = {
   ...moonshotPricing,
   ...metaPricing,
   ...openrouterPricing,
-};
+});
 
 const DATE_VERSION_PATTERN = /-\d{4}-?\d{2}-?\d{2}$/;
-const VERSION_PATTERN = /-(v?\d+|0\d{2,})$/;
+const VERSION_PATTERN = /-v?\d+$/;
+const MAX_MODEL_ID_LENGTH = 256;
 const MAX_NORMALIZED_CACHE_SIZE = 512;
 const normalizedPricingCache = new Map<string, ModelPricing | undefined>();
 
@@ -131,6 +143,9 @@ export function getModelPricing(
   provider: string,
   modelId: string,
 ): ModelPricing | undefined {
+  if (typeof provider !== "string" || typeof modelId !== "string") {
+    return undefined;
+  }
   const providerPricing = getOwn(allPricing, provider.toLowerCase());
   if (!providerPricing) return undefined;
   return getOwn(providerPricing, modelId);
@@ -170,6 +185,9 @@ function lookupNormalizedModelId(modelId: string): ModelPricing | undefined {
 export function getModelPricingByModelId(
   modelId: string,
 ): ModelPricing | undefined {
+  if (typeof modelId !== "string" || modelId.length === 0 || modelId.length > MAX_MODEL_ID_LENGTH) {
+    return undefined;
+  }
   const exact = getOwn(flatPricing, modelId);
   if (exact) return exact;
 

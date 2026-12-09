@@ -1,5 +1,9 @@
 import type { LanguageModel } from "ai";
 
 export function getModelId(model: LanguageModel | string): string {
-  return typeof model === "string" ? model : model.modelId;
+  if (typeof model === "string") return model;
+  if (model && typeof model === "object" && typeof model.modelId === "string") {
+    return model.modelId;
+  }
+  return "";
 }
