@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [7.3.0] - 2026-12-09
+
+Covers every change since 7.1.10; releases 7.1.11 through 7.2.0 shipped
+without changelog entries.
+
 ### Fixed
 
 - CommonJS support is back. 7.2.0 shipped ESM-only, so `require()` failed

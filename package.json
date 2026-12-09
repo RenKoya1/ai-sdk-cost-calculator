@@ -1,6 +1,6 @@
 {
   "name": "ai-sdk-cost-calculator",
-  "version": "7.1.11",
+  "version": "7.3.0",
   "type": "module",
   "description": "LLM API cost calculator for token, audio, image, video, and embedding usage across 17+ providers (OpenAI, Anthropic, Google, xAI, DeepSeek, Mistral, Groq, OpenRouter, Meta, Qwen, GLM, and more) with long context pricing, prompt caching, reasoning tokens, and tool-call auto-detection. Zero dependencies: works with usage from any SDK or raw API response, and plugs into the Vercel AI SDK.",
   "sideEffects": false,
