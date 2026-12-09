@@ -13,17 +13,26 @@ export interface PricingAtOptions {
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
+type Per1MTokenKey = Extract<keyof ModelPricing, `${string}Per1MTokens`>;
+
+function isPer1MTokenKey(key: string): key is Per1MTokenKey {
+  return key.endsWith("Per1MTokens");
+}
+
 function isInsideWindow(
   schedule: PricingSchedule,
   date: Date,
   options: PricingAtOptions | undefined,
 ): boolean {
-  const day = date.toISOString().slice(0, 10);
-  for (const excluded of options?.excludedDates ?? []) {
-    if (!DATE_PATTERN.test(excluded)) {
-      throw new RangeError(`excludedDates entries must be YYYY-MM-DD, got "${excluded}".`);
+  const excludedDates = options?.excludedDates;
+  if (excludedDates && excludedDates.length > 0) {
+    const day = date.toISOString().slice(0, 10);
+    for (const excluded of excludedDates) {
+      if (!DATE_PATTERN.test(excluded)) {
+        throw new RangeError(`excludedDates entries must be YYYY-MM-DD, got "${excluded}".`);
+      }
+      if (excluded === day) return false;
     }
-    if (excluded === day) return false;
   }
 
   const weekday = date.getUTCDay();
@@ -58,10 +67,13 @@ export function applyPricingSchedule(
   if (isInsideWindow(schedule, date, options)) return rates;
 
   const resolved: ModelPricing = { ...rates };
-  for (const key of Object.keys(resolved) as (keyof ModelPricing)[]) {
-    const value = resolved[key];
-    if (key.endsWith("Per1MTokens") && typeof value === "number") {
-      (resolved as Record<string, unknown>)[key] = value * schedule.outside.multiplier;
+  const multiplier = schedule.outside.multiplier;
+  for (const key of Object.keys(resolved)) {
+    if (isPer1MTokenKey(key)) {
+      const value = resolved[key];
+      if (typeof value === "number") {
+        resolved[key] = value * multiplier;
+      }
     }
   }
   return resolved;
