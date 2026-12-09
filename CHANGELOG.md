@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- CommonJS support is back. 7.2.0 shipped ESM-only, so `require()` failed
+  with `ERR_PACKAGE_PATH_NOT_EXPORTED`, and CommonJS TypeScript projects
+  (`module: node16`) failed with TS1541 / TS1479. Every entry point
+  (`.`, `/detect`, `/pricing`, `/pricing/*`) again ships an ESM build
+  (`.js` + `.d.ts`) and a CommonJS build (`.cjs` + `.d.cts`), selected by
+  the `import` / `require` export conditions.
 - `detectRequestsFromResult` counted Google Search grounding once per prompt
   for Gemini 4 and Nano Banana models because only `gemini-3*` IDs were
   treated as per-query. Every Gemini 3-and-newer ID (`gemini-4-*`,

@@ -36,6 +36,10 @@ its results as they are.
 npm install ai-sdk-cost-calculator
 ```
 
+Ships ESM and CommonJS builds with type definitions for both, so `import`
+and `require()` work in Node, bundlers and TypeScript (`node16`, `nodenext`
+or `bundler` resolution).
+
 No other packages are required. The AI SDK integration is structural: AI SDK
 models, usage and results are accepted without `ai` being a dependency. The
 types are checked against AI SDK 7 by the test suite, and AI SDK 6 usage

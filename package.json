@@ -4,24 +4,53 @@
   "type": "module",
   "description": "LLM API cost calculator for token, audio, image, video, and embedding usage across 17+ providers (OpenAI, Anthropic, Google, xAI, DeepSeek, Mistral, Groq, OpenRouter, Meta, Qwen, GLM, and more) with long context pricing, prompt caching, reasoning tokens, and tool-call auto-detection. Zero dependencies: works with usage from any SDK or raw API response, and plugs into the Vercel AI SDK.",
   "sideEffects": false,
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.cts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      },
+      "default": "./dist/index.cjs"
     },
     "./detect": {
-      "types": "./dist/detect.d.ts",
-      "import": "./dist/detect.js"
+      "import": {
+        "types": "./dist/detect.d.ts",
+        "default": "./dist/detect.js"
+      },
+      "require": {
+        "types": "./dist/detect.d.cts",
+        "default": "./dist/detect.cjs"
+      },
+      "default": "./dist/detect.cjs"
     },
     "./pricing": {
-      "types": "./dist/pricing/index.d.ts",
-      "import": "./dist/pricing/index.js"
+      "import": {
+        "types": "./dist/pricing/index.d.ts",
+        "default": "./dist/pricing/index.js"
+      },
+      "require": {
+        "types": "./dist/pricing/index.d.cts",
+        "default": "./dist/pricing/index.cjs"
+      },
+      "default": "./dist/pricing/index.cjs"
     },
     "./pricing/*": {
-      "types": "./dist/pricing/*.d.ts",
-      "import": "./dist/pricing/*.js"
+      "import": {
+        "types": "./dist/pricing/*.d.ts",
+        "default": "./dist/pricing/*.js"
+      },
+      "require": {
+        "types": "./dist/pricing/*.d.cts",
+        "default": "./dist/pricing/*.cjs"
+      },
+      "default": "./dist/pricing/*.cjs"
     }
   },
   "files": [
