@@ -29,7 +29,7 @@ export default defineConfig({
       providers.map((p) => [`pricing/${p}`, `src/pricing/providers/${p}.ts`]),
     ),
   },
-  format: ["cjs", "esm"],
+  format: ["esm"],
   dts: true,
   clean: true,
   minify: true,
