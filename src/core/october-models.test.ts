@@ -150,7 +150,7 @@ describe("October 2026 model updates", () => {
   it.each([
     ["1K", 0.0336],
     ["2K", 0.0504],
-    ["4K", 0.113],
+    ["4K", 0.1134],
   ] as const)("prices a Nano Banana 2.1 %s image", (imageSize, expected) => {
     expect(calculateCost({ model: "gemini-nano-banana-2.1", usage: {
       inputTokens: 0, outputTokens: 0, totalTokens: 0,

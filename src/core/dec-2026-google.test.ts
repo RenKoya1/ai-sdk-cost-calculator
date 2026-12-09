@@ -64,7 +64,7 @@ describe("December 2026 Google model updates", () => {
   });
 
   it.each([
-    [undefined, 0.0336], ["1K", 0.0336], ["2K", 0.0504], ["4K", 0.113], ["8K", 0.3402],
+    [undefined, 0.0336], ["1K", 0.0336], ["2K", 0.0504], ["4K", 0.1134], ["8K", 0.3402],
   ] as const)("bills Nano Banana 3 per image at size %s", (imageSize, price) => {
     const r = calculateCost({ model: "gemini-nano-banana-3", usage: zeroUsage, imageGenerations: 2, imageSize });
     expect(r.imageGenerationCost).toBeCloseTo(2 * price, 9);

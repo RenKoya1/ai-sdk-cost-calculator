@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Nano Banana 3 and Nano Banana 2.1 priced a 4K image at $0.113, Google's
+  rounded figure. Both bill 3,780 image tokens at $30/1M, so a 4K image now
+  costs $0.1134, matching the token-based rate the other sizes already use.
+
 ## [7.3.0] - 2026-12-09
 
 Covers every change since 7.1.10; releases 7.1.11 through 7.2.0 shipped

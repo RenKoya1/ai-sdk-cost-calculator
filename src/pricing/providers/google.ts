@@ -402,9 +402,10 @@ export const googlePricing: ProviderPricing = {
       "8K": 11340,
     },
     imageGenerationPricing: {
+      // Image tokens x $30/1M (Google rounds 4K to $0.113)
       "1K": 0.0336,
       "2K": 0.0504,
-      "4K": 0.113,
+      "4K": 0.1134,
       "8K": 0.3402,
     },
     imageGenerationPerImage: 0.0336, // Default 1K
@@ -424,10 +425,10 @@ export const googlePricing: ProviderPricing = {
       "4K": 3780,
     },
     imageGenerationPricing: {
-      // Exact per-image prices from Google
+      // Image tokens x $30/1M (Google rounds 4K to $0.113)
       "1K": 0.0336,
       "2K": 0.0504,
-      "4K": 0.113,
+      "4K": 0.1134,
     },
     imageGenerationPerImage: 0.0336, // Default 1K
     imageOutputDefaultSize: "1K",
