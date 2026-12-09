@@ -1,7 +1,6 @@
 import {
   COST_COMPONENT_FIELDS,
   type CostBreakdown,
-  type CostComponentField,
 } from "../core/types";
 
 const MICRO_DOLLARS = 1_000_000;
@@ -10,55 +9,117 @@ export function roundToMicroDollars(value: number): number {
   return Math.round(value * MICRO_DOLLARS) / MICRO_DOLLARS;
 }
 
-function mapBreakdown(
-  cost: CostBreakdown,
-  fn: (value: number, field: CostComponentField | "totalCost") => number,
-): CostBreakdown {
-  const out = {
-    currency: "USD" as const,
-    isLongContext: cost.isLongContext,
-    totalCost: fn(cost.totalCost, "totalCost"),
-  } as CostBreakdown;
-  for (const field of COST_COMPONENT_FIELDS) {
-    out[field] = fn(cost[field], field);
-  }
-  return out;
-}
-
 export function emptyCostBreakdown(): CostBreakdown {
-  const out = {
-    currency: "USD" as const,
-    isLongContext: false,
+  return {
+    inputCost: 0,
+    outputCost: 0,
+    cacheReadCost: 0,
+    cacheWriteCost: 0,
+    cacheStorageCost: 0,
+    reasoningCost: 0,
+    audioInputCost: 0,
+    audioOutputCost: 0,
+    imageInputCost: 0,
+    videoInputCost: 0,
+    webSearchCost: 0,
+    googleMapsCost: 0,
+    xSearchCost: 0,
+    codeExecutionCost: 0,
+    documentSearchCost: 0,
+    collectionsSearchCost: 0,
+    imageGenerationCost: 0,
+    videoGenerationCost: 0,
+    speechCost: 0,
+    transcriptionCost: 0,
+    sessionCost: 0,
+    additionalCost: 0,
     totalCost: 0,
-  } as CostBreakdown;
-  for (const field of COST_COMPONENT_FIELDS) {
-    out[field] = 0;
-  }
-  return out;
+    currency: "USD",
+    isLongContext: false,
+  };
 }
 
 export function roundCostBreakdown(cost: CostBreakdown): CostBreakdown {
-  return mapBreakdown(cost, roundToMicroDollars);
+  return {
+    inputCost: roundToMicroDollars(cost.inputCost),
+    outputCost: roundToMicroDollars(cost.outputCost),
+    cacheReadCost: roundToMicroDollars(cost.cacheReadCost),
+    cacheWriteCost: roundToMicroDollars(cost.cacheWriteCost),
+    cacheStorageCost: roundToMicroDollars(cost.cacheStorageCost),
+    reasoningCost: roundToMicroDollars(cost.reasoningCost),
+    audioInputCost: roundToMicroDollars(cost.audioInputCost),
+    audioOutputCost: roundToMicroDollars(cost.audioOutputCost),
+    imageInputCost: roundToMicroDollars(cost.imageInputCost),
+    videoInputCost: roundToMicroDollars(cost.videoInputCost),
+    webSearchCost: roundToMicroDollars(cost.webSearchCost),
+    googleMapsCost: roundToMicroDollars(cost.googleMapsCost),
+    xSearchCost: roundToMicroDollars(cost.xSearchCost),
+    codeExecutionCost: roundToMicroDollars(cost.codeExecutionCost),
+    documentSearchCost: roundToMicroDollars(cost.documentSearchCost),
+    collectionsSearchCost: roundToMicroDollars(cost.collectionsSearchCost),
+    imageGenerationCost: roundToMicroDollars(cost.imageGenerationCost),
+    videoGenerationCost: roundToMicroDollars(cost.videoGenerationCost),
+    speechCost: roundToMicroDollars(cost.speechCost),
+    transcriptionCost: roundToMicroDollars(cost.transcriptionCost),
+    sessionCost: roundToMicroDollars(cost.sessionCost),
+    additionalCost: roundToMicroDollars(cost.additionalCost),
+    totalCost: roundToMicroDollars(cost.totalCost),
+    currency: "USD",
+    isLongContext: cost.isLongContext,
+  };
 }
 
 export function multiplyCostBreakdown(
   cost: CostBreakdown,
   multiplier: number,
 ): CostBreakdown {
-  return mapBreakdown(cost, (value) => roundToMicroDollars(value * multiplier));
+  return {
+    inputCost: roundToMicroDollars(cost.inputCost * multiplier),
+    outputCost: roundToMicroDollars(cost.outputCost * multiplier),
+    cacheReadCost: roundToMicroDollars(cost.cacheReadCost * multiplier),
+    cacheWriteCost: roundToMicroDollars(cost.cacheWriteCost * multiplier),
+    cacheStorageCost: roundToMicroDollars(cost.cacheStorageCost * multiplier),
+    reasoningCost: roundToMicroDollars(cost.reasoningCost * multiplier),
+    audioInputCost: roundToMicroDollars(cost.audioInputCost * multiplier),
+    audioOutputCost: roundToMicroDollars(cost.audioOutputCost * multiplier),
+    imageInputCost: roundToMicroDollars(cost.imageInputCost * multiplier),
+    videoInputCost: roundToMicroDollars(cost.videoInputCost * multiplier),
+    webSearchCost: roundToMicroDollars(cost.webSearchCost * multiplier),
+    googleMapsCost: roundToMicroDollars(cost.googleMapsCost * multiplier),
+    xSearchCost: roundToMicroDollars(cost.xSearchCost * multiplier),
+    codeExecutionCost: roundToMicroDollars(cost.codeExecutionCost * multiplier),
+    documentSearchCost: roundToMicroDollars(cost.documentSearchCost * multiplier),
+    collectionsSearchCost: roundToMicroDollars(cost.collectionsSearchCost * multiplier),
+    imageGenerationCost: roundToMicroDollars(cost.imageGenerationCost * multiplier),
+    videoGenerationCost: roundToMicroDollars(cost.videoGenerationCost * multiplier),
+    speechCost: roundToMicroDollars(cost.speechCost * multiplier),
+    transcriptionCost: roundToMicroDollars(cost.transcriptionCost * multiplier),
+    sessionCost: roundToMicroDollars(cost.sessionCost * multiplier),
+    additionalCost: roundToMicroDollars(cost.additionalCost * multiplier),
+    totalCost: roundToMicroDollars(cost.totalCost * multiplier),
+    currency: "USD",
+    isLongContext: cost.isLongContext,
+  };
+}
+
+/** Mutates `target` in place by adding every component of `delta`. */
+export function addCostInPlace(
+  target: CostBreakdown,
+  delta: CostBreakdown,
+): void {
+  target.isLongContext = target.isLongContext || delta.isLongContext;
+  target.totalCost += delta.totalCost;
+  for (let i = 0; i < COST_COMPONENT_FIELDS.length; i++) {
+    const field = COST_COMPONENT_FIELDS[i];
+    target[field] += delta[field];
+  }
 }
 
 export function addCostBreakdowns(
   a: CostBreakdown,
   b: CostBreakdown,
 ): CostBreakdown {
-  const out = {
-    currency: "USD" as const,
-    isLongContext: a.isLongContext || b.isLongContext,
-    totalCost: a.totalCost + b.totalCost,
-  } as CostBreakdown;
-  for (const field of COST_COMPONENT_FIELDS) {
-    out[field] = a[field] + b[field];
-  }
+  const out: CostBreakdown = { ...a };
+  addCostInPlace(out, b);
   return out;
 }
