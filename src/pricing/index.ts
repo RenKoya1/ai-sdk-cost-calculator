@@ -48,7 +48,28 @@ import { getModelId } from "../shared/model";
 import { applyPricingSchedule, type PricingAtOptions } from "./schedule";
 import type { ModelPricing, ProviderPricing } from "./types";
 
-// Provider name to pricing map
+// Canonical provider registry (OpenRouter last so namespaced IDs never shadow native IDs).
+const CANONICAL_PROVIDERS: ReadonlyArray<readonly [string, ProviderPricing]> = [
+  ["openai", openaiPricing],
+  ["anthropic", anthropicPricing],
+  ["google", googlePricing],
+  ["xai", xaiPricing],
+  ["deepseek", deepseekPricing],
+  ["perplexity", perplexityPricing],
+  ["mistral", mistralPricing],
+  ["groq", groqPricing],
+  ["cerebras", cerebrasPricing],
+  ["cohere", coherePricing],
+  ["together", togetherPricing],
+  ["fireworks", fireworksPricing],
+  ["glm", glmPricing],
+  ["qwen", qwenPricing],
+  ["moonshot", moonshotPricing],
+  ["meta", metaPricing],
+  ["openrouter", openrouterPricing],
+];
+
+// Provider name to pricing map (includes common aliases for getModelPricing)
 export const allPricing: Record<string, ProviderPricing> = {
   openai: openaiPricing,
   anthropic: anthropicPricing,
@@ -97,67 +118,85 @@ export const flatPricing: ProviderPricing = {
   ...openrouterPricing,
 };
 
+const DATE_VERSION_PATTERN = /-\d{4}-?\d{2}-?\d{2}$/;
+const VERSION_PATTERN = /-(v?\d+|0\d{2,})$/;
+const MAX_NORMALIZED_CACHE_SIZE = 512;
+const normalizedPricingCache = new Map<string, ModelPricing | undefined>();
+
+function getOwn<T>(record: Record<string, T>, key: string): T | undefined {
+  return Object.hasOwn(record, key) ? record[key] : undefined;
+}
+
 export function getModelPricing(
   provider: string,
-  modelId: string
+  modelId: string,
 ): ModelPricing | undefined {
-  const providerPricing = allPricing[provider.toLowerCase()];
+  const providerPricing = getOwn(allPricing, provider.toLowerCase());
   if (!providerPricing) return undefined;
-  return providerPricing[modelId];
+  return getOwn(providerPricing, modelId);
 }
 
 /**
- * Normalize model ID by removing common suffixes and trying fallbacks
+ * Resolve normalized fallbacks when an exact model ID is not in `flatPricing`.
  * Examples:
  * - claude-3-7-sonnet-latest -> claude-3-7-sonnet
  * - gemini-2.5-flash-preview -> gemini-2.5-flash
  * - gpt-4o-2024-11-20 -> gpt-4o
  */
-function normalizeModelId(modelId: string): string[] {
-  const candidates: string[] = [modelId]; // Start with exact match
-
-  // Remove -latest suffix
-  if (modelId.endsWith('-latest')) {
-    candidates.push(modelId.replace(/-latest$/, ''));
+function lookupNormalizedModelId(modelId: string): ModelPricing | undefined {
+  if (modelId.endsWith("-latest")) {
+    const found = getOwn(flatPricing, modelId.slice(0, -7));
+    if (found) return found;
   }
 
-  // Remove -preview suffix
-  if (modelId.endsWith('-preview')) {
-    candidates.push(modelId.replace(/-preview$/, ''));
+  if (modelId.endsWith("-preview")) {
+    const found = getOwn(flatPricing, modelId.slice(0, -8));
+    if (found) return found;
   }
 
-  // Remove date-like version suffix (e.g., -20241022, -2024-11-20)
-  const dateVersionPattern = /-\d{4}-?\d{2}-?\d{2}$/;
-  if (dateVersionPattern.test(modelId)) {
-    candidates.push(modelId.replace(dateVersionPattern, ''));
+  if (DATE_VERSION_PATTERN.test(modelId)) {
+    const found = getOwn(flatPricing, modelId.replace(DATE_VERSION_PATTERN, ""));
+    if (found) return found;
   }
 
-  // Remove version numbers at the end (e.g., -001, -002, -v1, -1)
-  const versionPattern = /-(v?\d+|0\d{2,})$/;
-  if (versionPattern.test(modelId)) {
-    candidates.push(modelId.replace(versionPattern, ''));
-  }
-
-  return candidates;
-}
-
-export function getModelPricingByModelId(
-  modelId: string
-): ModelPricing | undefined {
-  // Try exact match first
-  if (flatPricing[modelId]) {
-    return flatPricing[modelId];
-  }
-
-  // Try normalized versions
-  const candidates = normalizeModelId(modelId);
-  for (const candidate of candidates) {
-    if (flatPricing[candidate]) {
-      return flatPricing[candidate];
-    }
+  if (VERSION_PATTERN.test(modelId)) {
+    const found = getOwn(flatPricing, modelId.replace(VERSION_PATTERN, ""));
+    if (found) return found;
   }
 
   return undefined;
+}
+
+export function getModelPricingByModelId(
+  modelId: string,
+): ModelPricing | undefined {
+  const exact = getOwn(flatPricing, modelId);
+  if (exact) return exact;
+
+  if (normalizedPricingCache.has(modelId)) {
+    return normalizedPricingCache.get(modelId);
+  }
+
+  const resolved = lookupNormalizedModelId(modelId);
+  if (normalizedPricingCache.size >= MAX_NORMALIZED_CACHE_SIZE) {
+    normalizedPricingCache.clear();
+  }
+  normalizedPricingCache.set(modelId, resolved);
+  return resolved;
+}
+
+/** Resolve pricing for a model ID or throw a consistent error if unknown. */
+export function resolvePricingOrThrow(
+  modelId: string,
+  customPricing?: ModelPricing,
+): ModelPricing {
+  const pricing = customPricing ?? getModelPricingByModelId(modelId);
+  if (!pricing) {
+    throw new Error(
+      `Unknown model: ${modelId}. Use customPricing option or add the model to pricing/providers`,
+    );
+  }
+  return pricing;
 }
 
 /**
@@ -190,7 +229,7 @@ export function getAllSupportedModels(): {
   modelId: string;
 }[] {
   const models: { provider: string; modelId: string }[] = [];
-  for (const [provider, pricing] of Object.entries(allPricing)) {
+  for (const [provider, pricing] of CANONICAL_PROVIDERS) {
     for (const modelId of Object.keys(pricing)) {
       models.push({ provider, modelId });
     }
