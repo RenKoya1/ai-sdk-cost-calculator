@@ -146,11 +146,6 @@ interface ToolCall {
   name?: string;
 }
 
-interface Step {
-  toolCalls?: ToolCall[];
-  toolResults?: unknown[];
-}
-
 interface GroundingMetadata {
   webSearchQueries?: unknown[];
   searchEntryPoint?: unknown;
@@ -217,21 +212,66 @@ function getToolName(toolCall: ToolCall): string | undefined {
   return toolCall.toolName ?? toolCall.name ?? toolCall.type;
 }
 
-function createToolMatcher(defaultTools: string[], customTools?: string[]): (name: string) => boolean {
-  const allTools = [...defaultTools, ...(customTools ?? [])];
-  const lowerTools = allTools.map((t) => t.toLowerCase());
-
-  return (name: string) => {
-    const lower = name.toLowerCase();
-    return lowerTools.some((tool) => lower === tool || lower.includes(tool));
-  };
-}
-
-type CountField = Exclude<keyof DetectedRequests, never>;
+type CountField = keyof DetectedRequests;
 
 interface MatcherEntry {
-  match: (name: string) => boolean;
-  field: CountField;
+  readonly tools: readonly string[];
+  readonly field: CountField;
+}
+
+function toLowerList(tools: readonly string[]): readonly string[] {
+  return tools.map((t) => t.toLowerCase());
+}
+
+const DEFAULT_MATCHERS: readonly MatcherEntry[] = [
+  { tools: toLowerList(DEFAULT_WEB_SEARCH_TOOLS), field: "webSearchRequests" },
+  { tools: toLowerList(DEFAULT_GOOGLE_MAPS_TOOLS), field: "googleMapsRequests" },
+  { tools: toLowerList(DEFAULT_X_SEARCH_TOOLS), field: "xSearchRequests" },
+  { tools: toLowerList(DEFAULT_CODE_EXECUTION_TOOLS), field: "codeExecutionRequests" },
+  { tools: toLowerList(DEFAULT_DOCUMENT_SEARCH_TOOLS), field: "documentSearchRequests" },
+  { tools: toLowerList(DEFAULT_COLLECTIONS_SEARCH_TOOLS), field: "collectionsSearchRequests" },
+  { tools: toLowerList(DEFAULT_IMAGE_GENERATION_TOOLS), field: "imageGenerations" },
+];
+
+function getMatchers(options: DetectOptions | undefined): readonly MatcherEntry[] {
+  if (
+    !options ||
+    (!options.webSearchTools?.length &&
+      !options.googleMapsTools?.length &&
+      !options.xSearchTools?.length &&
+      !options.codeExecutionTools?.length &&
+      !options.documentSearchTools?.length &&
+      !options.collectionsSearchTools?.length &&
+      !options.imageGenerationTools?.length)
+  ) {
+    return DEFAULT_MATCHERS;
+  }
+
+  const customByIndex: ReadonlyArray<readonly string[] | undefined> = [
+    options.webSearchTools,
+    options.googleMapsTools,
+    options.xSearchTools,
+    options.codeExecutionTools,
+    options.documentSearchTools,
+    options.collectionsSearchTools,
+    options.imageGenerationTools,
+  ];
+
+  return DEFAULT_MATCHERS.map((entry, idx) => {
+    const custom = customByIndex[idx];
+    if (!custom || custom.length === 0) return entry;
+    return {
+      tools: [...entry.tools, ...toLowerList(custom)],
+      field: entry.field,
+    };
+  });
+}
+
+function matchesAnyTool(lowerName: string, tools: readonly string[]): boolean {
+  for (let i = 0; i < tools.length; i++) {
+    if (lowerName.includes(tools[i])) return true;
+  }
+  return false;
 }
 
 function countToolCalls(
@@ -239,18 +279,32 @@ function countToolCalls(
   matchers: readonly MatcherEntry[],
   counts: DetectedRequests,
 ): void {
-  if (!toolCalls || !Array.isArray(toolCalls)) return;
-  for (const toolCall of toolCalls) {
+  if (!Array.isArray(toolCalls) || toolCalls.length === 0) return;
+  for (let i = 0; i < toolCalls.length; i++) {
+    const toolCall = toolCalls[i];
     if (!toolCall) continue;
     const name = getToolName(toolCall);
     if (!name) continue;
-    for (const { match, field } of matchers) {
-      if (match(name)) {
-        counts[field]++;
+    const lower = name.toLowerCase();
+    for (let j = 0; j < matchers.length; j++) {
+      const entry = matchers[j];
+      if (matchesAnyTool(lower, entry.tools)) {
+        counts[entry.field]++;
         break;
       }
     }
   }
+}
+
+function hasAnyToolCalls(result: ResultWithToolCalls): boolean {
+  if (Array.isArray(result.steps) && result.steps.length > 0) {
+    for (let i = 0; i < result.steps.length; i++) {
+      const tc = result.steps[i]?.toolCalls;
+      if (Array.isArray(tc) && tc.length > 0) return true;
+    }
+    return false;
+  }
+  return Array.isArray(result.toolCalls) && result.toolCalls.length > 0;
 }
 
 /**
@@ -301,27 +355,21 @@ export function detectRequestsFromResult(
     imageGenerations: 0,
   };
 
-  const matchers: readonly MatcherEntry[] = [
-    { match: createToolMatcher(DEFAULT_WEB_SEARCH_TOOLS, options?.webSearchTools), field: "webSearchRequests" },
-    { match: createToolMatcher(DEFAULT_GOOGLE_MAPS_TOOLS, options?.googleMapsTools), field: "googleMapsRequests" },
-    { match: createToolMatcher(DEFAULT_X_SEARCH_TOOLS, options?.xSearchTools), field: "xSearchRequests" },
-    { match: createToolMatcher(DEFAULT_CODE_EXECUTION_TOOLS, options?.codeExecutionTools), field: "codeExecutionRequests" },
-    { match: createToolMatcher(DEFAULT_DOCUMENT_SEARCH_TOOLS, options?.documentSearchTools), field: "documentSearchRequests" },
-    { match: createToolMatcher(DEFAULT_COLLECTIONS_SEARCH_TOOLS, options?.collectionsSearchTools), field: "collectionsSearchRequests" },
-    { match: createToolMatcher(DEFAULT_IMAGE_GENERATION_TOOLS, options?.imageGenerationTools), field: "imageGenerations" },
-  ];
-
   // AI SDK v7 aggregates every step's tool calls into result.toolCalls. Count
   // exactly one representation: prefer the authoritative per-step arrays when
   // present, and fall back to the top-level array for single-step/legacy result
   // shapes. Counting both makes every v7 tool call appear twice.
-  if (Array.isArray(result.steps) && result.steps.length > 0) {
-    for (const step of result.steps) {
-      if (!step) continue;
-      countToolCalls(step.toolCalls, matchers, counts);
+  if (hasAnyToolCalls(result)) {
+    const matchers = getMatchers(options);
+    if (Array.isArray(result.steps) && result.steps.length > 0) {
+      for (let i = 0; i < result.steps.length; i++) {
+        const step = result.steps[i];
+        if (!step) continue;
+        countToolCalls(step.toolCalls, matchers, counts);
+      }
+    } else {
+      countToolCalls(result.toolCalls, matchers, counts);
     }
-  } else {
-    countToolCalls(result.toolCalls, matchers, counts);
   }
 
   // Native image generation (e.g., Gemini Image models) returns images via

@@ -139,4 +139,37 @@ describe("detectRequestsFromResult — AI SDK v7 aggregated tool calls", () => {
 
     expect(detectRequestsFromResult(result).webSearchRequests).toBe(1);
   });
+
+  it("matches custom tool names case-insensitively alongside defaults", () => {
+    const result = {
+      steps: [
+        {
+          toolCalls: [
+            { toolName: "My_Custom_Search_Tool" },
+            { toolName: "WEB_SEARCH" },
+            { toolName: "render_art_tool" },
+          ],
+        },
+      ],
+    } as ResultWithToolCalls;
+
+    const detected = detectRequestsFromResult(result, {
+      webSearchTools: ["custom_search"],
+      imageGenerationTools: ["render_art"],
+    });
+    expect(detected.webSearchRequests).toBe(2);
+    expect(detected.imageGenerations).toBe(1);
+  });
+
+  it("returns all zeros quickly when there are no tool calls, files, or metadata", () => {
+    expect(detectRequestsFromResult({ steps: [{ toolCalls: [] }] } as ResultWithToolCalls)).toEqual({
+      webSearchRequests: 0,
+      googleMapsRequests: 0,
+      xSearchRequests: 0,
+      codeExecutionRequests: 0,
+      documentSearchRequests: 0,
+      collectionsSearchRequests: 0,
+      imageGenerations: 0,
+    });
+  });
 });
