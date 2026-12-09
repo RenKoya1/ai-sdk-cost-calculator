@@ -1,10 +1,15 @@
 import type { LanguageModel } from "ai";
-import { getModelPricingByModelId, type ModelPricing } from "../pricing";
+import {
+  getModelPricingByModelId,
+  resolvePricingOrThrow,
+  type ModelPricing,
+} from "../pricing";
 import type { CostBreakdown } from "../core/types";
 import {
-  addCostBreakdowns,
+  addCostInPlace,
   emptyCostBreakdown,
   multiplyCostBreakdown,
+  roundCostBreakdown,
   roundToMicroDollars,
 } from "../shared/cost";
 import { getModelId } from "../shared/model";
@@ -67,12 +72,7 @@ export function calculateTranscriptionCost(
   } = options;
 
   const modelId = getModelId(model);
-  const pricing = customPricing ?? getModelPricingByModelId(modelId);
-  if (!pricing) {
-    throw new Error(
-      `Unknown model: ${modelId}. Use customPricing option or add the model to pricing/providers`,
-    );
-  }
+  const pricing = resolvePricingOrThrow(modelId, customPricing);
 
   const mins =
     minutes ??
@@ -130,6 +130,7 @@ export function createTranscriptionCostTracker(
 ): TranscriptionCostTracker {
   const { model, customPricing, costMultiplier } = options;
   const modelId = getModelId(model);
+  const resolvedPricing = customPricing ?? getModelPricingByModelId(modelId);
 
   let cost = emptyCostBreakdown();
   let minutes = 0;
@@ -140,10 +141,10 @@ export function createTranscriptionCostTracker(
       const delta = calculateTranscriptionCost({
         model: modelId,
         ...opts,
-        customPricing,
+        customPricing: resolvedPricing,
         costMultiplier,
       });
-      cost = addCostBreakdowns(cost, delta);
+      addCostInPlace(cost, delta);
       minutes +=
         opts.minutes ??
         (opts.durationInSeconds != null
@@ -152,7 +153,7 @@ export function createTranscriptionCostTracker(
       requestCount++;
       return delta;
     },
-    getTotalCost: () => cost,
+    getTotalCost: () => roundCostBreakdown(cost),
     getTotalMinutes: () => minutes,
     getRequestCount: () => requestCount,
     reset() {

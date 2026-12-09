@@ -5,11 +5,12 @@ import type {
 } from "ai";
 import { calculateCost } from "../core/calculator";
 import type { CostBreakdown } from "../core/types";
-import type { ModelPricing } from "../pricing";
+import { getModelPricingByModelId, type ModelPricing } from "../pricing";
 import {
-  addCostBreakdowns,
+  addCostInPlace,
   emptyCostBreakdown,
   multiplyCostBreakdown,
+  roundCostBreakdown,
 } from "../shared/cost";
 import { getModelId } from "../shared/model";
 
@@ -132,8 +133,9 @@ export function createEmbeddingCostTracker(
   options: CreateEmbeddingCostTrackerOptions,
 ): EmbeddingCostTracker {
   const { model, customPricing, costMultiplier } = options;
-  // Resolve once so a LanguageModel object isn't re-read on every event.
+  // Resolve once so a LanguageModel object and pricing table aren't re-read on every event.
   const modelId = getModelId(model);
+  const resolvedPricing = customPricing ?? getModelPricingByModelId(modelId);
 
   let cost = emptyCostBreakdown();
   let tokens = 0;
@@ -144,17 +146,17 @@ export function createEmbeddingCostTracker(
       const delta = calculateEmbeddingCost({
         model: modelId,
         usage,
-        customPricing,
+        customPricing: resolvedPricing,
         costMultiplier,
       });
-      cost = addCostBreakdowns(cost, delta);
+      addCostInPlace(cost, delta);
       tokens += embeddingTokens(usage);
       eventCount++;
       return delta;
     },
 
     getTotalCost(): CostBreakdown {
-      return cost;
+      return roundCostBreakdown(cost);
     },
 
     getTotalTokens(): number {

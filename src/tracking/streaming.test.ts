@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import type { LanguageModelUsage } from "ai";
+import type { LanguageModel, LanguageModelUsage } from "ai";
 import { calculateStreamCost, createCostTracker } from "./streaming";
 
 const usage: LanguageModelUsage = {
@@ -48,5 +48,34 @@ describe("createCostTracker", () => {
     tracker.addUsage(usage);
     expect(tracker.getRequestCount()).toBe(2);
     expect(tracker.getTotalCost().totalCost).toBeCloseTo(25, 6);
+  });
+
+  it("accepts a LanguageModel object in createCostTracker and calculateStreamCost", async () => {
+    const fakeModel = { modelId: "gpt-4o" } as LanguageModel;
+    const tracker = createCostTracker({ model: fakeModel });
+    tracker.addUsage(usage);
+    expect(tracker.getTotalCost().totalCost).toBe(12.5);
+
+    const streamCost = await calculateStreamCost({ usage }, { model: fakeModel });
+    expect(streamCost.totalCost).toBe(12.5);
+  });
+
+  it("rounds accumulated floating-point totals and returns defensive copies", () => {
+    const tracker = createCostTracker({ model: "gpt-4o" });
+    const small: LanguageModelUsage = {
+      inputTokens: 123,
+      outputTokens: 456,
+      totalTokens: 579,
+      inputTokenDetails: { noCacheTokens: 123, cacheReadTokens: 0, cacheWriteTokens: 0 },
+      outputTokenDetails: { textTokens: 456, reasoningTokens: 0 },
+    };
+    for (let i = 0; i < 7; i++) tracker.addUsage(small);
+    const snapshot = tracker.getTotalCost();
+    expect(snapshot.totalCost).toBe(0.034076);
+    expect(snapshot.inputCost).toBe(0.002156);
+
+    // Mutating the returned object must not corrupt internal state
+    snapshot.totalCost = 999;
+    expect(tracker.getTotalCost().totalCost).toBe(0.034076);
   });
 });

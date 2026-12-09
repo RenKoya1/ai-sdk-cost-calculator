@@ -1,10 +1,15 @@
 import type { LanguageModel } from "ai";
-import { getModelPricingByModelId, type ModelPricing } from "../pricing";
+import {
+  getModelPricingByModelId,
+  resolvePricingOrThrow,
+  type ModelPricing,
+} from "../pricing";
 import type { CostBreakdown } from "../core/types";
 import {
-  addCostBreakdowns,
+  addCostInPlace,
   emptyCostBreakdown,
   multiplyCostBreakdown,
+  roundCostBreakdown,
   roundToMicroDollars,
 } from "../shared/cost";
 import { getModelId } from "../shared/model";
@@ -59,12 +64,7 @@ export function calculateSpeechCost(options: SpeechCostOptions): CostBreakdown {
   } = options;
 
   const modelId = getModelId(model);
-  const pricing = customPricing ?? getModelPricingByModelId(modelId);
-  if (!pricing) {
-    throw new Error(
-      `Unknown model: ${modelId}. Use customPricing option or add the model to pricing/providers`,
-    );
-  }
+  const pricing = resolvePricingOrThrow(modelId, customPricing);
 
   const chars = characters ?? text?.length ?? 0;
 
@@ -113,6 +113,7 @@ export function createSpeechCostTracker(
 ): SpeechCostTracker {
   const { model, customPricing, costMultiplier } = options;
   const modelId = getModelId(model);
+  const resolvedPricing = customPricing ?? getModelPricingByModelId(modelId);
 
   let cost = emptyCostBreakdown();
   let characters = 0;
@@ -123,15 +124,15 @@ export function createSpeechCostTracker(
       const delta = calculateSpeechCost({
         model: modelId,
         ...opts,
-        customPricing,
+        customPricing: resolvedPricing,
         costMultiplier,
       });
-      cost = addCostBreakdowns(cost, delta);
+      addCostInPlace(cost, delta);
       characters += opts.characters ?? opts.text?.length ?? 0;
       requestCount++;
       return delta;
     },
-    getTotalCost: () => cost,
+    getTotalCost: () => roundCostBreakdown(cost),
     getTotalCharacters: () => characters,
     getRequestCount: () => requestCount,
     reset() {

@@ -7,9 +7,10 @@ import type {
 } from "../core/types";
 import type { ModelPricing } from "../pricing";
 import {
-  addCostBreakdowns,
+  addCostInPlace,
   emptyCostBreakdown,
   multiplyCostBreakdown,
+  roundCostBreakdown,
   roundToMicroDollars,
 } from "../shared/cost";
 import {
@@ -203,12 +204,10 @@ export function createCostAwareAI(
   function track(modelId: string, cost: CostBreakdown): void {
     const existing = modelStats.get(modelId);
     if (existing) {
-      modelStats.set(modelId, {
-        cost: addCostBreakdowns(existing.cost, cost),
-        requestCount: existing.requestCount + 1,
-      });
+      addCostInPlace(existing.cost, cost);
+      existing.requestCount++;
     } else {
-      modelStats.set(modelId, { cost, requestCount: 1 });
+      modelStats.set(modelId, { cost: { ...cost }, requestCount: 1 });
     }
   }
 
@@ -259,7 +258,8 @@ export function createCostAwareAI(
     },
 
     getModel(model) {
-      return modelStats.get(model)?.cost;
+      const stats = modelStats.get(model);
+      return stats ? roundCostBreakdown(stats.cost) : undefined;
     },
 
     getModels() {
@@ -267,9 +267,9 @@ export function createCostAwareAI(
     },
 
     getTotal() {
-      let total = emptyCostBreakdown();
+      const total = emptyCostBreakdown();
       for (const stats of modelStats.values()) {
-        total = addCostBreakdowns(total, stats.cost);
+        addCostInPlace(total, stats.cost);
       }
       const additionalTotal = additionalCosts.reduce(
         (sum, c) => sum + c.amount,
@@ -277,7 +277,7 @@ export function createCostAwareAI(
       );
       total.additionalCost += additionalTotal;
       total.totalCost += additionalTotal;
-      return total;
+      return roundCostBreakdown(total);
     },
 
     getRequestCount() {

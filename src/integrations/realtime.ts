@@ -4,8 +4,14 @@ import type {
   CostBreakdown,
   RequestCountOptions,
 } from "../core/types";
-import type { ModelPricing } from "../pricing";
-import { addCostBreakdowns, emptyCostBreakdown, multiplyCostBreakdown } from "../shared/cost";
+import { getModelPricingByModelId, type ModelPricing } from "../pricing";
+import {
+  addCostInPlace,
+  emptyCostBreakdown,
+  multiplyCostBreakdown,
+  roundCostBreakdown,
+} from "../shared/cost";
+import { getModelId } from "../shared/model";
 
 /**
  * Per-modality usage from a realtime / Live session (AI SDK
@@ -174,45 +180,43 @@ export function createRealtimeCostTracker(
   options: CreateRealtimeCostTrackerOptions,
 ): RealtimeCostTracker {
   const { model, customPricing, costMultiplier } = options;
+  const modelId = getModelId(model);
+  const resolvedPricing = customPricing ?? getModelPricingByModelId(modelId);
 
   let cost = emptyCostBreakdown();
   let totals = emptyRealtimeTotals();
   let eventCount = 0;
 
-  const add = (key: keyof RealtimeUsage, value: number | undefined): void => {
-    totals[key] += value ?? 0;
-  };
-
   return {
     addUsage(usage: RealtimeUsage): CostBreakdown {
       const delta = calculateRealtimeCost({
-        model,
+        model: modelId,
         usage,
-        customPricing,
+        customPricing: resolvedPricing,
         costMultiplier,
       });
-      cost = addCostBreakdowns(cost, delta);
+      addCostInPlace(cost, delta);
 
-      add("sessionDurationSeconds", usage.sessionDurationSeconds);
-      add("inputTextMessages", usage.inputTextMessages);
-      add("inputTextTokens", usage.inputTextTokens);
-      add("inputAudioTokens", usage.inputAudioTokens);
-      add("inputImageTokens", usage.inputImageTokens);
-      add("inputVideoTokens", usage.inputVideoTokens);
-      add("inputCachedTokens", usage.inputCachedTokens);
-      add("outputTextTokens", usage.outputTextTokens);
-      add("outputAudioTokens", usage.outputAudioTokens);
-      add("inputAudioMinutes", usage.inputAudioMinutes);
-      add("outputAudioMinutes", usage.outputAudioMinutes);
-      add("inputImageMinutes", usage.inputImageMinutes);
-      add("inputVideoMinutes", usage.inputVideoMinutes);
+      totals.sessionDurationSeconds += usage.sessionDurationSeconds ?? 0;
+      totals.inputTextMessages += usage.inputTextMessages ?? 0;
+      totals.inputTextTokens += usage.inputTextTokens ?? 0;
+      totals.inputAudioTokens += usage.inputAudioTokens ?? 0;
+      totals.inputImageTokens += usage.inputImageTokens ?? 0;
+      totals.inputVideoTokens += usage.inputVideoTokens ?? 0;
+      totals.inputCachedTokens += usage.inputCachedTokens ?? 0;
+      totals.outputTextTokens += usage.outputTextTokens ?? 0;
+      totals.outputAudioTokens += usage.outputAudioTokens ?? 0;
+      totals.inputAudioMinutes += usage.inputAudioMinutes ?? 0;
+      totals.outputAudioMinutes += usage.outputAudioMinutes ?? 0;
+      totals.inputImageMinutes += usage.inputImageMinutes ?? 0;
+      totals.inputVideoMinutes += usage.inputVideoMinutes ?? 0;
       eventCount++;
 
       return delta;
     },
 
     getTotalCost(): CostBreakdown {
-      return cost;
+      return roundCostBreakdown(cost);
     },
 
     getTotalUsage(): Required<RealtimeUsage> {

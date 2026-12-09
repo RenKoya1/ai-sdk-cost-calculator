@@ -1,12 +1,14 @@
-import { LanguageModelUsage } from "ai";
+import type { LanguageModel, LanguageModelUsage } from "ai";
 import { calculateCost } from "../core/calculator";
 import type { CostBreakdown } from "../core/types";
-import type { ModelPricing } from "../pricing";
+import { getModelPricingByModelId, type ModelPricing } from "../pricing";
 import {
-  addCostBreakdowns,
+  addCostInPlace,
   emptyCostBreakdown,
   multiplyCostBreakdown,
+  roundCostBreakdown,
 } from "../shared/cost";
+import { getModelId } from "../shared/model";
 import {
   addUsageToTotals,
   createEmptyUsageTotals,
@@ -22,7 +24,8 @@ export interface CostTracker {
 }
 
 export interface CreateCostTrackerOptions {
-  model: string;
+  /** Model id string or an AI SDK `LanguageModel` (its `modelId` is used). */
+  model: LanguageModel | string;
   customPricing?: ModelPricing;
   /** Multiply all cost values by this factor (e.g., 1.5 for 150% markup) */
   costMultiplier?: number;
@@ -30,6 +33,8 @@ export interface CreateCostTrackerOptions {
 
 export function createCostTracker(options: CreateCostTrackerOptions): CostTracker {
   const { model, customPricing, costMultiplier } = options;
+  const modelId = getModelId(model);
+  const resolvedPricing = customPricing ?? getModelPricingByModelId(modelId);
 
   let totals = createEmptyUsageTotals();
   let cost = emptyCostBreakdown();
@@ -40,12 +45,16 @@ export function createCostTracker(options: CreateCostTrackerOptions): CostTracke
     // long-context thresholds and multipliers apply correctly without being
     // distorted by cumulative token totals from prior calls.
     addUsage(usage: LanguageModelUsage): void {
-      let delta = calculateCost({ model, usage, customPricing });
+      let delta = calculateCost({
+        model: modelId,
+        usage,
+        customPricing: resolvedPricing,
+      });
       if (costMultiplier != null) {
         delta = multiplyCostBreakdown(delta, costMultiplier);
       }
       addUsageToTotals(totals, usage);
-      cost = addCostBreakdowns(cost, delta);
+      addCostInPlace(cost, delta);
       requestCount++;
     },
 
@@ -54,7 +63,7 @@ export function createCostTracker(options: CreateCostTrackerOptions): CostTracke
     },
 
     getTotalCost(): CostBreakdown {
-      return cost;
+      return roundCostBreakdown(cost);
     },
 
     getRequestCount(): number {
@@ -70,7 +79,8 @@ export function createCostTracker(options: CreateCostTrackerOptions): CostTracke
 }
 
 export interface StreamCostOptions {
-  model: string;
+  /** Model id string or an AI SDK `LanguageModel` (its `modelId` is used). */
+  model: LanguageModel | string;
   customPricing?: ModelPricing;
   /** Multiply all cost values by this factor (e.g., 1.5 for 150% markup) */
   costMultiplier?: number;

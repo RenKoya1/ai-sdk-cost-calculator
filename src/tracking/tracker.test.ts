@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { createMultiModelTracker } from "./tracker";
+import { createCostAwareAI } from "../integrations/ai-sdk";
 import type { ModelPricing } from "../pricing";
 
 const testPricing: ModelPricing = {
@@ -54,5 +55,33 @@ describe("createMultiModelTracker().onFinish — request auto-detection", () => 
     })(result);
 
     expect(captured?.webSearchCost).toBe(0.1);
+  });
+
+  it("rounds accumulated costs and isolates internal state across tracker and createCostAwareAI", () => {
+    const smallUsage = {
+      inputTokens: 123,
+      outputTokens: 456,
+      totalTokens: 579,
+      inputTokenDetails: { noCacheTokens: 123, cacheReadTokens: 0, cacheWriteTokens: 0 },
+      outputTokenDetails: { textTokens: 456, reasoningTokens: 0 },
+    };
+
+    const tracker = createMultiModelTracker();
+    const ai = createCostAwareAI();
+    for (let i = 0; i < 7; i++) {
+      tracker.add("gpt-4o", smallUsage);
+      ai.calculate("gpt-4o", smallUsage);
+    }
+
+    const modelSummary = tracker.getModel("gpt-4o")!;
+    expect(modelSummary.cost.totalCost).toBe(0.034076);
+    modelSummary.cost.totalCost = 999;
+    expect(tracker.getModel("gpt-4o")!.cost.totalCost).toBe(0.034076);
+
+    const aiModel = ai.getModel("gpt-4o")!;
+    expect(aiModel.totalCost).toBe(0.034076);
+    expect(ai.getTotal().totalCost).toBe(0.034076);
+    aiModel.totalCost = 999;
+    expect(ai.getModel("gpt-4o")!.totalCost).toBe(0.034076);
   });
 });

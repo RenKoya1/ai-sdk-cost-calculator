@@ -1,10 +1,15 @@
 import type { LanguageModel } from "ai";
-import { getModelPricingByModelId, type ModelPricing } from "../pricing";
+import {
+  getModelPricingByModelId,
+  resolvePricingOrThrow,
+  type ModelPricing,
+} from "../pricing";
 import type { CostBreakdown } from "../core/types";
 import {
-  addCostBreakdowns,
+  addCostInPlace,
   emptyCostBreakdown,
   multiplyCostBreakdown,
+  roundCostBreakdown,
   roundToMicroDollars,
 } from "../shared/cost";
 import { getModelId } from "../shared/model";
@@ -54,12 +59,7 @@ export function calculateVideoCost(options: VideoCostOptions): CostBreakdown {
   } = options;
 
   const modelId = getModelId(model);
-  const pricing = customPricing ?? getModelPricingByModelId(modelId);
-  if (!pricing) {
-    throw new Error(
-      `Unknown model: ${modelId}. Use customPricing option or add the model to pricing/providers`,
-    );
-  }
+  const pricing = resolvePricingOrThrow(modelId, customPricing);
 
   const count = videos > 0 ? videos : 0;
   const secs = seconds ?? duration ?? 0;
@@ -105,6 +105,7 @@ export function createVideoCostTracker(
 ): VideoCostTracker {
   const { model, customPricing, costMultiplier } = options;
   const modelId = getModelId(model);
+  const resolvedPricing = customPricing ?? getModelPricingByModelId(modelId);
 
   let cost = emptyCostBreakdown();
   let videos = 0;
@@ -115,15 +116,15 @@ export function createVideoCostTracker(
       const delta = calculateVideoCost({
         model: modelId,
         ...opts,
-        customPricing,
+        customPricing: resolvedPricing,
         costMultiplier,
       });
-      cost = addCostBreakdowns(cost, delta);
+      addCostInPlace(cost, delta);
       videos += opts.videos ?? 1;
       requestCount++;
       return delta;
     },
-    getTotalCost: () => cost,
+    getTotalCost: () => roundCostBreakdown(cost),
     getTotalVideos: () => videos,
     getRequestCount: () => requestCount,
     reset() {

@@ -6,8 +6,13 @@ import type {
   RequestCountOptions,
 } from "../core/types";
 import { buildAdditionalCost } from "../integrations/ai-sdk";
-import type { ModelPricing } from "../pricing";
-import { addCostBreakdowns, roundCostBreakdown, multiplyCostBreakdown, emptyCostBreakdown } from "../shared/cost";
+import { getModelPricingByModelId, type ModelPricing } from "../pricing";
+import {
+  addCostInPlace,
+  emptyCostBreakdown,
+  multiplyCostBreakdown,
+  roundCostBreakdown,
+} from "../shared/cost";
 import {
   withDetectedRequests,
   type DetectOptions,
@@ -130,28 +135,18 @@ interface ModelTrackingData {
   totals: UsageTokenTotals;
   /** Accumulated, already-multiplied cost from each add() call. */
   cost: CostBreakdown;
-  /** Cumulative tool/feature request counts (additive across calls). */
-  webSearchRequests: number;
-  googleMapsRequests: number;
-  imageGenerations: number;
-  /** Last imageSize seen, used as fallback for getModel/getAllCosts display. */
-  imageSize?: string;
+  /** Cached resolved pricing for this model ID. */
+  pricing: ModelPricing | undefined;
   requestCount: number;
 }
 
-function createEmptyTrackingData(): ModelTrackingData {
+function createEmptyTrackingData(pricing: ModelPricing | undefined): ModelTrackingData {
   return {
     totals: createEmptyUsageTotals(),
     cost: emptyCostBreakdown(),
-    webSearchRequests: 0,
-    googleMapsRequests: 0,
-    imageGenerations: 0,
+    pricing,
     requestCount: 0,
   };
-}
-
-function trackingDataToUsage(data: ModelTrackingData): LanguageModelUsage {
-  return totalsToUsage(data.totals);
 }
 
 /**
@@ -159,7 +154,7 @@ function trackingDataToUsage(data: ModelTrackingData): LanguageModelUsage {
  *
  * @example
  * ```typescript
- * const tracker = createMultiModelTracker();
+ * const tracker = createTracker();
  *
  * // Track usage from different models
  * tracker.add("gpt-4o", result1.usage, { webSearchRequests: 5 });
@@ -181,7 +176,9 @@ export function createMultiModelTracker(
   function getOrCreateModelData(model: string): ModelTrackingData {
     let data = modelData.get(model);
     if (!data) {
-      data = createEmptyTrackingData();
+      data = createEmptyTrackingData(
+        customPricing[model] ?? getModelPricingByModelId(model),
+      );
       modelData.set(model, data);
     }
     return data;
@@ -202,7 +199,7 @@ export function createMultiModelTracker(
         ...opts,
         model: modelId,
         usage,
-        customPricing: customPricing[modelId],
+        customPricing: data.pricing,
       });
 
       if (opts?.costMultiplier != null) {
@@ -211,11 +208,7 @@ export function createMultiModelTracker(
 
       // Accumulate
       addUsageToTotals(data.totals, usage);
-      data.cost = addCostBreakdowns(data.cost, delta);
-      data.webSearchRequests += opts?.webSearchRequests ?? 0;
-      data.googleMapsRequests += opts?.googleMapsRequests ?? 0;
-      data.imageGenerations += opts?.imageGenerations ?? 0;
-      if (opts?.imageSize) data.imageSize = opts.imageSize;
+      addCostInPlace(data.cost, delta);
       data.requestCount++;
 
       onCost?.(modelId, delta);
@@ -253,8 +246,8 @@ export function createMultiModelTracker(
       return {
         model,
         requestCount: data.requestCount,
-        usage: trackingDataToUsage(data),
-        cost: data.cost,
+        usage: totalsToUsage(data.totals),
+        cost: roundCostBreakdown(data.cost),
       };
     },
 
@@ -266,15 +259,15 @@ export function createMultiModelTracker(
       return Array.from(modelData.entries()).map(([model, data]) => ({
         model,
         requestCount: data.requestCount,
-        usage: trackingDataToUsage(data),
-        cost: data.cost,
+        usage: totalsToUsage(data.totals),
+        cost: roundCostBreakdown(data.cost),
       }));
     },
 
     getTotal(): CostBreakdown {
-      let total = emptyCostBreakdown();
+      const total = emptyCostBreakdown();
       for (const data of modelData.values()) {
-        total = addCostBreakdowns(total, data.cost);
+        addCostInPlace(total, data.cost);
       }
       const additionalTotal = additionalCosts.reduce((sum, c) => sum + c.amount, 0);
       total.additionalCost += additionalTotal;
