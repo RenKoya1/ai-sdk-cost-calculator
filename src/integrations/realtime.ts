@@ -10,6 +10,7 @@ import {
   emptyCostBreakdown,
   multiplyCostBreakdown,
   roundCostBreakdown,
+  sanitizeNonNegative,
 } from "../shared/cost";
 import { getModelId } from "../shared/model";
 
@@ -60,13 +61,13 @@ export interface RealtimeUsage {
  * and modality detail is preserved via `inputTokenDetails`/`outputTokenDetails`
  * so the calculator can split them back out at their per-modality rates. */
 function realtimeToUsage(usage: RealtimeUsage): LanguageModelUsage {
-  const inputText = usage.inputTextTokens ?? 0;
-  const inputAudio = usage.inputAudioTokens ?? 0;
-  const inputImage = usage.inputImageTokens ?? 0;
-  const inputVideo = usage.inputVideoTokens ?? 0;
-  const cacheRead = usage.inputCachedTokens ?? 0;
-  const outputText = usage.outputTextTokens ?? 0;
-  const outputAudio = usage.outputAudioTokens ?? 0;
+  const inputText = sanitizeNonNegative(usage.inputTextTokens);
+  const inputAudio = sanitizeNonNegative(usage.inputAudioTokens);
+  const inputImage = sanitizeNonNegative(usage.inputImageTokens);
+  const inputVideo = sanitizeNonNegative(usage.inputVideoTokens);
+  const cacheRead = sanitizeNonNegative(usage.inputCachedTokens);
+  const outputText = sanitizeNonNegative(usage.outputTextTokens);
+  const outputAudio = sanitizeNonNegative(usage.outputAudioTokens);
 
   const noCacheTokens = inputText + inputAudio + inputImage + inputVideo;
   const inputTokens = noCacheTokens + cacheRead;
@@ -197,19 +198,19 @@ export function createRealtimeCostTracker(
       });
       addCostInPlace(cost, delta);
 
-      totals.sessionDurationSeconds += usage.sessionDurationSeconds ?? 0;
-      totals.inputTextMessages += usage.inputTextMessages ?? 0;
-      totals.inputTextTokens += usage.inputTextTokens ?? 0;
-      totals.inputAudioTokens += usage.inputAudioTokens ?? 0;
-      totals.inputImageTokens += usage.inputImageTokens ?? 0;
-      totals.inputVideoTokens += usage.inputVideoTokens ?? 0;
-      totals.inputCachedTokens += usage.inputCachedTokens ?? 0;
-      totals.outputTextTokens += usage.outputTextTokens ?? 0;
-      totals.outputAudioTokens += usage.outputAudioTokens ?? 0;
-      totals.inputAudioMinutes += usage.inputAudioMinutes ?? 0;
-      totals.outputAudioMinutes += usage.outputAudioMinutes ?? 0;
-      totals.inputImageMinutes += usage.inputImageMinutes ?? 0;
-      totals.inputVideoMinutes += usage.inputVideoMinutes ?? 0;
+      totals.sessionDurationSeconds += sanitizeNonNegative(usage.sessionDurationSeconds);
+      totals.inputTextMessages += sanitizeNonNegative(usage.inputTextMessages);
+      totals.inputTextTokens += sanitizeNonNegative(usage.inputTextTokens);
+      totals.inputAudioTokens += sanitizeNonNegative(usage.inputAudioTokens);
+      totals.inputImageTokens += sanitizeNonNegative(usage.inputImageTokens);
+      totals.inputVideoTokens += sanitizeNonNegative(usage.inputVideoTokens);
+      totals.inputCachedTokens += sanitizeNonNegative(usage.inputCachedTokens);
+      totals.outputTextTokens += sanitizeNonNegative(usage.outputTextTokens);
+      totals.outputAudioTokens += sanitizeNonNegative(usage.outputAudioTokens);
+      totals.inputAudioMinutes += sanitizeNonNegative(usage.inputAudioMinutes);
+      totals.outputAudioMinutes += sanitizeNonNegative(usage.outputAudioMinutes);
+      totals.inputImageMinutes += sanitizeNonNegative(usage.inputImageMinutes);
+      totals.inputVideoMinutes += sanitizeNonNegative(usage.inputVideoMinutes);
       eventCount++;
 
       return delta;

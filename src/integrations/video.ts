@@ -11,6 +11,7 @@ import {
   multiplyCostBreakdown,
   roundCostBreakdown,
   roundToMicroDollars,
+  sanitizeNonNegative,
 } from "../shared/cost";
 import { getModelId } from "../shared/model";
 
@@ -61,15 +62,15 @@ export function calculateVideoCost(options: VideoCostOptions): CostBreakdown {
   const modelId = getModelId(model);
   const pricing = resolvePricingOrThrow(modelId, customPricing);
 
-  const count = videos > 0 ? videos : 0;
-  const secs = seconds ?? duration ?? 0;
+  const count = sanitizeNonNegative(videos);
+  const secs = sanitizeNonNegative(seconds ?? duration);
 
   let videoGenerationCost = 0;
   if (count > 0) {
     if (pricing.videoGenerationPerSecond && secs > 0) {
-      videoGenerationCost = count * secs * pricing.videoGenerationPerSecond;
+      videoGenerationCost = count * secs * sanitizeNonNegative(pricing.videoGenerationPerSecond);
     } else if (pricing.videoGenerationPerVideo) {
-      videoGenerationCost = count * pricing.videoGenerationPerVideo;
+      videoGenerationCost = count * sanitizeNonNegative(pricing.videoGenerationPerVideo);
     }
   }
 
@@ -120,7 +121,7 @@ export function createVideoCostTracker(
         costMultiplier,
       });
       addCostInPlace(cost, delta);
-      videos += opts.videos ?? 1;
+      videos += sanitizeNonNegative(opts.videos ?? 1);
       requestCount++;
       return delta;
     },

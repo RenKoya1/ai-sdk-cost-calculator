@@ -11,6 +11,7 @@ import {
   multiplyCostBreakdown,
   roundCostBreakdown,
   roundToMicroDollars,
+  sanitizeNonNegative,
 } from "../shared/cost";
 import { getModelId } from "../shared/model";
 
@@ -74,23 +75,28 @@ export function calculateTranscriptionCost(
   const modelId = getModelId(model);
   const pricing = resolvePricingOrThrow(modelId, customPricing);
 
-  const mins =
+  const mins = sanitizeNonNegative(
     minutes ??
-    (durationInSeconds != null ? durationInSeconds / SECONDS_PER_MINUTE : 0);
+      (durationInSeconds != null ? durationInSeconds / SECONDS_PER_MINUTE : 0),
+  );
+  const safeAudioTokens = sanitizeNonNegative(audioTokens);
+  const safeTextTokens = sanitizeNonNegative(textTokens);
 
   const minuteRate = mode === "streaming"
     ? pricing.transcriptionStreamingPerMinute ?? pricing.transcriptionPerMinute
     : pricing.transcriptionPerMinute;
   const transcriptionCost =
     mins > 0 && minuteRate
-      ? mins * minuteRate
+      ? mins * sanitizeNonNegative(minuteRate)
       : 0;
   const audioInputCost =
-    audioTokens > 0 && pricing.audioInputPer1MTokens
-      ? (audioTokens / PER_MILLION) * pricing.audioInputPer1MTokens
+    safeAudioTokens > 0 && pricing.audioInputPer1MTokens
+      ? (safeAudioTokens / PER_MILLION) * sanitizeNonNegative(pricing.audioInputPer1MTokens)
       : 0;
   const outputCost =
-    textTokens > 0 ? (textTokens / PER_MILLION) * pricing.outputPer1MTokens : 0;
+    safeTextTokens > 0
+      ? (safeTextTokens / PER_MILLION) * sanitizeNonNegative(pricing.outputPer1MTokens)
+      : 0;
 
   let cost = emptyCostBreakdown();
   cost.transcriptionCost = roundToMicroDollars(transcriptionCost);
@@ -145,11 +151,12 @@ export function createTranscriptionCostTracker(
         costMultiplier,
       });
       addCostInPlace(cost, delta);
-      minutes +=
+      minutes += sanitizeNonNegative(
         opts.minutes ??
-        (opts.durationInSeconds != null
-          ? opts.durationInSeconds / SECONDS_PER_MINUTE
-          : 0);
+          (opts.durationInSeconds != null
+            ? opts.durationInSeconds / SECONDS_PER_MINUTE
+            : 0),
+      );
       requestCount++;
       return delta;
     },

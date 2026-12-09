@@ -7,7 +7,7 @@ import {
   type CostModifierOptions,
   type RequestCountOptions,
 } from "./types";
-import { roundToMicroDollars } from "../shared/cost";
+import { roundToMicroDollars, sanitizeNonNegative } from "../shared/cost";
 import { getUsageTokenDetails } from "../shared/usage";
 
 const TOKENS_PER_MILLION = 1_000_000;
@@ -24,18 +24,29 @@ export interface CalculateCostOptions
   customPricing?: ModelPricing;
 }
 
+function getOwnRate(
+  table: Record<string, number> | undefined,
+  key: string | undefined,
+): number | undefined {
+  if (!table || typeof key !== "string" || !Object.hasOwn(table, key)) {
+    return undefined;
+  }
+  const value = table[key];
+  return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+}
+
 function costFromTokens(tokens: number, per1MTokens: number): number {
-  return tokens > 0 && per1MTokens !== 0
-    ? (tokens / TOKENS_PER_MILLION) * per1MTokens
+  const safeTokens = sanitizeNonNegative(tokens);
+  const safeRate = sanitizeNonNegative(per1MTokens);
+  return safeTokens > 0 && safeRate > 0
+    ? (safeTokens / TOKENS_PER_MILLION) * safeRate
     : 0;
 }
 
-function clampNonNegative(value: number): number {
-  return value > 0 ? value : 0;
-}
-
 function feeFor(count: number, per1k: number | undefined): number {
-  return count > 0 && per1k ? (count / 1000) * per1k : 0;
+  const safeCount = sanitizeNonNegative(count);
+  const safeRate = sanitizeNonNegative(per1k);
+  return safeCount > 0 && safeRate > 0 ? (safeCount / 1000) * safeRate : 0;
 }
 
 // Modality billing (realtime / Live). Each input modality (audio/image/video)
@@ -52,14 +63,17 @@ function modalityCharge(
   minutes: number,
   perMinute: number | undefined,
 ): { readonly billableTokens: number; readonly cost: number } {
-  const usePerMinute = minutes > 0 && perMinute != null;
+  const safeMinutes = sanitizeNonNegative(minutes);
+  const usePerMinute = safeMinutes > 0 && perMinute != null;
   if (!usePerMinute && per1M == null) return ZERO_MODALITY;
-  if (!usePerMinute && (callerTokens <= 0 || remainingPool <= 0)) {
+  const safeTokens = sanitizeNonNegative(callerTokens);
+  const safePool = sanitizeNonNegative(remainingPool);
+  if (!usePerMinute && (safeTokens === 0 || safePool === 0)) {
     return ZERO_MODALITY;
   }
-  const billableTokens = Math.min(Math.max(0, callerTokens), Math.max(0, remainingPool));
+  const billableTokens = Math.min(safeTokens, safePool);
   const cost = usePerMinute
-    ? minutes * perMinute!
+    ? safeMinutes * sanitizeNonNegative(perMinute)
     : costFromTokens(billableTokens, per1M ?? 0);
   return { billableTokens, cost };
 }
@@ -101,20 +115,29 @@ export function calculateCost(options: CalculateCostOptions): CostBreakdown {
 
   const usageDetails = getUsageTokenDetails(usage);
 
+  const safeAudioInputTokens = sanitizeNonNegative(audioInputTokens);
+  const safeAudioOutputTokens = sanitizeNonNegative(audioOutputTokens);
+  const safeImageGenerations = sanitizeNonNegative(imageGenerations);
+  const safeImageInputs = sanitizeNonNegative(imageInputs);
+  const safeInputTextMessages = sanitizeNonNegative(inputTextMessages);
+  const safeCacheStorageTokenHours = sanitizeNonNegative(cacheStorageTokenHours);
+  const safeWebSearchRequests = sanitizeNonNegative(webSearchRequests);
+  const safeXSearchRequests = sanitizeNonNegative(xSearchRequests);
+
   if (pricing.sessionPerMinute !== undefined && sessionDurationSeconds === undefined) {
     throw new Error(`${modelId} requires sessionDurationSeconds to price the voice session.`);
   }
-  const sessionCostRaw = Math.max(0, sessionDurationSeconds ?? 0) / 60 * (pricing.sessionPerMinute ?? 0);
-  if (audioInputTokens > 0 && pricing.audioInputPerMinute !== undefined &&
+  const sessionCostRaw = sanitizeNonNegative(sessionDurationSeconds) / 60 * sanitizeNonNegative(pricing.sessionPerMinute);
+  if (safeAudioInputTokens > 0 && pricing.audioInputPerMinute !== undefined &&
       pricing.audioInputPer1MTokens === undefined && options.audioInputMinutes === undefined) {
     throw new Error(`${modelId} requires audioInputMinutes to price audio input.`);
   }
-  if (audioOutputTokens > 0 && pricing.audioOutputPerMinute !== undefined &&
+  if (safeAudioOutputTokens > 0 && pricing.audioOutputPerMinute !== undefined &&
       pricing.audioOutputPer1MTokens === undefined && options.audioOutputMinutes === undefined) {
     throw new Error(`${modelId} requires audioOutputMinutes to price audio output.`);
   }
   if (pricing.textInputPerMessage !== undefined && options.inputTextMessages === undefined &&
-      usageDetails.noCacheTokens > Math.max(0, audioInputTokens)) {
+      usageDetails.noCacheTokens > safeAudioInputTokens) {
     throw new Error(`${modelId} requires inputTextMessages to price text input events.`);
   }
 
@@ -173,10 +196,10 @@ export function calculateCost(options: CalculateCostOptions): CostBreakdown {
 
   // Remaining pool after modality splits is the text input charge.
   const inputCostRaw = costFromTokens(inputPool, inputPer1M) +
-    Math.max(0, inputTextMessages) * (pricing.textInputPerMessage ?? 0);
+    safeInputTextMessages * sanitizeNonNegative(pricing.textInputPerMessage);
 
   const audioInputCostRaw = audioIn.cost;
-  const imageInputCostRaw = imageIn.cost + Math.max(0, imageInputs) * (pricing.imageInputPerImage ?? 0);
+  const imageInputCostRaw = imageIn.cost + safeImageInputs * sanitizeNonNegative(pricing.imageInputPerImage);
   const videoInputCostRaw = videoIn.cost;
 
   const cachedImageIn = modalityCharge(
@@ -190,8 +213,8 @@ export function calculateCost(options: CalculateCostOptions): CostBreakdown {
 
   const cacheWriteCostRaw = costFromTokens(usageDetails.cacheWriteTokens, cacheWritePer1M);
 
-  const cacheStorageCostRaw = cacheStorageTokenHours > 0 && pricing.cacheStoragePer1MTokensPerHour
-    ? (cacheStorageTokenHours / TOKENS_PER_MILLION) * pricing.cacheStoragePer1MTokensPerHour
+  const cacheStorageCostRaw = safeCacheStorageTokenHours > 0 && pricing.cacheStoragePer1MTokensPerHour
+    ? (safeCacheStorageTokenHours / TOKENS_PER_MILLION) * sanitizeNonNegative(pricing.cacheStoragePer1MTokensPerHour)
     : 0;
 
   const reasoningCostRaw = costFromTokens(usageDetails.reasoningTokens, reasoningPer1M);
@@ -202,10 +225,11 @@ export function calculateCost(options: CalculateCostOptions): CostBreakdown {
 
   // Actual token usage takes precedence over size/quality estimates. Dedicated
   // image-only models report all non-reasoning output as image tokens.
-  const actualImageTokens = reportedImageOutputTokens ??
-    (pricing.imageOutputOnly ? usageDetails.textTokens : undefined);
+  const actualImageTokens = reportedImageOutputTokens !== undefined
+    ? sanitizeNonNegative(reportedImageOutputTokens)
+    : (pricing.imageOutputOnly ? usageDetails.textTokens : undefined);
   if (actualImageTokens !== undefined && pricing.imageOutputPer1MTokens !== undefined) {
-    if (pricing.imageOutputOnly && imageGenerations > 0 &&
+    if (pricing.imageOutputOnly && safeImageGenerations > 0 &&
         usageDetails.textTokens === 0 && reportedImageOutputTokens === undefined) {
       throw new Error(
         `${modelId} requires output token usage to price image generation; image count and size alone are insufficient.`,
@@ -217,35 +241,37 @@ export function calculateCost(options: CalculateCostOptions): CostBreakdown {
     );
     imageOutputTokens = imageOut.billableTokens;
     imageGenerationCostRaw = imageOut.cost;
-  } else if (imageGenerations > 0) {
+  } else if (safeImageGenerations > 0) {
     if (pricing.imageOutputTokensBySize) {
       // Native image generation (e.g., Gemini image models via generateText)
       // Image tokens are included in completionTokens — subtract them from text output
       const sizeKey = imageSize ?? pricing.imageOutputDefaultSize ?? "1K";
-      const tokensPerImage = pricing.imageOutputTokensBySize[sizeKey]
-        ?? pricing.imageOutputTokensBySize[pricing.imageOutputDefaultSize ?? "1K"]
+      const tokensPerImage = getOwnRate(pricing.imageOutputTokensBySize, sizeKey)
+        ?? getOwnRate(pricing.imageOutputTokensBySize, pricing.imageOutputDefaultSize ?? "1K")
         ?? 1120; // fallback: ~1K image
 
-      imageOutputTokens = imageGenerations * tokensPerImage;
+      imageOutputTokens = safeImageGenerations * tokensPerImage;
 
       // Use exact per-image price from imageGenerationPricing if available,
       // otherwise compute from token rate (imageOutputPer1MTokens)
-      if (pricing.imageGenerationPricing?.[sizeKey]) {
-        imageGenerationCostRaw = imageGenerations * pricing.imageGenerationPricing[sizeKey];
+      const sizePrice = getOwnRate(pricing.imageGenerationPricing, sizeKey);
+      if (sizePrice) {
+        imageGenerationCostRaw = safeImageGenerations * sizePrice;
       } else if (pricing.imageGenerationPerImage) {
-        imageGenerationCostRaw = imageGenerations * pricing.imageGenerationPerImage;
+        imageGenerationCostRaw = safeImageGenerations * sanitizeNonNegative(pricing.imageGenerationPerImage);
       } else if (pricing.imageOutputPer1MTokens) {
         imageGenerationCostRaw = costFromTokens(imageOutputTokens, pricing.imageOutputPer1MTokens);
       }
     } else {
       // Dedicated image model (e.g., Imagen, DALL-E): flat per-image pricing
-      let pricePerImage = imageInputs > 0
-        ? pricing.imageEditingPerImage ?? pricing.imageGenerationPerImage ?? 0
-        : pricing.imageGenerationPerImage ?? 0;
-      if (imageSize && pricing.imageGenerationPricing?.[imageSize]) {
-        pricePerImage = pricing.imageGenerationPricing[imageSize];
+      let pricePerImage = safeImageInputs > 0
+        ? sanitizeNonNegative(pricing.imageEditingPerImage ?? pricing.imageGenerationPerImage)
+        : sanitizeNonNegative(pricing.imageGenerationPerImage);
+      const sizePrice = getOwnRate(pricing.imageGenerationPricing, imageSize);
+      if (sizePrice) {
+        pricePerImage = sizePrice;
       }
-      imageGenerationCostRaw = imageGenerations * pricePerImage;
+      imageGenerationCostRaw = safeImageGenerations * pricePerImage;
     }
   }
 
@@ -256,19 +282,18 @@ export function calculateCost(options: CalculateCostOptions): CostBreakdown {
 
   // Text output cost. Subtract image, video and audio tokens to avoid double-counting:
   // image tokens are priced at imageOutputPer1MTokens, audio at audioOutputPer1MTokens.
-  const textOutputTokens = Math.max(
-    0,
+  const textOutputTokens = sanitizeNonNegative(
     usageDetails.textTokens - imageOutputTokens - audioOut.billableTokens - videoOut.billableTokens,
   );
   const outputCostRaw = costFromTokens(textOutputTokens, outputPer1M);
 
   const audioOutputCostRaw = audioOut.cost;
 
-  let webSearchCostRaw = feeFor(webSearchRequests, pricing.webSearchPer1kRequests);
-  if (webSearchRequests > 0 && pricing.webSearchTokensPerRequest) {
+  let webSearchCostRaw = feeFor(safeWebSearchRequests, pricing.webSearchPer1kRequests);
+  if (safeWebSearchRequests > 0 && pricing.webSearchTokensPerRequest) {
     // Some models charge fixed tokens per search (e.g., OpenAI mini = 8k tokens)
     webSearchCostRaw += costFromTokens(
-      webSearchRequests * pricing.webSearchTokensPerRequest,
+      safeWebSearchRequests * sanitizeNonNegative(pricing.webSearchTokensPerRequest),
       inputPer1M,
     );
   }
@@ -276,7 +301,7 @@ export function calculateCost(options: CalculateCostOptions): CostBreakdown {
   const googleMapsCostRaw = feeFor(googleMapsRequests, pricing.googleMapsPer1kRequests);
   const hasXSearchCounts = xSearchPosts !== undefined || xSearchUserProfiles !== undefined;
   if (
-    xSearchRequests > 0 && !hasXSearchCounts &&
+    safeXSearchRequests > 0 && !hasXSearchCounts &&
     pricing.xSearchPer1kRequests === undefined &&
     (pricing.xSearchPer1kPosts !== undefined || pricing.xSearchPer1kUserProfiles !== undefined)
   ) {
@@ -285,31 +310,31 @@ export function calculateCost(options: CalculateCostOptions): CostBreakdown {
   const xSearchCostRaw = hasXSearchCounts
     ? feeFor(xSearchPosts ?? 0, pricing.xSearchPer1kPosts) +
       feeFor(xSearchUserProfiles ?? 0, pricing.xSearchPer1kUserProfiles)
-    : feeFor(xSearchRequests, pricing.xSearchPer1kRequests);
+    : feeFor(safeXSearchRequests, pricing.xSearchPer1kRequests);
   const codeExecutionCostRaw = feeFor(codeExecutionRequests, pricing.codeExecutionPer1kRequests);
   const documentSearchCostRaw = feeFor(documentSearchRequests, pricing.documentSearchPer1kRequests);
   const collectionsSearchCostRaw = feeFor(collectionsSearchRequests, pricing.collectionsSearchPer1kRequests);
 
-  // Defensive: clamp every cost component to ≥0 before rounding & summing.
-  const inputCost = clampNonNegative(inputCostRaw);
-  const outputCost = clampNonNegative(outputCostRaw);
-  const cacheReadCost = clampNonNegative(cacheReadCostRaw);
-  const cacheWriteCost = clampNonNegative(cacheWriteCostRaw);
-  const cacheStorageCost = clampNonNegative(cacheStorageCostRaw);
-  const reasoningCost = clampNonNegative(reasoningCostRaw);
-  const audioInputCost = clampNonNegative(audioInputCostRaw);
-  const audioOutputCost = clampNonNegative(audioOutputCostRaw);
-  const imageInputCost = clampNonNegative(imageInputCostRaw);
-  const videoInputCost = clampNonNegative(videoInputCostRaw);
-  const webSearchCost = clampNonNegative(webSearchCostRaw);
-  const googleMapsCost = clampNonNegative(googleMapsCostRaw);
-  const xSearchCost = clampNonNegative(xSearchCostRaw);
-  const codeExecutionCost = clampNonNegative(codeExecutionCostRaw);
-  const documentSearchCost = clampNonNegative(documentSearchCostRaw);
-  const collectionsSearchCost = clampNonNegative(collectionsSearchCostRaw);
-  const imageGenerationCost = clampNonNegative(imageGenerationCostRaw);
-  const videoGenerationCost = clampNonNegative(videoOut.cost);
-  const sessionCost = clampNonNegative(sessionCostRaw);
+  // Defensive: clamp every cost component to finite ≥0 before rounding & summing.
+  const inputCost = sanitizeNonNegative(inputCostRaw);
+  const outputCost = sanitizeNonNegative(outputCostRaw);
+  const cacheReadCost = sanitizeNonNegative(cacheReadCostRaw);
+  const cacheWriteCost = sanitizeNonNegative(cacheWriteCostRaw);
+  const cacheStorageCost = sanitizeNonNegative(cacheStorageCostRaw);
+  const reasoningCost = sanitizeNonNegative(reasoningCostRaw);
+  const audioInputCost = sanitizeNonNegative(audioInputCostRaw);
+  const audioOutputCost = sanitizeNonNegative(audioOutputCostRaw);
+  const imageInputCost = sanitizeNonNegative(imageInputCostRaw);
+  const videoInputCost = sanitizeNonNegative(videoInputCostRaw);
+  const webSearchCost = sanitizeNonNegative(webSearchCostRaw);
+  const googleMapsCost = sanitizeNonNegative(googleMapsCostRaw);
+  const xSearchCost = sanitizeNonNegative(xSearchCostRaw);
+  const codeExecutionCost = sanitizeNonNegative(codeExecutionCostRaw);
+  const documentSearchCost = sanitizeNonNegative(documentSearchCostRaw);
+  const collectionsSearchCost = sanitizeNonNegative(collectionsSearchCostRaw);
+  const imageGenerationCost = sanitizeNonNegative(imageGenerationCostRaw);
+  const videoGenerationCost = sanitizeNonNegative(videoOut.cost);
+  const sessionCost = sanitizeNonNegative(sessionCostRaw);
 
   const totalCost =
     inputCost +

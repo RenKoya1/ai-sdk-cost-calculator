@@ -220,7 +220,14 @@ interface MatcherEntry {
 }
 
 function toLowerList(tools: readonly string[]): readonly string[] {
-  return tools.map((t) => t.toLowerCase());
+  const out: string[] = [];
+  for (let i = 0; i < tools.length; i++) {
+    const t = tools[i];
+    if (typeof t === "string" && t.trim().length > 0) {
+      out.push(t.toLowerCase());
+    }
+  }
+  return out;
 }
 
 const DEFAULT_MATCHERS: readonly MatcherEntry[] = [
@@ -354,6 +361,10 @@ export function detectRequestsFromResult(
     collectionsSearchRequests: 0,
     imageGenerations: 0,
   };
+
+  if (!result || typeof result !== "object") {
+    return counts;
+  }
 
   // AI SDK v7 aggregates every step's tool calls into result.toolCalls. Count
   // exactly one representation: prefer the authoritative per-step arrays when

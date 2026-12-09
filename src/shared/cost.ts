@@ -5,8 +5,27 @@ import {
 
 const MICRO_DOLLARS = 1_000_000;
 
+/** Clamp non-finite, NaN, and negative numbers to 0. */
+export function sanitizeNonNegative(value: number | undefined): number {
+  return typeof value === "number" && Number.isFinite(value) && value > 0
+    ? value
+    : 0;
+}
+
+/** Validate that a caller-supplied scalar (e.g. multiplier, USD amount) is finite and ≥0. */
+export function assertFiniteNonNegative(value: number, name: string): number {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
+    throw new RangeError(
+      `${name} must be a finite non-negative number, got ${String(value)}.`,
+    );
+  }
+  return value;
+}
+
 export function roundToMicroDollars(value: number): number {
-  return Math.round(value * MICRO_DOLLARS) / MICRO_DOLLARS;
+  if (!Number.isFinite(value)) return 0;
+  const rounded = Math.round(value * MICRO_DOLLARS) / MICRO_DOLLARS;
+  return rounded === 0 ? 0 : rounded;
 }
 
 export function emptyCostBreakdown(): CostBreakdown {
@@ -73,6 +92,7 @@ export function multiplyCostBreakdown(
   cost: CostBreakdown,
   multiplier: number,
 ): CostBreakdown {
+  assertFiniteNonNegative(multiplier, "costMultiplier");
   return {
     inputCost: roundToMicroDollars(cost.inputCost * multiplier),
     outputCost: roundToMicroDollars(cost.outputCost * multiplier),

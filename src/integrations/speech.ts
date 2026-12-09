@@ -11,6 +11,7 @@ import {
   multiplyCostBreakdown,
   roundCostBreakdown,
   roundToMicroDollars,
+  sanitizeNonNegative,
 } from "../shared/cost";
 import { getModelId } from "../shared/model";
 
@@ -66,17 +67,21 @@ export function calculateSpeechCost(options: SpeechCostOptions): CostBreakdown {
   const modelId = getModelId(model);
   const pricing = resolvePricingOrThrow(modelId, customPricing);
 
-  const chars = characters ?? text?.length ?? 0;
+  const chars = sanitizeNonNegative(characters ?? text?.length);
+  const safeTextTokens = sanitizeNonNegative(textTokens);
+  const safeAudioTokens = sanitizeNonNegative(audioTokens);
 
   const speechCost =
     chars > 0 && pricing.speechPer1MCharacters
-      ? (chars / PER_MILLION) * pricing.speechPer1MCharacters
+      ? (chars / PER_MILLION) * sanitizeNonNegative(pricing.speechPer1MCharacters)
       : 0;
   const inputCost =
-    textTokens > 0 ? (textTokens / PER_MILLION) * pricing.inputPer1MTokens : 0;
+    safeTextTokens > 0
+      ? (safeTextTokens / PER_MILLION) * sanitizeNonNegative(pricing.inputPer1MTokens)
+      : 0;
   const audioOutputCost =
-    audioTokens > 0 && pricing.audioOutputPer1MTokens
-      ? (audioTokens / PER_MILLION) * pricing.audioOutputPer1MTokens
+    safeAudioTokens > 0 && pricing.audioOutputPer1MTokens
+      ? (safeAudioTokens / PER_MILLION) * sanitizeNonNegative(pricing.audioOutputPer1MTokens)
       : 0;
 
   let cost = emptyCostBreakdown();
@@ -128,7 +133,7 @@ export function createSpeechCostTracker(
         costMultiplier,
       });
       addCostInPlace(cost, delta);
-      characters += opts.characters ?? opts.text?.length ?? 0;
+      characters += sanitizeNonNegative(opts.characters ?? opts.text?.length);
       requestCount++;
       return delta;
     },

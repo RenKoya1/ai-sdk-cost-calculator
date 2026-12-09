@@ -1,4 +1,5 @@
 import type { LanguageModelUsage } from "ai";
+import { sanitizeNonNegative } from "./cost";
 
 export interface UsageTokenDetails {
   noCacheTokens: number;
@@ -71,55 +72,61 @@ function legacyUsageField(
   key: "cachedInputTokens" | "reasoningTokens",
 ): number | undefined {
   const value = (usage as Record<string, unknown>)[key];
-  return typeof value === "number" ? value : undefined;
+  return typeof value === "number" && Number.isFinite(value) ? value : undefined;
 }
-
-/** Clamp negative token counts to 0. Some AI SDK providers (notably Google
- * with context caching) can report `noCacheTokens` as negative when
- * cachedContentTokenCount exceeds promptTokenCount (the cache blob is
- * larger than what the prompt actually consumed). Negative tokens produce
- * negative costs, which is never correct. */
-const nonNegative = (n: number): number => (n > 0 ? n : 0);
 
 export function getUsageTokenDetails(
   usage: LanguageModelUsage,
 ): UsageTokenDetails {
+  if (!usage || typeof usage !== "object") {
+    return {
+      noCacheTokens: 0,
+      cacheReadTokens: 0,
+      cacheWriteTokens: 0,
+      textTokens: 0,
+      reasoningTokens: 0,
+      totalInputTokens: 0,
+    };
+  }
+
   const inputDetails = usage.inputTokenDetails;
   const outputDetails = usage.outputTokenDetails;
 
   // Cache read: prefer details, fall back to legacy top-level cachedInputTokens
-  const cacheReadTokens = nonNegative(
-    inputDetails?.cacheReadTokens ?? legacyUsageField(usage, "cachedInputTokens") ?? 0,
+  const cacheReadTokens = sanitizeNonNegative(
+    inputDetails?.cacheReadTokens ?? legacyUsageField(usage, "cachedInputTokens"),
   );
-  const cacheWriteTokens = nonNegative(inputDetails?.cacheWriteTokens ?? 0);
+  const cacheWriteTokens = sanitizeNonNegative(inputDetails?.cacheWriteTokens);
 
   // noCacheTokens: prefer details. If details exist but noCacheTokens is
   // undefined (some providers populate only cacheRead), derive from
   // inputTokens - cacheRead - cacheWrite. If no details at all, use inputTokens.
-  // Always clamp ≥0: providers can report negatives when cache > prompt.
+  // Always clamp to finite ≥0: providers can report negatives when cache > prompt.
+  const reportedInput = sanitizeNonNegative(usage.inputTokens);
   let noCacheTokens: number;
   if (inputDetails?.noCacheTokens !== undefined) {
-    noCacheTokens = nonNegative(inputDetails.noCacheTokens);
+    noCacheTokens = sanitizeNonNegative(inputDetails.noCacheTokens);
   } else if (usage.inputTokens !== undefined) {
-    noCacheTokens = nonNegative(
-      usage.inputTokens - cacheReadTokens - cacheWriteTokens,
+    noCacheTokens = sanitizeNonNegative(
+      reportedInput - cacheReadTokens - cacheWriteTokens,
     );
   } else {
     noCacheTokens = 0;
   }
 
   // reasoningTokens: prefer details, fall back to legacy top-level
-  const reasoningTokens = nonNegative(
-    outputDetails?.reasoningTokens ?? legacyUsageField(usage, "reasoningTokens") ?? 0,
+  const reasoningTokens = sanitizeNonNegative(
+    outputDetails?.reasoningTokens ?? legacyUsageField(usage, "reasoningTokens"),
   );
 
   // textTokens: prefer details. If details exist but textTokens is undefined,
   // derive from outputTokens - reasoningTokens. If no details, use outputTokens.
+  const reportedOutput = sanitizeNonNegative(usage.outputTokens);
   let textTokens: number;
   if (outputDetails?.textTokens !== undefined) {
-    textTokens = nonNegative(outputDetails.textTokens);
+    textTokens = sanitizeNonNegative(outputDetails.textTokens);
   } else if (usage.outputTokens !== undefined) {
-    textTokens = nonNegative(usage.outputTokens - reasoningTokens);
+    textTokens = sanitizeNonNegative(reportedOutput - reasoningTokens);
   } else {
     textTokens = 0;
   }
@@ -128,7 +135,6 @@ export function getUsageTokenDetails(
   // - reported inputTokens
   // - sum of components (in case inputTokens is stale or undercounts)
   const componentSum = noCacheTokens + cacheReadTokens + cacheWriteTokens;
-  const reportedInput = usage.inputTokens ?? 0;
   const totalInputTokens = Math.max(reportedInput, componentSum);
 
   return {

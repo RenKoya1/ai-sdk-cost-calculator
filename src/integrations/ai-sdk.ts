@@ -8,6 +8,7 @@ import type {
 import type { ModelPricing } from "../pricing";
 import {
   addCostInPlace,
+  assertFiniteNonNegative,
   emptyCostBreakdown,
   multiplyCostBreakdown,
   roundCostBreakdown,
@@ -175,6 +176,7 @@ interface ModelStats {
  * Reused by createCostAwareAI and createMultiModelTracker.
  */
 export function buildAdditionalCost(amount: number): CostBreakdown {
+  assertFiniteNonNegative(amount, "amount");
   const cost = emptyCostBreakdown();
   const rounded = roundToMicroDollars(amount);
   cost.additionalCost = rounded;
@@ -217,10 +219,13 @@ export function createCostAwareAI(
     opts: Omit<CostAwareOptions, "onCost"> | undefined,
     result?: ResultWithToolCalls,
   ): CostBreakdown {
+    const custom = Object.hasOwn(customPricing, modelId)
+      ? customPricing[modelId]
+      : undefined;
     return computeCost({
       modelId,
       usage,
-      customPricing: customPricing[modelId] ?? opts?.customPricing,
+      customPricing: custom ?? opts?.customPricing,
       options: opts,
       result,
     });
@@ -289,8 +294,8 @@ export function createCostAwareAI(
     },
 
     addCost(amount, label) {
-      additionalCosts.push({ label, amount });
       const cost = buildAdditionalCost(amount);
+      additionalCosts.push({ label, amount });
       onCost?.(label ?? "_additional", cost, EMPTY_USAGE_FOR_ADDITIONAL);
       return cost;
     },

@@ -176,8 +176,11 @@ export function createMultiModelTracker(
   function getOrCreateModelData(model: string): ModelTrackingData {
     let data = modelData.get(model);
     if (!data) {
+      const custom = Object.hasOwn(customPricing, model)
+        ? customPricing[model]
+        : undefined;
       data = createEmptyTrackingData(
-        customPricing[model] ?? getModelPricingByModelId(model),
+        custom ?? getModelPricingByModelId(model),
       );
       modelData.set(model, data);
     }
@@ -284,8 +287,8 @@ export function createMultiModelTracker(
     },
 
     addCost(amount: number, label?: string): CostBreakdown {
-      additionalCosts.push({ label, amount });
       const cost = buildAdditionalCost(amount);
+      additionalCosts.push({ label, amount });
       onCost?.(label ?? "_additional", cost);
       return cost;
     },

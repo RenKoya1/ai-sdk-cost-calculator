@@ -11,6 +11,7 @@ import {
   emptyCostBreakdown,
   multiplyCostBreakdown,
   roundCostBreakdown,
+  sanitizeNonNegative,
 } from "../shared/cost";
 import { getModelId } from "../shared/model";
 
@@ -24,7 +25,7 @@ export type EmbeddingUsageInput = EmbeddingModelUsage | { tokens: number } | num
 
 function embeddingTokens(usage: EmbeddingUsageInput): number {
   const tokens = typeof usage === "number" ? usage : usage?.tokens;
-  return typeof tokens === "number" && tokens > 0 ? tokens : 0;
+  return sanitizeNonNegative(tokens);
 }
 
 /**
