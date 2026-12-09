@@ -1,6 +1,31 @@
 import type { LanguageModelUsage } from "ai";
 import { sanitizeNonNegative } from "./cost";
 
+/**
+ * Token usage accepted by the calculators and trackers. Structurally
+ * compatible with the AI SDK's `LanguageModelUsage`, but every field is
+ * optional, so usage from any SDK or raw API response can be mapped in
+ * directly. Missing details are derived: `noCacheTokens` defaults to
+ * `inputTokens - cacheReadTokens - cacheWriteTokens`, and `textTokens` to
+ * `outputTokens - reasoningTokens`.
+ */
+export interface TokenUsage {
+  /** All input tokens, cached and uncached. */
+  inputTokens?: number | undefined;
+  /** All output tokens, including reasoning tokens. */
+  outputTokens?: number | undefined;
+  totalTokens?: number | undefined;
+  inputTokenDetails?: {
+    noCacheTokens?: number | undefined;
+    cacheReadTokens?: number | undefined;
+    cacheWriteTokens?: number | undefined;
+  };
+  outputTokenDetails?: {
+    textTokens?: number | undefined;
+    reasoningTokens?: number | undefined;
+  };
+}
+
 export interface UsageTokenDetails {
   noCacheTokens: number;
   cacheReadTokens: number;
@@ -30,7 +55,7 @@ export function createEmptyUsageTotals(): UsageTokenTotals {
 
 export function addUsageToTotals(
   totals: UsageTokenTotals,
-  usage: LanguageModelUsage,
+  usage: TokenUsage,
 ): void {
   const details = getUsageTokenDetails(usage);
   totals.noCacheTokens += details.noCacheTokens;
@@ -68,7 +93,7 @@ export function totalsToUsage(totals: UsageTokenTotals): LanguageModelUsage {
  * runtime, so we read them defensively via a structural cast to stay
  * backward compatible without referencing the removed type members. */
 function legacyUsageField(
-  usage: LanguageModelUsage,
+  usage: TokenUsage,
   key: "cachedInputTokens" | "reasoningTokens",
 ): number | undefined {
   const value = (usage as Record<string, unknown>)[key];
@@ -76,7 +101,7 @@ function legacyUsageField(
 }
 
 export function getUsageTokenDetails(
-  usage: LanguageModelUsage,
+  usage: TokenUsage,
 ): UsageTokenDetails {
   if (!usage || typeof usage !== "object") {
     return {

@@ -20,6 +20,7 @@ import {
   type ResultWithToolCalls,
 } from "../shared/detect-requests";
 import { getModelId } from "../shared/model";
+import type { TokenUsage } from "../shared/usage";
 
 export { getModelId };
 
@@ -79,7 +80,7 @@ function resolveRequestCounts(
  */
 function computeCost(args: {
   modelId: string;
-  usage: LanguageModelUsage;
+  usage: TokenUsage;
   customPricing: ModelPricing | undefined;
   options: CostAwareOptions | undefined;
   result?: ResultWithToolCalls;
@@ -317,7 +318,7 @@ export function createCostAwareAI(
  */
 export function getCost(
   model: LanguageModel | string,
-  usage: LanguageModelUsage,
+  usage: TokenUsage,
   options?: CostAwareOptions,
 ): CostBreakdown {
   return computeCost({

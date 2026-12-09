@@ -23,6 +23,7 @@ import {
   addUsageToTotals,
   createEmptyUsageTotals,
   totalsToUsage,
+  type TokenUsage,
   type UsageTokenTotals,
 } from "../shared/usage";
 
@@ -56,7 +57,7 @@ export interface MultiModelCostTracker {
    */
   add(
     model: LanguageModel | string,
-    usage: LanguageModelUsage,
+    usage: TokenUsage,
     options?: AddUsageOptions,
   ): CostBreakdown;
 
@@ -190,7 +191,7 @@ export function createMultiModelTracker(
   return {
     add(
       model: LanguageModel | string,
-      usage: LanguageModelUsage,
+      usage: TokenUsage,
       opts?: AddUsageOptions,
     ): CostBreakdown {
       const modelId = getModelId(model);

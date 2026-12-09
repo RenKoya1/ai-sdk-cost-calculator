@@ -6,6 +6,7 @@ export {
   type CostBreakdown,
   type CalculateCostOptions,
 } from "./core/calculator";
+export type { TokenUsage } from "./shared/usage";
 
 // Streaming utilities (single model)
 export {

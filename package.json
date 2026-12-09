@@ -2,7 +2,7 @@
   "name": "ai-sdk-cost-calculator",
   "version": "7.1.11",
   "type": "module",
-  "description": "Cost calculator for Vercel AI SDK token, audio, image, video, and embedding usage across 17+ providers (OpenAI, Anthropic, Google, xAI, DeepSeek, Mistral, Groq, OpenRouter, Meta, Qwen, GLM, and more) with long context pricing, prompt caching, reasoning tokens, and tool-call auto-detection.",
+  "description": "LLM API cost calculator for token, audio, image, video, and embedding usage across 17+ providers (OpenAI, Anthropic, Google, xAI, DeepSeek, Mistral, Groq, OpenRouter, Meta, Qwen, GLM, and more) with long context pricing, prompt caching, reasoning tokens, and tool-call auto-detection. Works with plain usage objects from any SDK or API response, with optional Vercel AI SDK helpers.",
   "sideEffects": false,
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -39,6 +39,8 @@
   "keywords": [
     "ai",
     "ai-sdk",
+    "llm-cost",
+    "token-cost",
     "vercel-ai",
     "cost",
     "calculator",
@@ -77,6 +79,11 @@
   "homepage": "https://github.com/RenKoya1/ai-sdk-cost-calculator#readme",
   "peerDependencies": {
     "ai": ">=6.0.0"
+  },
+  "peerDependenciesMeta": {
+    "ai": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@types/node": "^22.20.5",

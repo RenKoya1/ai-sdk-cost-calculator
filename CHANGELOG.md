@@ -17,6 +17,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The calculators no longer assume the Vercel AI SDK. `usage` is typed as the
+  new exported `TokenUsage`, structurally compatible with `LanguageModelUsage`
+  but with every field optional, so `{ inputTokens, outputTokens }` mapped
+  from any SDK or API response type-checks in `calculateCost`, `getCost` and
+  `createTracker().add`. `ai` is now an optional peer dependency; TypeScript
+  consumers without it need `skipLibCheck`. The README documents usage with
+  the OpenAI, Anthropic and Google SDKs.
 - Gemini 4 Argon and Carbon intro pricing ended 2026-11-30; both now bill
   $4 / $20 with $0.20 cache read. Argon is deprecated and routes to Carbon at
   the same rates from 2026-12-15.

@@ -1,12 +1,19 @@
 # ai-sdk-cost-calculator
 
-Cost calculator for [Vercel AI SDK](https://sdk.vercel.ai/) token, audio, image, video, and embedding usage across 17 providers (OpenAI, Anthropic, Google, xAI, DeepSeek, Perplexity, Mistral, Groq, Cerebras, Cohere, Together, Fireworks, OpenRouter, GLM, Qwen, Moonshot, and Meta) with support for long context pricing, prompt caching, reasoning tokens, time-of-use schedules, and tool-call auto-detection.
+Cost calculator for LLM API token, audio, image, video, and embedding usage across 17 providers (OpenAI, Anthropic, Google, xAI, DeepSeek, Perplexity, Mistral, Groq, Cerebras, Cohere, Together, Fireworks, OpenRouter, GLM, Qwen, Moonshot, and Meta) with support for long context pricing, prompt caching, reasoning tokens, time-of-use schedules, and tool-call auto-detection.
+
+It works with any client: pass a plain usage object mapped from the official
+OpenAI, Anthropic or Google SDKs, an OpenAI-compatible endpoint, or a raw HTTP
+response. If you use the [Vercel AI SDK](https://sdk.vercel.ai/), `result.usage`
+plugs in directly and extra helpers (`withCost`, trackers, tool-call
+detection) are available. The `ai` package is an optional peer dependency.
 
 ## Features
 
 - **Multi-provider support**: 17 providers (OpenAI, Anthropic, Google Gemini, xAI Grok, DeepSeek, Perplexity, Mistral, Groq, Cerebras, Cohere, Together, Fireworks, OpenRouter, GLM, Qwen, Moonshot, Meta)
 - **Tree-shakable subpath imports**: Import individual providers (`ai-sdk-cost-calculator/pricing/openai`), pricing registry (`ai-sdk-cost-calculator/pricing`), or request auto-detection (`ai-sdk-cost-calculator/detect`)
-- **AI SDK native**: Use with `onFinish` callbacks via `withCost()` wrapper
+- **SDK-agnostic**: Plain `{ inputTokens, outputTokens, ... }` usage objects from any SDK or API ([without the AI SDK](#without-the-ai-sdk))
+- **AI SDK helpers**: Use with `onFinish` callbacks via `withCost()` wrapper
 - **Session tracking**: Track costs across multiple calls with `createCostAwareAI()`
 - **Multi-model tracking**: Track costs across different models in a single tracker
 - **Web search pricing**: Calculate costs for grounding/search features
@@ -27,11 +34,10 @@ Cost calculator for [Vercel AI SDK](https://sdk.vercel.ai/) token, audio, image,
 npm install ai-sdk-cost-calculator
 ```
 
-**Peer dependency**: Requires `ai` (Vercel AI SDK) version 6.0.0 or higher.
-
-```bash
-npm install ai
-```
+**Optional peer dependency**: `ai` (Vercel AI SDK) 6.0.0 or higher, only if
+you use the AI SDK. Without it, the calculators work on plain usage objects;
+TypeScript projects need `skipLibCheck: true` (the default in most templates)
+because the AI SDK helper signatures reference `ai` types.
 
 ## Quick Start
 
@@ -53,6 +59,85 @@ const cost = calculateCost({
 console.log(`Total cost: ${formatCost(cost.totalCost)}`);
 // Output: Total cost: $0.000150
 ```
+
+## Without the AI SDK
+
+`calculateCost` takes a `TokenUsage` object. Every field is optional; give
+`inputTokens` / `outputTokens` as totals (cached input and reasoning tokens
+included) and add the details you have. Uncached input defaults to
+`inputTokens - cacheReadTokens - cacheWriteTokens`, and text output to
+`outputTokens - reasoningTokens`.
+
+```typescript
+interface TokenUsage {
+  inputTokens?: number; // all input tokens, cached included
+  outputTokens?: number; // all output tokens, reasoning included
+  inputTokenDetails?: { noCacheTokens?: number; cacheReadTokens?: number; cacheWriteTokens?: number };
+  outputTokenDetails?: { textTokens?: number; reasoningTokens?: number };
+}
+```
+
+**OpenAI SDK (Responses API)**
+
+```typescript
+import OpenAI from "openai";
+import { calculateCost } from "ai-sdk-cost-calculator";
+
+const response = await new OpenAI().responses.create({ model: "gpt-6.2-sol", input: "Hello!" });
+const u = response.usage!;
+
+const cost = calculateCost({
+  model: "gpt-6.2-sol",
+  usage: {
+    inputTokens: u.input_tokens,
+    outputTokens: u.output_tokens,
+    inputTokenDetails: { cacheReadTokens: u.input_tokens_details.cached_tokens },
+    outputTokenDetails: { reasoningTokens: u.output_tokens_details.reasoning_tokens },
+  },
+});
+```
+
+**Anthropic SDK** (`input_tokens` excludes cached tokens)
+
+```typescript
+import Anthropic from "@anthropic-ai/sdk";
+
+const message = await new Anthropic().messages.create({ model: "claude-opus-5-5", max_tokens: 1024, messages });
+const u = message.usage;
+const cacheRead = u.cache_read_input_tokens ?? 0;
+const cacheWrite = u.cache_creation_input_tokens ?? 0;
+
+const cost = calculateCost({
+  model: "claude-opus-5-5",
+  usage: {
+    inputTokens: u.input_tokens + cacheRead + cacheWrite,
+    outputTokens: u.output_tokens,
+    inputTokenDetails: { noCacheTokens: u.input_tokens, cacheReadTokens: cacheRead, cacheWriteTokens: cacheWrite },
+  },
+});
+```
+
+**Google Gen AI SDK** (thinking tokens are reported separately)
+
+```typescript
+const m = response.usageMetadata!;
+const thoughts = m.thoughtsTokenCount ?? 0;
+
+const cost = calculateCost({
+  model: "gemini-4-neon",
+  usage: {
+    inputTokens: m.promptTokenCount,
+    outputTokens: (m.candidatesTokenCount ?? 0) + thoughts,
+    inputTokenDetails: { cacheReadTokens: m.cachedContentTokenCount ?? 0 },
+    outputTokenDetails: { reasoningTokens: thoughts },
+  },
+});
+```
+
+Tool fees work the same way: pass counts such as `webSearchRequests` or
+`imageGenerations` alongside `usage`. `createTracker().add(model, usage)`
+accumulates costs across calls, and the speech, transcription, embedding,
+image, video and realtime calculators take plain numbers too.
 
 ## AI SDK Integration
 
