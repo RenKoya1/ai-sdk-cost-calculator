@@ -1,10 +1,11 @@
 # ai-sdk-cost-calculator
 
-Cost calculator for [Vercel AI SDK](https://sdk.vercel.ai/) token usage. Calculate API costs for OpenAI, Anthropic, Google, xAI (Grok), DeepSeek, and Perplexity with support for long context pricing, prompt caching, reasoning tokens, and web search.
+Cost calculator for [Vercel AI SDK](https://sdk.vercel.ai/) token, audio, image, video, and embedding usage across 17 providers (OpenAI, Anthropic, Google, xAI, DeepSeek, Perplexity, Mistral, Groq, Cerebras, Cohere, Together, Fireworks, OpenRouter, GLM, Qwen, Moonshot, and Meta) with support for long context pricing, prompt caching, reasoning tokens, time-of-use schedules, and tool-call auto-detection.
 
 ## Features
 
-- **Multi-provider support**: OpenAI, Anthropic, Google Gemini, xAI Grok, DeepSeek, Perplexity
+- **Multi-provider support**: 17 providers (OpenAI, Anthropic, Google Gemini, xAI Grok, DeepSeek, Perplexity, Mistral, Groq, Cerebras, Cohere, Together, Fireworks, OpenRouter, GLM, Qwen, Moonshot, Meta)
+- **Tree-shakable subpath imports**: Import individual providers (`ai-sdk-cost-calculator/pricing/openai`), pricing registry (`ai-sdk-cost-calculator/pricing`), or request auto-detection (`ai-sdk-cost-calculator/detect`)
 - **AI SDK native**: Use with `onFinish` callbacks via `withCost()` wrapper
 - **Session tracking**: Track costs across multiple calls with `createCostAwareAI()`
 - **Multi-model tracking**: Track costs across different models in a single tracker
