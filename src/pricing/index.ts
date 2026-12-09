@@ -43,7 +43,7 @@ import { glmPricing } from "./providers/glm";
 import { qwenPricing } from "./providers/qwen";
 import { moonshotPricing } from "./providers/moonshot";
 import { metaPricing } from "./providers/meta";
-import type { LanguageModel } from "ai";
+import type { ModelLike } from "../shared/model";
 import { getModelId } from "../shared/model";
 import { applyPricingSchedule, type PricingAtOptions } from "./schedule";
 import type { ModelPricing, ProviderPricing } from "./types";
@@ -234,7 +234,7 @@ export function resolvePricingOrThrow(
  * ```
  */
 export function pricingAt(
-  model: LanguageModel | string,
+  model: ModelLike,
   date: Date = new Date(),
   options?: PricingAtOptions,
 ): ModelPricing | undefined {

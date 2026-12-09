@@ -1,4 +1,4 @@
-import type { LanguageModel } from "ai";
+import type { ModelLike } from "../shared/model";
 import {
   getModelPricingByModelId,
   resolvePricingOrThrow,
@@ -29,7 +29,7 @@ const PER_MILLION = 1_000_000;
  */
 export interface SpeechCostOptions {
   /** Model id string or an AI SDK `LanguageModel` (its `modelId` is used). */
-  model: LanguageModel | string;
+  model: ModelLike;
   /** Input text sent to the model; `text.length` is the character count for
    *  per-character models when `characters` is not given. */
   text?: string;
@@ -107,7 +107,7 @@ export interface SpeechCostTracker {
 }
 
 export interface CreateSpeechCostTrackerOptions {
-  model: LanguageModel | string;
+  model: ModelLike;
   customPricing?: ModelPricing;
   costMultiplier?: number;
 }

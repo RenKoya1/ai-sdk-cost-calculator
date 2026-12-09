@@ -1,4 +1,5 @@
-import type { LanguageModel, LanguageModelUsage } from "ai";
+import type { ModelLike } from "../shared/model";
+import type { CompleteTokenUsage } from "../shared/usage";
 import { calculateCost } from "../core/calculator";
 import type { CostBreakdown } from "../core/types";
 import { getModelPricingByModelId, type ModelPricing } from "../pricing";
@@ -16,8 +17,8 @@ import {
 } from "../shared/usage";
 
 export interface CostTracker {
-  addUsage(usage: LanguageModelUsage): void;
-  getTotalUsage(): LanguageModelUsage;
+  addUsage(usage: CompleteTokenUsage): void;
+  getTotalUsage(): CompleteTokenUsage;
   getTotalCost(): CostBreakdown;
   getRequestCount(): number;
   reset(): void;
@@ -25,7 +26,7 @@ export interface CostTracker {
 
 export interface CreateCostTrackerOptions {
   /** Model id string or an AI SDK `LanguageModel` (its `modelId` is used). */
-  model: LanguageModel | string;
+  model: ModelLike;
   customPricing?: ModelPricing;
   /** Multiply all cost values by this factor (e.g., 1.5 for 150% markup) */
   costMultiplier?: number;
@@ -44,7 +45,7 @@ export function createCostTracker(options: CreateCostTrackerOptions): CostTracke
     // Each addUsage represents one completion. Pricing is computed per-call so
     // long-context thresholds and multipliers apply correctly without being
     // distorted by cumulative token totals from prior calls.
-    addUsage(usage: LanguageModelUsage): void {
+    addUsage(usage: CompleteTokenUsage): void {
       let delta = calculateCost({
         model: modelId,
         usage,
@@ -58,7 +59,7 @@ export function createCostTracker(options: CreateCostTrackerOptions): CostTracke
       requestCount++;
     },
 
-    getTotalUsage(): LanguageModelUsage {
+    getTotalUsage(): CompleteTokenUsage {
       return totalsToUsage(totals);
     },
 
@@ -80,19 +81,19 @@ export function createCostTracker(options: CreateCostTrackerOptions): CostTracke
 
 export interface StreamCostOptions {
   /** Model id string or an AI SDK `LanguageModel` (its `modelId` is used). */
-  model: LanguageModel | string;
+  model: ModelLike;
   customPricing?: ModelPricing;
   /** Multiply all cost values by this factor (e.g., 1.5 for 150% markup) */
   costMultiplier?: number;
-  onCost?: (cost: CostBreakdown, usage: LanguageModelUsage) => void;
+  onCost?: (cost: CostBreakdown, usage: CompleteTokenUsage) => void;
 }
 
 export async function calculateStreamCost<
-  T extends { usage: LanguageModelUsage | PromiseLike<LanguageModelUsage> },
+  T extends { usage: CompleteTokenUsage | PromiseLike<CompleteTokenUsage> },
 >(
   streamResult: T | Promise<T>,
   options: StreamCostOptions
-): Promise<CostBreakdown & { usage: LanguageModelUsage }> {
+): Promise<CostBreakdown & { usage: CompleteTokenUsage }> {
   const result = await streamResult;
   // streamText / streamObject expose `usage` as a Promise that resolves when
   // the stream finishes; generateText exposes it as a plain value. `await`

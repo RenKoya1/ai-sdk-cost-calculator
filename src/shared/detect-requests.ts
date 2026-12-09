@@ -1,14 +1,9 @@
 /**
- * Utility for auto-detecting web search and Google Maps requests from AI SDK results
+ * Utility for auto-detecting web search, Google Maps and image generation
+ * requests from `generateText` / `streamText`-style results
  */
 
-import type {
-  DeepPartial,
-  GenerateTextResult,
-  LanguageModel,
-  ProviderMetadata,
-} from "ai";
-import { getModelId } from "./model";
+import { getModelId, type ModelLike } from "./model";
 
 /** Default web search tool names across providers */
 export const DEFAULT_WEB_SEARCH_TOOLS = [
@@ -123,7 +118,7 @@ export interface DetectOptions {
    * once per grounded prompt regardless of how many queries the model issued.
    * When omitted, grounding defaults to the conservative per-prompt count.
    */
-  model?: LanguageModel | string;
+  model?: ModelLike;
 }
 
 /**
@@ -135,16 +130,34 @@ export interface DetectOptions {
  */
 const PER_QUERY_GROUNDING_MODEL = /^gemini-([3-9]|\d{2,}|nano-banana)/;
 
-function billsGroundingPerQuery(model: LanguageModel | string | undefined): boolean {
+function billsGroundingPerQuery(model: ModelLike | undefined): boolean {
   if (!model) return false;
   return PER_QUERY_GROUNDING_MODEL.test(getModelId(model));
 }
 
-interface ToolCall {
-  toolName?: string;
-  type?: string;
-  name?: string;
+/*
+ * The detection shapes below end in `readonly [key: string]: any` so objects
+ * carrying other fields (`toolCallId`, `input`, `base64`, ...) are accepted,
+ * literals and interface-typed values alike. An `unknown` index signature
+ * would reject interfaces such as the AI SDK's `GeneratedFile`.
+ */
+
+/** Tool call fields detection reads: AI SDK calls carry `toolName`; `name`
+ * and `type` cover other client shapes. */
+export interface DetectableToolCall {
+  toolName?: string | undefined;
+  name?: string | undefined;
+  type?: string | undefined;
+  readonly [key: string]: any;
 }
+
+/** A step of a multi-step result. */
+export interface DetectableStep {
+  toolCalls?: ReadonlyArray<DetectableToolCall | undefined> | undefined;
+  readonly [key: string]: any;
+}
+
+type ToolCall = DetectableToolCall;
 
 interface GroundingMetadata {
   webSearchQueries?: unknown[];
@@ -162,8 +175,8 @@ interface GroundingNamespace {
 }
 
 /**
- * Typed view over AI SDK's loosely-typed `ProviderMetadata`
- * (`Record<string, JSONObject>`) for the grounding namespaces we read:
+ * Typed view over loosely-typed provider metadata (the AI SDK's
+ * `Record<string, JSONObject>`) for the grounding namespaces we read:
  * @ai-sdk/google emits grounding under `google`; @ai-sdk/google-vertex emits
  * under both `googleVertex` (current) and `vertex` (legacy) — never `google`.
  */
@@ -173,40 +186,32 @@ interface GroundingProviderMetadata {
   vertex?: GroundingNamespace;
 }
 
+/** File fields detection reads: `mediaType`, or legacy `mimeType`. */
 interface GeneratedFileLike {
-  mediaType?: string;
-  mimeType?: string;
+  mediaType?: string | undefined;
+  mimeType?: string | undefined;
+  readonly [key: string]: any;
 }
 
 /**
- * Inspectable subset of an AI SDK `generateText`/`streamText` result. Inherits
- * the field shapes (`toolCalls`, `steps`, `files`, `providerMetadata`) directly
- * from AI SDK's {@link GenerateTextResult} so they stay in sync with the SDK; a
- * real result is assignable without casting.
- *
- * Wrapped in AI SDK's own {@link DeepPartial} (not a shallow `Partial`) so the
- * nested shapes are optional all the way down: detection only reads
- * `step.toolCalls[].toolName` and `file.mediaType`, and across providers / SDK
- * versions a real result may omit the other (now-required in v7) `StepResult`
- * fields. DeepPartial keeps the SDK as the source of truth while letting a
- * minimal `{ steps: [{ toolCalls: [{ toolName }] }] }` stay assignable.
+ * The parts of a `generateText` / `streamText`-style result that detection
+ * reads. Every field is optional. An AI SDK result is assignable as is, and a
+ * hand-built object works too, such as
+ * `{ steps: [{ toolCalls: [{ toolName: "web_search" }] }] }`.
  */
-export type ResultWithToolCalls = DeepPartial<
-  Pick<GenerateTextResult<any, any, any>, "toolCalls" | "steps" | "files">
-> & {
-  /**
-   * Provider metadata, typed as AI SDK's `ProviderMetadata`. Declared here
-   * (rather than picked from `GenerateTextResult`) so we can read it top-level
-   * for cross-provider grounding detection without inheriting the SDK's
-   * `@deprecated` tag (the SDK steers single results to `finalStep`).
-   */
-  providerMetadata?: ProviderMetadata;
-  /**
-   * AI SDK <5 / experimental provider-metadata namespace. Newer results expose
-   * `providerMetadata`; this is read as a fallback for backward compatibility.
-   */
-  experimental_providerMetadata?: ProviderMetadata;
-};
+export interface ResultWithToolCalls {
+  /** Tool calls. Ignored when `steps` is present (AI SDK 7 aggregates every
+   * step's calls here, so counting both would double count). */
+  toolCalls?: ReadonlyArray<DetectableToolCall | undefined> | undefined;
+  /** Per-step results; tool calls are counted from each step. */
+  steps?: ReadonlyArray<DetectableStep | undefined> | undefined;
+  /** Generated files; each `image/*` file counts as one image generation. */
+  files?: ReadonlyArray<GeneratedFileLike | undefined> | undefined;
+  /** Provider metadata, read for Google Search / Maps grounding. */
+  providerMetadata?: object | undefined;
+  /** AI SDK <5 name for `providerMetadata`, read as a fallback. */
+  experimental_providerMetadata?: object | undefined;
+}
 
 function getToolName(toolCall: ToolCall): string | undefined {
   return toolCall.toolName ?? toolCall.name ?? toolCall.type;

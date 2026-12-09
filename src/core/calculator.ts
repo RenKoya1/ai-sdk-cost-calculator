@@ -1,4 +1,4 @@
-import type { LanguageModel } from "ai";
+import type { ModelLike } from "../shared/model";
 import type { TokenUsage } from "../shared/usage";
 import { resolvePricingOrThrow, type ModelPricing } from "../pricing";
 import { getModelId } from "../shared/model";
@@ -20,7 +20,7 @@ export interface CalculateCostOptions
   extends RequestCountOptions,
     CostModifierOptions {
   /** Model id string or an AI SDK `LanguageModel` (its `modelId` is used). */
-  model: LanguageModel | string;
+  model: ModelLike;
   /**
    * Token usage: an AI SDK `result.usage`, or a plain object mapped from any
    * SDK or API response (see {@link TokenUsage}).

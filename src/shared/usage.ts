@@ -1,10 +1,9 @@
-import type { LanguageModelUsage } from "ai";
 import { sanitizeNonNegative } from "./cost";
 
 /**
- * Token usage accepted by the calculators and trackers. Structurally
- * compatible with the AI SDK's `LanguageModelUsage`, but every field is
- * optional, so usage from any SDK or raw API response can be mapped in
+ * Token usage accepted by the calculators and trackers. Same shape as
+ * {@link CompleteTokenUsage} (and the AI SDK's `LanguageModelUsage`), but
+ * every field is optional, so usage from any SDK or raw API response can be mapped in
  * directly. Missing details are derived: `noCacheTokens` defaults to
  * `inputTokens - cacheReadTokens - cacheWriteTokens`, and `textTokens` to
  * `outputTokens - reasoningTokens`.
@@ -24,6 +23,26 @@ export interface TokenUsage {
     textTokens?: number | undefined;
     reasoningTokens?: number | undefined;
   };
+}
+
+/**
+ * Usage with every field present, as returned by the trackers. Mirrors the
+ * AI SDK's `LanguageModelUsage` (minus the optional provider `raw` payload)
+ * and is assignable both ways.
+ */
+export interface CompleteTokenUsage {
+  inputTokens: number | undefined;
+  inputTokenDetails: {
+    noCacheTokens: number | undefined;
+    cacheReadTokens: number | undefined;
+    cacheWriteTokens: number | undefined;
+  };
+  outputTokens: number | undefined;
+  outputTokenDetails: {
+    textTokens: number | undefined;
+    reasoningTokens: number | undefined;
+  };
+  totalTokens: number | undefined;
 }
 
 export interface UsageTokenDetails {
@@ -65,7 +84,7 @@ export function addUsageToTotals(
   totals.reasoningTokens += details.reasoningTokens;
 }
 
-export function totalsToUsage(totals: UsageTokenTotals): LanguageModelUsage {
+export function totalsToUsage(totals: UsageTokenTotals): CompleteTokenUsage {
   const inputTokens =
     totals.noCacheTokens + totals.cacheReadTokens + totals.cacheWriteTokens;
   const outputTokens = totals.textTokens + totals.reasoningTokens;

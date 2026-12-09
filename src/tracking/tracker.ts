@@ -1,4 +1,5 @@
-import type { LanguageModelUsage, LanguageModel } from "ai";
+import type { ModelLike } from "../shared/model";
+import type { CompleteTokenUsage } from "../shared/usage";
 import { calculateCost } from "../core/calculator";
 import type {
   CostBreakdown,
@@ -44,7 +45,7 @@ export interface AddUsageOptions
 export interface ModelCostSummary {
   model: string;
   requestCount: number;
-  usage: LanguageModelUsage;
+  usage: CompleteTokenUsage;
   cost: CostBreakdown;
 }
 
@@ -56,7 +57,7 @@ export interface MultiModelCostTracker {
    * Add usage for a specific model
    */
   add(
-    model: LanguageModel | string,
+    model: ModelLike,
     usage: TokenUsage,
     options?: AddUsageOptions,
   ): CostBreakdown;
@@ -64,8 +65,8 @@ export interface MultiModelCostTracker {
   /**
    * Create an onFinish callback for use with generateText/streamText
    */
-  onFinish<T extends { usage: LanguageModelUsage }>(
-    model: LanguageModel | string,
+  onFinish<T extends { usage: CompleteTokenUsage }>(
+    model: ModelLike,
     callback?: (result: T & { cost: CostBreakdown }) => void | Promise<void>,
     options?: AddUsageOptions,
   ): (result: T) => void | Promise<void>;
@@ -190,7 +191,7 @@ export function createMultiModelTracker(
 
   return {
     add(
-      model: LanguageModel | string,
+      model: ModelLike,
       usage: TokenUsage,
       opts?: AddUsageOptions,
     ): CostBreakdown {
@@ -219,8 +220,8 @@ export function createMultiModelTracker(
       return delta;
     },
 
-    onFinish<T extends { usage: LanguageModelUsage }>(
-      model: LanguageModel | string,
+    onFinish<T extends { usage: CompleteTokenUsage }>(
+      model: ModelLike,
       callback?: (result: T & { cost: CostBreakdown }) => void | Promise<void>,
       opts?: AddUsageOptions,
     ): (result: T) => void | Promise<void> {

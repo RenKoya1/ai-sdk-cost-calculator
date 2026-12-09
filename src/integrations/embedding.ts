@@ -1,8 +1,5 @@
-import type {
-  EmbeddingModelUsage,
-  LanguageModel,
-  LanguageModelUsage,
-} from "ai";
+import type { ModelLike } from "../shared/model";
+import type { CompleteTokenUsage } from "../shared/usage";
 import { calculateCost } from "../core/calculator";
 import type { CostBreakdown } from "../core/types";
 import { getModelPricingByModelId, type ModelPricing } from "../pricing";
@@ -21,7 +18,7 @@ import { getModelId } from "../shared/model";
  * count with no output/cache split. This helper also accepts a bare number so
  * callers can pass a raw token count directly.
  */
-export type EmbeddingUsageInput = EmbeddingModelUsage | { tokens: number } | number;
+export type EmbeddingUsageInput = { tokens: number } | number;
 
 function embeddingTokens(usage: EmbeddingUsageInput): number {
   const tokens = typeof usage === "number" ? usage : usage?.tokens;
@@ -34,7 +31,7 @@ function embeddingTokens(usage: EmbeddingUsageInput): number {
  * being embedded) — there is no output — so the count maps to `noCacheTokens`
  * and is charged at the model's `inputPer1MTokens` rate.
  */
-function embeddingToUsage(tokens: number): LanguageModelUsage {
+function embeddingToUsage(tokens: number): CompleteTokenUsage {
   return {
     inputTokens: tokens,
     outputTokens: 0,
@@ -50,7 +47,7 @@ function embeddingToUsage(tokens: number): LanguageModelUsage {
 
 export interface EmbeddingCostOptions {
   /** Model id string or an AI SDK `LanguageModel` (its `modelId` is used). */
-  model: LanguageModel | string;
+  model: ModelLike;
   /** `result.usage` from `embed`/`embedMany`, or a raw token count. */
   usage: EmbeddingUsageInput;
   customPricing?: ModelPricing;
@@ -101,7 +98,7 @@ export function calculateEmbeddingCost(
  * ```
  */
 export function getEmbeddingCost(
-  model: LanguageModel | string,
+  model: ModelLike,
   usage: EmbeddingUsageInput,
   options?: Omit<EmbeddingCostOptions, "model" | "usage">,
 ): CostBreakdown {
@@ -121,7 +118,7 @@ export interface EmbeddingCostTracker {
 }
 
 export interface CreateEmbeddingCostTrackerOptions {
-  model: LanguageModel | string;
+  model: ModelLike;
   customPricing?: ModelPricing;
   costMultiplier?: number;
 }

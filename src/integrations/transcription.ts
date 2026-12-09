@@ -1,4 +1,4 @@
-import type { LanguageModel } from "ai";
+import type { ModelLike } from "../shared/model";
 import {
   getModelPricingByModelId,
   resolvePricingOrThrow,
@@ -32,7 +32,7 @@ export interface TranscriptionCostOptions {
   /** Select the streaming rate when the provider bills it differently. Default: batch/REST. */
   mode?: "batch" | "streaming";
   /** Model id string or an AI SDK `LanguageModel` (its `modelId` is used). */
-  model: LanguageModel | string;
+  model: ModelLike;
   /** `transcript.durationInSeconds` from the AI SDK `transcribe` result. */
   durationInSeconds?: number;
   /** Explicit audio minutes (overrides `durationInSeconds`). */
@@ -125,7 +125,7 @@ export interface TranscriptionCostTracker {
 }
 
 export interface CreateTranscriptionCostTrackerOptions {
-  model: LanguageModel | string;
+  model: ModelLike;
   customPricing?: ModelPricing;
   costMultiplier?: number;
 }

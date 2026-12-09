@@ -2,11 +2,12 @@
 
 Cost calculator for LLM API token, audio, image, video, and embedding usage across 17 providers (OpenAI, Anthropic, Google, xAI, DeepSeek, Perplexity, Mistral, Groq, Cerebras, Cohere, Together, Fireworks, OpenRouter, GLM, Qwen, Moonshot, and Meta) with support for long context pricing, prompt caching, reasoning tokens, time-of-use schedules, and tool-call auto-detection.
 
-It works with any client: pass a plain usage object mapped from the official
-OpenAI, Anthropic or Google SDKs, an OpenAI-compatible endpoint, or a raw HTTP
-response. If you use the [Vercel AI SDK](https://sdk.vercel.ai/), `result.usage`
-plugs in directly and extra helpers (`withCost`, trackers, tool-call
-detection) are available. The `ai` package is an optional peer dependency.
+It has no dependencies and works with any client: pass a plain usage object
+mapped from the official OpenAI, Anthropic or Google SDKs, an OpenAI-compatible
+endpoint, or a raw HTTP response. If you use the
+[Vercel AI SDK](https://sdk.vercel.ai/), `result.usage` and model instances
+plug in directly, and `withCost`, the trackers and tool-call detection accept
+its results as they are.
 
 ## Features
 
@@ -26,7 +27,8 @@ detection) are available. The `ai` package is an optional peer dependency.
 - **Long context pricing**: Automatic tier-based pricing (e.g., Claude Sonnet 4.5 >200K tokens)
 - **Prompt caching**: Separate pricing for cache reads and writes
 - **Reasoning tokens**: Support for o1/o3/R1 reasoning model costs
-- **TypeScript**: Full type definitions included
+- **Zero dependencies**: Nothing to install besides the package itself, AI SDK or not
+- **TypeScript**: Full type definitions included, type-checked against the AI SDK
 
 ## Installation
 
@@ -34,10 +36,10 @@ detection) are available. The `ai` package is an optional peer dependency.
 npm install ai-sdk-cost-calculator
 ```
 
-**Optional peer dependency**: `ai` (Vercel AI SDK) 6.0.0 or higher, only if
-you use the AI SDK. Without it, the calculators work on plain usage objects;
-TypeScript projects need `skipLibCheck: true` (the default in most templates)
-because the AI SDK helper signatures reference `ai` types.
+No other packages are required. The AI SDK integration is structural: AI SDK
+models, usage and results are accepted without `ai` being a dependency. The
+types are checked against AI SDK 7 by the test suite, and AI SDK 6 usage
+objects are read at runtime too.
 
 ## Quick Start
 
@@ -766,8 +768,8 @@ const cost = calculateCost({
 
 | Property             | Type                 | Required | Description                                                |
 | -------------------- | -------------------- | -------- | ---------------------------------------------------------- |
-| `model`              | `string`             | Yes      | Model identifier (e.g., `"gpt-4o"`, `"claude-sonnet-4-5"`) |
-| `usage`              | `LanguageModelUsage` | Yes      | Token usage from AI SDK                                    |
+| `model`              | `ModelLike`          | Yes      | Model ID (e.g., `"gpt-4o"`) or any object with `modelId`   |
+| `usage`              | `TokenUsage`         | Yes      | AI SDK `result.usage` or a [plain usage object](#without-the-ai-sdk) |
 | `customPricing`      | `ModelPricing`       | No       | Override default pricing                                   |
 | `webSearchRequests`  | `number`             | No       | Number of web search requests                              |
 | `googleMapsRequests` | `number`             | No       | Number of Google Maps API requests                         |
@@ -865,8 +867,8 @@ const cost = getCost("gpt-4o", result.usage);
 
 | Parameter | Type                      | Required | Description                         |
 | --------- | ------------------------- | -------- | ----------------------------------- |
-| `model`   | `LanguageModel \| string` | Yes      | Model ID or AI SDK model instance   |
-| `usage`   | `LanguageModelUsage`      | Yes      | Token usage from AI SDK             |
+| `model`   | `ModelLike`               | Yes      | Model ID or AI SDK model instance   |
+| `usage`   | `TokenUsage`              | Yes      | AI SDK usage or plain usage object  |
 | `options` | `CostAwareOptions`        | No       | Custom pricing, web search, onCost  |
 
 ### `createCostAwareAI(options?)`

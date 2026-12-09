@@ -6,7 +6,8 @@ export {
   type CostBreakdown,
   type CalculateCostOptions,
 } from "./core/calculator";
-export type { TokenUsage } from "./shared/usage";
+export type { TokenUsage, CompleteTokenUsage } from "./shared/usage";
+export type { ModelLike } from "./shared/model";
 
 // Streaming utilities (single model)
 export {
@@ -103,6 +104,8 @@ export {
   type DetectedRequests,
   type DetectOptions,
   type ResultWithToolCalls,
+  type DetectableToolCall,
+  type DetectableStep,
 } from "./shared/detect-requests";
 
 // Pricing data

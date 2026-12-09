@@ -1,4 +1,5 @@
-import type { LanguageModel, LanguageModelUsage } from "ai";
+import type { ModelLike } from "../shared/model";
+import type { CompleteTokenUsage } from "../shared/usage";
 import { calculateCost } from "../core/calculator";
 import type {
   CostBreakdown,
@@ -60,7 +61,7 @@ export interface RealtimeUsage {
  * calculator consumes: modality tokens collapse into the input/output totals,
  * and modality detail is preserved via `inputTokenDetails`/`outputTokenDetails`
  * so the calculator can split them back out at their per-modality rates. */
-function realtimeToUsage(usage: RealtimeUsage): LanguageModelUsage {
+function realtimeToUsage(usage: RealtimeUsage): CompleteTokenUsage {
   const inputText = sanitizeNonNegative(usage.inputTextTokens);
   const inputAudio = sanitizeNonNegative(usage.inputAudioTokens);
   const inputImage = sanitizeNonNegative(usage.inputImageTokens);
@@ -94,7 +95,7 @@ function realtimeToUsage(usage: RealtimeUsage): LanguageModelUsage {
 
 export interface RealtimeCostOptions extends RequestCountOptions {
   /** Model id string or an AI SDK `LanguageModel` (its `modelId` is used). */
-  model: LanguageModel | string;
+  model: ModelLike;
   usage: RealtimeUsage;
   customPricing?: ModelPricing;
   /** Multiply all cost values by this factor (e.g., 1.5 for 150% markup). */
@@ -149,7 +150,7 @@ export interface RealtimeCostTracker {
 }
 
 export interface CreateRealtimeCostTrackerOptions {
-  model: LanguageModel | string;
+  model: ModelLike;
   customPricing?: ModelPricing;
   costMultiplier?: number;
 }

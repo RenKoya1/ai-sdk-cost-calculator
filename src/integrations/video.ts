@@ -1,4 +1,4 @@
-import type { LanguageModel } from "ai";
+import type { ModelLike } from "../shared/model";
 import {
   getModelPricingByModelId,
   resolvePricingOrThrow,
@@ -27,7 +27,7 @@ import { getModelId } from "../shared/model";
  */
 export interface VideoCostOptions {
   /** Model id string or an AI SDK `LanguageModel` (its `modelId` is used). */
-  model: LanguageModel | string;
+  model: ModelLike;
   /** Length of each generated video in seconds (the `duration` you requested,
    *  or `providerMetadata.<provider>.videos[i].duration`). */
   seconds?: number;
@@ -95,7 +95,7 @@ export interface VideoCostTracker {
 }
 
 export interface CreateVideoCostTrackerOptions {
-  model: LanguageModel | string;
+  model: ModelLike;
   customPricing?: ModelPricing;
   costMultiplier?: number;
 }

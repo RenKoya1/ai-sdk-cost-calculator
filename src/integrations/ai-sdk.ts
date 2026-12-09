@@ -1,4 +1,5 @@
-import type { LanguageModelUsage, LanguageModel } from "ai";
+import type { ModelLike } from "../shared/model";
+import type { CompleteTokenUsage } from "../shared/usage";
 import { calculateCost } from "../core/calculator";
 import type {
   CostBreakdown,
@@ -30,7 +31,7 @@ export interface ResultWithCost<T> {
 }
 
 export interface FinishResultWithCost {
-  usage: LanguageModelUsage;
+  usage: CompleteTokenUsage;
   cost: CostBreakdown;
   text?: string;
   reasoning?: string;
@@ -45,7 +46,7 @@ export interface CostAwareOptions
   /** Multiply all cost values by this factor (e.g., 1.5 for 150% markup) */
   costMultiplier?: number;
   /** Callback when cost is calculated */
-  onCost?: (cost: CostBreakdown, usage: LanguageModelUsage) => void;
+  onCost?: (cost: CostBreakdown, usage: CompleteTokenUsage) => void;
 }
 
 /**
@@ -111,8 +112,8 @@ function computeCost(args: {
  * });
  * ```
  */
-export function withCost<T extends { usage: LanguageModelUsage }>(
-  model: LanguageModel | string,
+export function withCost<T extends { usage: CompleteTokenUsage }>(
+  model: ModelLike,
   callback?: (result: T & { cost: CostBreakdown }) => void | Promise<void>,
   options?: CostAwareOptions,
 ): (result: T) => void | Promise<void> {
@@ -138,15 +139,15 @@ export function withCost<T extends { usage: LanguageModelUsage }>(
 export const onFinishWithCost = withCost;
 
 export interface CostAwareAI {
-  onFinish<T extends { usage: LanguageModelUsage }>(
-    model: LanguageModel | string,
+  onFinish<T extends { usage: CompleteTokenUsage }>(
+    model: ModelLike,
     callback?: (result: T & { cost: CostBreakdown }) => void | Promise<void>,
     options?: Omit<CostAwareOptions, "onCost">,
   ): (result: T) => void | Promise<void>;
 
   calculate(
-    model: LanguageModel | string,
-    usage: LanguageModelUsage,
+    model: ModelLike,
+    usage: CompleteTokenUsage,
     options?: Omit<CostAwareOptions, "onCost">,
   ): CostBreakdown;
 
@@ -163,7 +164,7 @@ export interface CreateCostAwareAIOptions {
   onCost?: (
     model: string,
     cost: CostBreakdown,
-    usage: LanguageModelUsage,
+    usage: CompleteTokenUsage,
   ) => void;
 }
 
@@ -185,7 +186,7 @@ export function buildAdditionalCost(amount: number): CostBreakdown {
   return cost;
 }
 
-const EMPTY_USAGE_FOR_ADDITIONAL: LanguageModelUsage = {
+const EMPTY_USAGE_FOR_ADDITIONAL: CompleteTokenUsage = {
   inputTokens: 0,
   outputTokens: 0,
   totalTokens: 0,
@@ -216,7 +217,7 @@ export function createCostAwareAI(
 
   function compute(
     modelId: string,
-    usage: LanguageModelUsage,
+    usage: CompleteTokenUsage,
     opts: Omit<CostAwareOptions, "onCost"> | undefined,
     result?: ResultWithToolCalls,
   ): CostBreakdown {
@@ -233,8 +234,8 @@ export function createCostAwareAI(
   }
 
   return {
-    onFinish<T extends { usage: LanguageModelUsage }>(
-      model: LanguageModel | string,
+    onFinish<T extends { usage: CompleteTokenUsage }>(
+      model: ModelLike,
       callback?: (result: T & { cost: CostBreakdown }) => void | Promise<void>,
       opts?: Omit<CostAwareOptions, "onCost">,
     ): (result: T) => void | Promise<void> {
@@ -317,7 +318,7 @@ export function createCostAwareAI(
  * ```
  */
 export function getCost(
-  model: LanguageModel | string,
+  model: ModelLike,
   usage: TokenUsage,
   options?: CostAwareOptions,
 ): CostBreakdown {
