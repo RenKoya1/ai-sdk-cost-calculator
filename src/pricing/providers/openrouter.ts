@@ -1,7 +1,289 @@
 // Source: https://openrouter.ai/api/v1/models (verified 2026-12-09)
 // OpenRouter prices match upstream provider rates. Note: payment surcharges
 // (5% BYOK / 5.5% credit purchase) are not encoded — they apply at billing layer.
-import type { ProviderPricing } from "../types";
+import type { ModelPricing, ProviderPricing } from "../types";
+
+const metaMuseSpark13Pricing: ModelPricing = {
+  inputPer1MTokens: 1.25,
+  outputPer1MTokens: 4.25,
+  cacheReadPer1MTokens: 0.15,
+  webSearchPer1kRequests: 2.5,
+};
+
+const metaMuseSpark13ContributorPricing: ModelPricing = {
+  inputPer1MTokens: 0.1,
+  outputPer1MTokens: 0.2,
+  cacheReadPer1MTokens: 0.002,
+  webSearchPer1kRequests: 2.5,
+};
+
+const googleGemini4CarbonPricing: ModelPricing = {
+  inputPer1MTokens: 4,
+  outputPer1MTokens: 20,
+  cacheReadPer1MTokens: 0.2,
+  cacheWritePer1MTokens: 0.375,
+  reasoningPer1MTokens: 20,
+  webSearchPer1kRequests: 14,
+};
+
+const openaiGpt62AstraPricing: ModelPricing = {
+  inputPer1MTokens: 8,
+  outputPer1MTokens: 40,
+  cacheReadPer1MTokens: 0.4,
+  cacheWritePer1MTokens: 10,
+  longContextThreshold: 272000,
+  longContextThresholdInclusive: true,
+  longContextInputPer1MTokens: 16,
+  longContextOutputPer1MTokens: 60,
+  longContextCacheReadPer1MTokens: 0.8,
+  longContextCacheWritePer1MTokens: 20,
+  webSearchPer1kRequests: 10,
+};
+
+const openaiGpt62SolPricing: ModelPricing = {
+  inputPer1MTokens: 2,
+  outputPer1MTokens: 10,
+  cacheReadPer1MTokens: 0.1,
+  cacheWritePer1MTokens: 2.5,
+  longContextThreshold: 272000,
+  longContextThresholdInclusive: true,
+  longContextInputPer1MTokens: 4,
+  longContextOutputPer1MTokens: 15,
+  longContextCacheReadPer1MTokens: 0.2,
+  longContextCacheWritePer1MTokens: 5,
+  webSearchPer1kRequests: 10,
+};
+
+const openaiGpt61TerraPricing: ModelPricing = {
+  inputPer1MTokens: 1,
+  outputPer1MTokens: 5,
+  cacheReadPer1MTokens: 0.05,
+  cacheWritePer1MTokens: 1.25,
+  longContextThreshold: 272000,
+  longContextThresholdInclusive: true,
+  longContextInputPer1MTokens: 2,
+  longContextOutputPer1MTokens: 7.5,
+  longContextCacheReadPer1MTokens: 0.1,
+  longContextCacheWritePer1MTokens: 2.5,
+  webSearchPer1kRequests: 10,
+};
+
+const googleGeminiOmni11FlashPricing: ModelPricing = {
+  inputPer1MTokens: 1.5,
+  outputPer1MTokens: 9,
+  webSearchPer1kRequests: 14,
+};
+
+const googleGemini31FlashLitePricing: ModelPricing = {
+  inputPer1MTokens: 0.25,
+  outputPer1MTokens: 1.5,
+  cacheReadPer1MTokens: 0.025,
+  cacheWritePer1MTokens: 0.083333,
+  reasoningPer1MTokens: 1.5,
+  webSearchPer1kRequests: 14,
+};
+
+const openaiGptChatLatestPricing: ModelPricing = {
+  inputPer1MTokens: 5,
+  outputPer1MTokens: 30,
+  cacheReadPer1MTokens: 0.5,
+  webSearchPer1kRequests: 10,
+};
+
+const xAiGrok43Pricing: ModelPricing = {
+  inputPer1MTokens: 1.25,
+  outputPer1MTokens: 2.5,
+  cacheReadPer1MTokens: 0.2,
+  webSearchPer1kRequests: 5,
+};
+
+const openaiGpt55ProPricing: ModelPricing = {
+  inputPer1MTokens: 30,
+  outputPer1MTokens: 180,
+  webSearchPer1kRequests: 10,
+};
+
+const anthropicClaudeOpus47Pricing: ModelPricing = {
+  inputPer1MTokens: 5,
+  outputPer1MTokens: 25,
+  cacheReadPer1MTokens: 0.5,
+  cacheWritePer1MTokens: 6.25,
+  webSearchPer1kRequests: 10,
+};
+
+const openaiGpt53ChatPricing: ModelPricing = {
+  inputPer1MTokens: 1.75,
+  outputPer1MTokens: 14,
+  cacheReadPer1MTokens: 0.175,
+  webSearchPer1kRequests: 10,
+};
+
+const googleGemini31ProPreviewCustomtoolsPricing: ModelPricing = {
+  inputPer1MTokens: 2,
+  outputPer1MTokens: 12,
+  cacheReadPer1MTokens: 0.2,
+  cacheWritePer1MTokens: 0.375,
+  reasoningPer1MTokens: 12,
+  webSearchPer1kRequests: 14,
+};
+
+const anthropicClaudeSonnet46Pricing: ModelPricing = {
+  inputPer1MTokens: 3,
+  outputPer1MTokens: 15,
+  cacheReadPer1MTokens: 0.3,
+  cacheWritePer1MTokens: 3.75,
+  webSearchPer1kRequests: 10,
+};
+
+const openaiGptAudioPricing: ModelPricing = {
+  inputPer1MTokens: 2.5,
+  outputPer1MTokens: 10,
+};
+
+const openaiGpt52CodexPricing: ModelPricing = {
+  inputPer1MTokens: 1.75,
+  outputPer1MTokens: 14,
+  cacheReadPer1MTokens: 0.175,
+};
+
+const mistralaiDevstral2512Pricing: ModelPricing = {
+  inputPer1MTokens: 0.4,
+  outputPer1MTokens: 2,
+  cacheReadPer1MTokens: 0.04,
+};
+
+const openaiGpt51CodexMaxPricing: ModelPricing = {
+  inputPer1MTokens: 1.25,
+  outputPer1MTokens: 10,
+  cacheReadPer1MTokens: 0.125,
+  webSearchPer1kRequests: 10,
+};
+
+const xAiGrok41FastPricing: ModelPricing = {
+  inputPer1MTokens: 0.2,
+  outputPer1MTokens: 0.5,
+  cacheReadPer1MTokens: 0.05,
+  webSearchPer1kRequests: 5,
+};
+
+const openaiGpt51CodexPricing: ModelPricing = {
+  inputPer1MTokens: 1.25,
+  outputPer1MTokens: 10,
+  cacheReadPer1MTokens: 0.125,
+};
+
+const mistralaiVoxtralSmall24b2507Pricing: ModelPricing = {
+  inputPer1MTokens: 0.1,
+  outputPer1MTokens: 0.3,
+  cacheReadPer1MTokens: 0.01,
+};
+
+const openaiO4MiniDeepResearchPricing: ModelPricing = {
+  inputPer1MTokens: 2,
+  outputPer1MTokens: 8,
+  cacheReadPer1MTokens: 0.5,
+  webSearchPer1kRequests: 10,
+};
+
+const googleGemini25FlashImagePricing: ModelPricing = {
+  inputPer1MTokens: 0.3,
+  outputPer1MTokens: 2.5,
+  cacheReadPer1MTokens: 0.03,
+  cacheWritePer1MTokens: 0.083333,
+  reasoningPer1MTokens: 2.5,
+  webSearchPer1kRequests: 14,
+};
+
+const googleGemini25FlashLitePreview092025Pricing: ModelPricing = {
+  inputPer1MTokens: 0.1,
+  outputPer1MTokens: 0.4,
+  cacheReadPer1MTokens: 0.01,
+  cacheWritePer1MTokens: 0.083333,
+  reasoningPer1MTokens: 0.4,
+  webSearchPer1kRequests: 14,
+};
+
+const anthropicClaudeOpus41Pricing: ModelPricing = {
+  inputPer1MTokens: 15,
+  outputPer1MTokens: 75,
+  cacheReadPer1MTokens: 1.5,
+  cacheWritePer1MTokens: 18.75,
+  webSearchPer1kRequests: 10,
+};
+
+const xAiGrok4Pricing: ModelPricing = {
+  inputPer1MTokens: 3,
+  outputPer1MTokens: 15,
+  cacheReadPer1MTokens: 0.75,
+  webSearchPer1kRequests: 5,
+};
+
+const googleGemini25ProPricing: ModelPricing = {
+  inputPer1MTokens: 1.25,
+  outputPer1MTokens: 10,
+  cacheReadPer1MTokens: 0.125,
+  cacheWritePer1MTokens: 0.375,
+  reasoningPer1MTokens: 10,
+  webSearchPer1kRequests: 14,
+};
+
+const xAiGrok3MiniPricing: ModelPricing = {
+  inputPer1MTokens: 0.3,
+  outputPer1MTokens: 0.5,
+  cacheReadPer1MTokens: 0.075,
+  webSearchPer1kRequests: 5,
+};
+
+const openaiO4MiniHighPricing: ModelPricing = {
+  inputPer1MTokens: 1.1,
+  outputPer1MTokens: 4.4,
+  cacheReadPer1MTokens: 0.275,
+  webSearchPer1kRequests: 10,
+};
+
+const cohereCommandAPricing: ModelPricing = {
+  inputPer1MTokens: 2.5,
+  outputPer1MTokens: 10,
+};
+
+const openaiO3MiniHighPricing: ModelPricing = {
+  inputPer1MTokens: 1.1,
+  outputPer1MTokens: 4.4,
+  cacheReadPer1MTokens: 0.55,
+};
+
+const openaiGpt4o20241120Pricing: ModelPricing = {
+  inputPer1MTokens: 2.5,
+  outputPer1MTokens: 10,
+  cacheReadPer1MTokens: 1.25,
+};
+
+const mistralaiMistralLarge2411Pricing: ModelPricing = {
+  inputPer1MTokens: 2,
+  outputPer1MTokens: 6,
+  cacheReadPer1MTokens: 0.2,
+};
+
+const inflectionInflection3ProductivityPricing: ModelPricing = {
+  inputPer1MTokens: 2.5,
+  outputPer1MTokens: 10,
+};
+
+const openaiGpt4oMini20240718Pricing: ModelPricing = {
+  inputPer1MTokens: 0.15,
+  outputPer1MTokens: 0.6,
+  cacheReadPer1MTokens: 0.075,
+};
+
+const openaiGpt4TurboPricing: ModelPricing = {
+  inputPer1MTokens: 10,
+  outputPer1MTokens: 30,
+};
+
+const openaiGpt40314Pricing: ModelPricing = {
+  inputPer1MTokens: 30,
+  outputPer1MTokens: 60,
+};
 
 export const openrouterPricing: ProviderPricing = {
   // Verified 2026-12-09. Meta slugs list $2.50/1k web search on the Meta
@@ -15,36 +297,11 @@ export const openrouterPricing: ProviderPricing = {
     cacheReadPer1MTokens: 0.2,
     webSearchPer1kRequests: 2.5,
   },
-  "meta/muse-spark-1.3": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 4.25,
-    cacheReadPer1MTokens: 0.15,
-    webSearchPer1kRequests: 2.5,
-  },
-  "meta/muse-spark-1.3-contributor": {
-    inputPer1MTokens: 0.1,
-    outputPer1MTokens: 0.2,
-    cacheReadPer1MTokens: 0.002,
-    webSearchPer1kRequests: 2.5,
-  },
-  "meta/muse-spark-1.2": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 4.25,
-    cacheReadPer1MTokens: 0.15,
-    webSearchPer1kRequests: 2.5,
-  },
-  "meta/muse-spark-1.2-contributor": {
-    inputPer1MTokens: 0.1,
-    outputPer1MTokens: 0.2,
-    cacheReadPer1MTokens: 0.002,
-    webSearchPer1kRequests: 2.5,
-  },
-  "meta/muse-spark-1.1": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 4.25,
-    cacheReadPer1MTokens: 0.15,
-    webSearchPer1kRequests: 2.5,
-  },
+  "meta/muse-spark-1.3": metaMuseSpark13Pricing,
+  "meta/muse-spark-1.3-contributor": metaMuseSpark13ContributorPricing,
+  "meta/muse-spark-1.2": metaMuseSpark13Pricing,
+  "meta/muse-spark-1.2-contributor": metaMuseSpark13ContributorPricing,
+  "meta/muse-spark-1.1": metaMuseSpark13Pricing,
   "meta/muse-spark-open": {
     inputPer1MTokens: 1.25,
     outputPer1MTokens: 4.25,
@@ -132,74 +389,12 @@ export const openrouterPricing: ProviderPricing = {
     reasoningPer1MTokens: 7.5,
     webSearchPer1kRequests: 14,
   },
-  "google/gemini-4-carbon": {
-    inputPer1MTokens: 4,
-    outputPer1MTokens: 20,
-    cacheReadPer1MTokens: 0.2,
-    cacheWritePer1MTokens: 0.375,
-    reasoningPer1MTokens: 20,
-    webSearchPer1kRequests: 14,
-  },
-  "google/gemini-4-argon": {
-    inputPer1MTokens: 4,
-    outputPer1MTokens: 20,
-    cacheReadPer1MTokens: 0.2,
-    cacheWritePer1MTokens: 0.375,
-    reasoningPer1MTokens: 20,
-    webSearchPer1kRequests: 14,
-  },
-  "openai/gpt-6.2-astra": {
-    inputPer1MTokens: 8,
-    outputPer1MTokens: 40,
-    cacheReadPer1MTokens: 0.4,
-    cacheWritePer1MTokens: 10,
-    longContextThreshold: 272000,
-    longContextThresholdInclusive: true,
-    longContextInputPer1MTokens: 16,
-    longContextOutputPer1MTokens: 60,
-    longContextCacheReadPer1MTokens: 0.8,
-    longContextCacheWritePer1MTokens: 20,
-    webSearchPer1kRequests: 10,
-  },
-  "openai/gpt-6.2-astra-pro": {
-    inputPer1MTokens: 8,
-    outputPer1MTokens: 40,
-    cacheReadPer1MTokens: 0.4,
-    cacheWritePer1MTokens: 10,
-    longContextThreshold: 272000,
-    longContextThresholdInclusive: true,
-    longContextInputPer1MTokens: 16,
-    longContextOutputPer1MTokens: 60,
-    longContextCacheReadPer1MTokens: 0.8,
-    longContextCacheWritePer1MTokens: 20,
-    webSearchPer1kRequests: 10,
-  },
-  "openai/gpt-6.2-sol": {
-    inputPer1MTokens: 2,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.1,
-    cacheWritePer1MTokens: 2.5,
-    longContextThreshold: 272000,
-    longContextThresholdInclusive: true,
-    longContextInputPer1MTokens: 4,
-    longContextOutputPer1MTokens: 15,
-    longContextCacheReadPer1MTokens: 0.2,
-    longContextCacheWritePer1MTokens: 5,
-    webSearchPer1kRequests: 10,
-  },
-  "openai/gpt-6.2-sol-pro": {
-    inputPer1MTokens: 2,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.1,
-    cacheWritePer1MTokens: 2.5,
-    longContextThreshold: 272000,
-    longContextThresholdInclusive: true,
-    longContextInputPer1MTokens: 4,
-    longContextOutputPer1MTokens: 15,
-    longContextCacheReadPer1MTokens: 0.2,
-    longContextCacheWritePer1MTokens: 5,
-    webSearchPer1kRequests: 10,
-  },
+  "google/gemini-4-carbon": googleGemini4CarbonPricing,
+  "google/gemini-4-argon": googleGemini4CarbonPricing,
+  "openai/gpt-6.2-astra": openaiGpt62AstraPricing,
+  "openai/gpt-6.2-astra-pro": openaiGpt62AstraPricing,
+  "openai/gpt-6.2-sol": openaiGpt62SolPricing,
+  "openai/gpt-6.2-sol-pro": openaiGpt62SolPricing,
   // OpenRouter lists Qwen4 Max 5% below the Model Studio Singapore list price.
   "qwen/qwen4-max": {
     inputPer1MTokens: 1.425,
@@ -234,47 +429,15 @@ export const openrouterPricing: ProviderPricing = {
     cacheWritePer1MTokens: 10,
     webSearchPer1kRequests: 10,
   },
-  "openai/gpt-6.1-terra": {
-    inputPer1MTokens: 1,
-    outputPer1MTokens: 5,
-    cacheReadPer1MTokens: 0.05,
-    cacheWritePer1MTokens: 1.25,
-    longContextThreshold: 272000,
-    longContextThresholdInclusive: true,
-    longContextInputPer1MTokens: 2,
-    longContextOutputPer1MTokens: 7.5,
-    longContextCacheReadPer1MTokens: 0.1,
-    longContextCacheWritePer1MTokens: 2.5,
-    webSearchPer1kRequests: 10,
-  },
-  "openai/gpt-6.1-terra-pro": {
-    inputPer1MTokens: 1,
-    outputPer1MTokens: 5,
-    cacheReadPer1MTokens: 0.05,
-    cacheWritePer1MTokens: 1.25,
-    longContextThreshold: 272000,
-    longContextThresholdInclusive: true,
-    longContextInputPer1MTokens: 2,
-    longContextOutputPer1MTokens: 7.5,
-    longContextCacheReadPer1MTokens: 0.1,
-    longContextCacheWritePer1MTokens: 2.5,
-    webSearchPer1kRequests: 10,
-  },
+  "openai/gpt-6.1-terra": openaiGpt61TerraPricing,
+  "openai/gpt-6.1-terra-pro": openaiGpt61TerraPricing,
   "moonshotai/kimi-k3.1-pro": {
     inputPer1MTokens: 2,
     outputPer1MTokens: 10,
     cacheReadPer1MTokens: 0.2,
   },
-  "google/gemini-omni-1.1-flash": {
-    inputPer1MTokens: 1.5,
-    outputPer1MTokens: 9,
-    webSearchPer1kRequests: 14,
-  },
-  "google/gemini-omni-1.2-flash": {
-    inputPer1MTokens: 1.5,
-    outputPer1MTokens: 9,
-    webSearchPer1kRequests: 14,
-  },
+  "google/gemini-omni-1.1-flash": googleGeminiOmni11FlashPricing,
+  "google/gemini-omni-1.2-flash": googleGeminiOmni11FlashPricing,
   "meta/muse-ember": {
     inputPer1MTokens: 0.1,
     outputPer1MTokens: 0.5,
@@ -287,26 +450,9 @@ export const openrouterPricing: ProviderPricing = {
     outputPer1MTokens: 1.25,
     cacheReadPer1MTokens: 0.075,
   },
-  "google/gemini-3.1-flash-lite": {
-    inputPer1MTokens: 0.25,
-    outputPer1MTokens: 1.5,
-    cacheReadPer1MTokens: 0.025,
-    cacheWritePer1MTokens: 0.083333,
-    reasoningPer1MTokens: 1.5,
-    webSearchPer1kRequests: 14,
-  },
-  "openai/gpt-chat-latest": {
-    inputPer1MTokens: 5,
-    outputPer1MTokens: 30,
-    cacheReadPer1MTokens: 0.5,
-    webSearchPer1kRequests: 10,
-  },
-  "x-ai/grok-4.3": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 2.5,
-    cacheReadPer1MTokens: 0.2,
-    webSearchPer1kRequests: 5,
-  },
+  "google/gemini-3.1-flash-lite": googleGemini31FlashLitePricing,
+  "openai/gpt-chat-latest": openaiGptChatLatestPricing,
+  "x-ai/grok-4.3": xAiGrok43Pricing,
   "mistralai/mistral-medium-3-5": {
     inputPer1MTokens: 1.5,
     outputPer1MTokens: 7.5,
@@ -334,17 +480,8 @@ export const openrouterPricing: ProviderPricing = {
     inputPer1MTokens: 0.32,
     outputPer1MTokens: 3.2,
   },
-  "openai/gpt-5.5-pro": {
-    inputPer1MTokens: 30,
-    outputPer1MTokens: 180,
-    webSearchPer1kRequests: 10,
-  },
-  "openai/gpt-5.5": {
-    inputPer1MTokens: 5,
-    outputPer1MTokens: 30,
-    cacheReadPer1MTokens: 0.5,
-    webSearchPer1kRequests: 10,
-  },
+  "openai/gpt-5.5-pro": openaiGpt55ProPricing,
+  "openai/gpt-5.5": openaiGptChatLatestPricing,
   "deepseek/deepseek-v4-pro": {
     inputPer1MTokens: 0.435,
     outputPer1MTokens: 0.87,
@@ -375,13 +512,7 @@ export const openrouterPricing: ProviderPricing = {
     outputPer1MTokens: 3.5,
     cacheReadPer1MTokens: 0.15,
   },
-  "anthropic/claude-opus-4.7": {
-    inputPer1MTokens: 5,
-    outputPer1MTokens: 25,
-    cacheReadPer1MTokens: 0.5,
-    cacheWritePer1MTokens: 6.25,
-    webSearchPer1kRequests: 10,
-  },
+  "anthropic/claude-opus-4.7": anthropicClaudeOpus47Pricing,
   "anthropic/claude-opus-4.6-fast": {
     inputPer1MTokens: 30,
     outputPer1MTokens: 150,
@@ -408,12 +539,7 @@ export const openrouterPricing: ProviderPricing = {
     cacheReadPer1MTokens: 0.2,
     webSearchPer1kRequests: 5,
   },
-  "x-ai/grok-4.20": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 2.5,
-    cacheReadPer1MTokens: 0.2,
-    webSearchPer1kRequests: 5,
-  },
+  "x-ai/grok-4.20": xAiGrok43Pricing,
   "openai/gpt-5.4-nano": {
     inputPer1MTokens: 0.2,
     outputPer1MTokens: 1.25,
@@ -439,31 +565,15 @@ export const openrouterPricing: ProviderPricing = {
     inputPer1MTokens: 0.04,
     outputPer1MTokens: 0.15,
   },
-  "openai/gpt-5.4-pro": {
-    inputPer1MTokens: 30,
-    outputPer1MTokens: 180,
-    webSearchPer1kRequests: 10,
-  },
+  "openai/gpt-5.4-pro": openaiGpt55ProPricing,
   "openai/gpt-5.4": {
     inputPer1MTokens: 2.5,
     outputPer1MTokens: 15,
     cacheReadPer1MTokens: 0.25,
     webSearchPer1kRequests: 10,
   },
-  "openai/gpt-5.3-chat": {
-    inputPer1MTokens: 1.75,
-    outputPer1MTokens: 14,
-    cacheReadPer1MTokens: 0.175,
-    webSearchPer1kRequests: 10,
-  },
-  "google/gemini-3.1-flash-lite-preview": {
-    inputPer1MTokens: 0.25,
-    outputPer1MTokens: 1.5,
-    cacheReadPer1MTokens: 0.025,
-    cacheWritePer1MTokens: 0.083333,
-    reasoningPer1MTokens: 1.5,
-    webSearchPer1kRequests: 14,
-  },
+  "openai/gpt-5.3-chat": openaiGpt53ChatPricing,
+  "google/gemini-3.1-flash-lite-preview": googleGemini31FlashLitePricing,
   "google/gemini-3.1-flash-image-preview": {
     inputPer1MTokens: 0.5,
     outputPer1MTokens: 3,
@@ -487,35 +597,10 @@ export const openrouterPricing: ProviderPricing = {
     outputPer1MTokens: 0.26,
     cacheWritePer1MTokens: 0.08125,
   },
-  "google/gemini-3.1-pro-preview-customtools": {
-    inputPer1MTokens: 2,
-    outputPer1MTokens: 12,
-    cacheReadPer1MTokens: 0.2,
-    cacheWritePer1MTokens: 0.375,
-    reasoningPer1MTokens: 12,
-    webSearchPer1kRequests: 14,
-  },
-  "openai/gpt-5.3-codex": {
-    inputPer1MTokens: 1.75,
-    outputPer1MTokens: 14,
-    cacheReadPer1MTokens: 0.175,
-    webSearchPer1kRequests: 10,
-  },
-  "google/gemini-3.1-pro-preview": {
-    inputPer1MTokens: 2,
-    outputPer1MTokens: 12,
-    cacheReadPer1MTokens: 0.2,
-    cacheWritePer1MTokens: 0.375,
-    reasoningPer1MTokens: 12,
-    webSearchPer1kRequests: 14,
-  },
-  "anthropic/claude-sonnet-4.6": {
-    inputPer1MTokens: 3,
-    outputPer1MTokens: 15,
-    cacheReadPer1MTokens: 0.3,
-    cacheWritePer1MTokens: 3.75,
-    webSearchPer1kRequests: 10,
-  },
+  "google/gemini-3.1-pro-preview-customtools": googleGemini31ProPreviewCustomtoolsPricing,
+  "openai/gpt-5.3-codex": openaiGpt53ChatPricing,
+  "google/gemini-3.1-pro-preview": googleGemini31ProPreviewCustomtoolsPricing,
+  "anthropic/claude-sonnet-4.6": anthropicClaudeSonnet46Pricing,
   "qwen/qwen3.5-plus-02-15": {
     inputPer1MTokens: 0.26,
     outputPer1MTokens: 1.56,
@@ -530,13 +615,7 @@ export const openrouterPricing: ProviderPricing = {
     inputPer1MTokens: 0.78,
     outputPer1MTokens: 3.9,
   },
-  "anthropic/claude-opus-4.6": {
-    inputPer1MTokens: 5,
-    outputPer1MTokens: 25,
-    cacheReadPer1MTokens: 0.5,
-    cacheWritePer1MTokens: 6.25,
-    webSearchPer1kRequests: 10,
-  },
+  "anthropic/claude-opus-4.6": anthropicClaudeOpus47Pricing,
   "qwen/qwen3-coder-next": {
     inputPer1MTokens: 0.11,
     outputPer1MTokens: 0.8,
@@ -547,19 +626,12 @@ export const openrouterPricing: ProviderPricing = {
     outputPer1MTokens: 2,
     cacheReadPer1MTokens: 0.22,
   },
-  "openai/gpt-audio": {
-    inputPer1MTokens: 2.5,
-    outputPer1MTokens: 10,
-  },
+  "openai/gpt-audio": openaiGptAudioPricing,
   "openai/gpt-audio-mini": {
     inputPer1MTokens: 0.6,
     outputPer1MTokens: 2.4,
   },
-  "openai/gpt-5.2-codex": {
-    inputPer1MTokens: 1.75,
-    outputPer1MTokens: 14,
-    cacheReadPer1MTokens: 0.175,
-  },
+  "openai/gpt-5.2-codex": openaiGpt52CodexPricing,
   "google/gemini-3-flash-preview": {
     inputPer1MTokens: 0.5,
     outputPer1MTokens: 3,
@@ -572,32 +644,15 @@ export const openrouterPricing: ProviderPricing = {
     inputPer1MTokens: 0.05,
     outputPer1MTokens: 0.2,
   },
-  "openai/gpt-5.2-chat": {
-    inputPer1MTokens: 1.75,
-    outputPer1MTokens: 14,
-    cacheReadPer1MTokens: 0.175,
-  },
+  "openai/gpt-5.2-chat": openaiGpt52CodexPricing,
   "openai/gpt-5.2-pro": {
     inputPer1MTokens: 21,
     outputPer1MTokens: 168,
     webSearchPer1kRequests: 10,
   },
-  "openai/gpt-5.2": {
-    inputPer1MTokens: 1.75,
-    outputPer1MTokens: 14,
-    cacheReadPer1MTokens: 0.175,
-  },
-  "mistralai/devstral-2512": {
-    inputPer1MTokens: 0.4,
-    outputPer1MTokens: 2,
-    cacheReadPer1MTokens: 0.04,
-  },
-  "openai/gpt-5.1-codex-max": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.125,
-    webSearchPer1kRequests: 10,
-  },
+  "openai/gpt-5.2": openaiGpt52CodexPricing,
+  "mistralai/devstral-2512": mistralaiDevstral2512Pricing,
+  "openai/gpt-5.1-codex-max": openaiGpt51CodexMaxPricing,
   "amazon/nova-2-lite-v1": {
     inputPer1MTokens: 0.3,
     outputPer1MTokens: 2.5,
@@ -632,43 +687,16 @@ export const openrouterPricing: ProviderPricing = {
     outputPer1MTokens: 0.378,
     cacheReadPer1MTokens: 0.0252,
   },
-  "anthropic/claude-opus-4.5": {
-    inputPer1MTokens: 5,
-    outputPer1MTokens: 25,
-    cacheReadPer1MTokens: 0.5,
-    cacheWritePer1MTokens: 6.25,
-    webSearchPer1kRequests: 10,
-  },
-  "google/gemini-3-pro-image-preview": {
-    inputPer1MTokens: 2,
-    outputPer1MTokens: 12,
-    cacheReadPer1MTokens: 0.2,
-    cacheWritePer1MTokens: 0.375,
-    reasoningPer1MTokens: 12,
-    webSearchPer1kRequests: 14,
-  },
-  "x-ai/grok-4.1-fast": {
-    inputPer1MTokens: 0.2,
-    outputPer1MTokens: 0.5,
-    cacheReadPer1MTokens: 0.05,
-    webSearchPer1kRequests: 5,
-  },
+  "anthropic/claude-opus-4.5": anthropicClaudeOpus47Pricing,
+  "google/gemini-3-pro-image-preview": googleGemini31ProPreviewCustomtoolsPricing,
+  "x-ai/grok-4.1-fast": xAiGrok41FastPricing,
   "openai/gpt-5.1": {
     inputPer1MTokens: 1.25,
     outputPer1MTokens: 10,
     cacheReadPer1MTokens: 0.13,
   },
-  "openai/gpt-5.1-chat": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.125,
-    webSearchPer1kRequests: 10,
-  },
-  "openai/gpt-5.1-codex": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.125,
-  },
+  "openai/gpt-5.1-chat": openaiGpt51CodexMaxPricing,
+  "openai/gpt-5.1-codex": openaiGpt51CodexPricing,
   "openai/gpt-5.1-codex-mini": {
     inputPer1MTokens: 0.25,
     outputPer1MTokens: 2,
@@ -689,11 +717,7 @@ export const openrouterPricing: ProviderPricing = {
     outputPer1MTokens: 15,
     webSearchPer1kRequests: 18,
   },
-  "mistralai/voxtral-small-24b-2507": {
-    inputPer1MTokens: 0.1,
-    outputPer1MTokens: 0.3,
-    cacheReadPer1MTokens: 0.01,
-  },
+  "mistralai/voxtral-small-24b-2507": mistralaiVoxtralSmall24b2507Pricing,
   // Follows the ~2026-12-01 Groq reprice (re-verified 2026-12-09).
   "openai/gpt-oss-safeguard-20b": {
     inputPer1MTokens: 0.17,
@@ -742,24 +766,12 @@ export const openrouterPricing: ProviderPricing = {
     cacheReadPer1MTokens: 2.5,
     webSearchPer1kRequests: 10,
   },
-  "openai/o4-mini-deep-research": {
-    inputPer1MTokens: 2,
-    outputPer1MTokens: 8,
-    cacheReadPer1MTokens: 0.5,
-    webSearchPer1kRequests: 10,
-  },
+  "openai/o4-mini-deep-research": openaiO4MiniDeepResearchPricing,
   "nvidia/llama-3.3-nemotron-super-49b-v1.5": {
     inputPer1MTokens: 0.1,
     outputPer1MTokens: 0.4,
   },
-  "google/gemini-2.5-flash-image": {
-    inputPer1MTokens: 0.3,
-    outputPer1MTokens: 2.5,
-    cacheReadPer1MTokens: 0.03,
-    cacheWritePer1MTokens: 0.083333,
-    reasoningPer1MTokens: 2.5,
-    webSearchPer1kRequests: 14,
-  },
+  "google/gemini-2.5-flash-image": googleGemini25FlashImagePricing,
   "qwen/qwen3-vl-30b-a3b-thinking": {
     inputPer1MTokens: 0.13,
     outputPer1MTokens: 1.56,
@@ -773,25 +785,12 @@ export const openrouterPricing: ProviderPricing = {
     outputPer1MTokens: 120,
     webSearchPer1kRequests: 10,
   },
-  "anthropic/claude-sonnet-4.5": {
-    inputPer1MTokens: 3,
-    outputPer1MTokens: 15,
-    cacheReadPer1MTokens: 0.3,
-    cacheWritePer1MTokens: 3.75,
-    webSearchPer1kRequests: 10,
-  },
+  "anthropic/claude-sonnet-4.5": anthropicClaudeSonnet46Pricing,
   "deepseek/deepseek-v3.2-exp": {
     inputPer1MTokens: 0.27,
     outputPer1MTokens: 0.41,
   },
-  "google/gemini-2.5-flash-lite-preview-09-2025": {
-    inputPer1MTokens: 0.1,
-    outputPer1MTokens: 0.4,
-    cacheReadPer1MTokens: 0.01,
-    cacheWritePer1MTokens: 0.083333,
-    reasoningPer1MTokens: 0.4,
-    webSearchPer1kRequests: 14,
-  },
+  "google/gemini-2.5-flash-lite-preview-09-2025": googleGemini25FlashLitePreview092025Pricing,
   "qwen/qwen3-vl-235b-a22b-thinking": {
     inputPer1MTokens: 0.26,
     outputPer1MTokens: 2.6,
@@ -813,22 +812,13 @@ export const openrouterPricing: ProviderPricing = {
     cacheReadPer1MTokens: 0.13,
     cacheWritePer1MTokens: 0.8125,
   },
-  "openai/gpt-5-codex": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.125,
-  },
+  "openai/gpt-5-codex": openaiGpt51CodexPricing,
   "deepseek/deepseek-v3.1-terminus": {
     inputPer1MTokens: 0.27,
     outputPer1MTokens: 0.95,
     cacheReadPer1MTokens: 0.13,
   },
-  "x-ai/grok-4-fast": {
-    inputPer1MTokens: 0.2,
-    outputPer1MTokens: 0.5,
-    cacheReadPer1MTokens: 0.05,
-    webSearchPer1kRequests: 5,
-  },
+  "x-ai/grok-4-fast": xAiGrok41FastPricing,
   "qwen/qwen3-coder-flash": {
     inputPer1MTokens: 0.195,
     outputPer1MTokens: 0.975,
@@ -879,26 +869,10 @@ export const openrouterPricing: ProviderPricing = {
     inputPer1MTokens: 0.15,
     outputPer1MTokens: 0.75,
   },
-  "openai/gpt-4o-audio-preview": {
-    inputPer1MTokens: 2.5,
-    outputPer1MTokens: 10,
-  },
-  "mistralai/mistral-medium-3.1": {
-    inputPer1MTokens: 0.4,
-    outputPer1MTokens: 2,
-    cacheReadPer1MTokens: 0.04,
-  },
-  "openai/gpt-5-chat": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.125,
-    webSearchPer1kRequests: 10,
-  },
-  "openai/gpt-5": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.125,
-  },
+  "openai/gpt-4o-audio-preview": openaiGptAudioPricing,
+  "mistralai/mistral-medium-3.1": mistralaiDevstral2512Pricing,
+  "openai/gpt-5-chat": openaiGpt51CodexMaxPricing,
+  "openai/gpt-5": openaiGpt51CodexPricing,
   "openai/gpt-5-mini": {
     inputPer1MTokens: 0.25,
     outputPer1MTokens: 2,
@@ -918,13 +892,7 @@ export const openrouterPricing: ProviderPricing = {
     inputPer1MTokens: 0.03,
     outputPer1MTokens: 0.14,
   },
-  "anthropic/claude-opus-4.1": {
-    inputPer1MTokens: 15,
-    outputPer1MTokens: 75,
-    cacheReadPer1MTokens: 1.5,
-    cacheWritePer1MTokens: 18.75,
-    webSearchPer1kRequests: 10,
-  },
+  "anthropic/claude-opus-4.1": anthropicClaudeOpus41Pricing,
   "mistralai/codestral-2508": {
     inputPer1MTokens: 0.3,
     outputPer1MTokens: 0.9,
@@ -946,14 +914,7 @@ export const openrouterPricing: ProviderPricing = {
     inputPer1MTokens: 0.22,
     outputPer1MTokens: 1.8,
   },
-  "google/gemini-2.5-flash-lite": {
-    inputPer1MTokens: 0.1,
-    outputPer1MTokens: 0.4,
-    cacheReadPer1MTokens: 0.01,
-    cacheWritePer1MTokens: 0.083333,
-    reasoningPer1MTokens: 0.4,
-    webSearchPer1kRequests: 14,
-  },
+  "google/gemini-2.5-flash-lite": googleGemini25FlashLitePreview092025Pricing,
   "qwen/qwen3-235b-a22b-2507": {
     inputPer1MTokens: 0.071,
     outputPer1MTokens: 0.1,
@@ -962,103 +923,36 @@ export const openrouterPricing: ProviderPricing = {
     inputPer1MTokens: 0.57,
     outputPer1MTokens: 2.3,
   },
-  "mistralai/devstral-medium": {
-    inputPer1MTokens: 0.4,
-    outputPer1MTokens: 2,
-    cacheReadPer1MTokens: 0.04,
-  },
-  "mistralai/devstral-small": {
-    inputPer1MTokens: 0.1,
-    outputPer1MTokens: 0.3,
-    cacheReadPer1MTokens: 0.01,
-  },
-  "x-ai/grok-4": {
-    inputPer1MTokens: 3,
-    outputPer1MTokens: 15,
-    cacheReadPer1MTokens: 0.75,
-    webSearchPer1kRequests: 5,
-  },
+  "mistralai/devstral-medium": mistralaiDevstral2512Pricing,
+  "mistralai/devstral-small": mistralaiVoxtralSmall24b2507Pricing,
+  "x-ai/grok-4": xAiGrok4Pricing,
   "mistralai/mistral-small-3.2-24b-instruct": {
     inputPer1MTokens: 0.075,
     outputPer1MTokens: 0.2,
   },
-  "google/gemini-2.5-flash": {
-    inputPer1MTokens: 0.3,
-    outputPer1MTokens: 2.5,
-    cacheReadPer1MTokens: 0.03,
-    cacheWritePer1MTokens: 0.083333,
-    reasoningPer1MTokens: 2.5,
-    webSearchPer1kRequests: 14,
-  },
-  "google/gemini-2.5-pro": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.125,
-    cacheWritePer1MTokens: 0.375,
-    reasoningPer1MTokens: 10,
-    webSearchPer1kRequests: 14,
-  },
+  "google/gemini-2.5-flash": googleGemini25FlashImagePricing,
+  "google/gemini-2.5-pro": googleGemini25ProPricing,
   "openai/o3-pro": {
     inputPer1MTokens: 20,
     outputPer1MTokens: 80,
     webSearchPer1kRequests: 10,
   },
-  "x-ai/grok-3-mini": {
-    inputPer1MTokens: 0.3,
-    outputPer1MTokens: 0.5,
-    cacheReadPer1MTokens: 0.075,
-    webSearchPer1kRequests: 5,
-  },
-  "x-ai/grok-3": {
-    inputPer1MTokens: 3,
-    outputPer1MTokens: 15,
-    cacheReadPer1MTokens: 0.75,
-    webSearchPer1kRequests: 5,
-  },
-  "google/gemini-2.5-pro-preview": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.125,
-    cacheWritePer1MTokens: 0.375,
-    reasoningPer1MTokens: 10,
-    webSearchPer1kRequests: 14,
-  },
+  "x-ai/grok-3-mini": xAiGrok3MiniPricing,
+  "x-ai/grok-3": xAiGrok4Pricing,
+  "google/gemini-2.5-pro-preview": googleGemini25ProPricing,
   "deepseek/deepseek-r1-0528": {
     inputPer1MTokens: 0.5,
     outputPer1MTokens: 2.15,
     cacheReadPer1MTokens: 0.35,
   },
-  "anthropic/claude-opus-4": {
-    inputPer1MTokens: 15,
-    outputPer1MTokens: 75,
-    cacheReadPer1MTokens: 1.5,
-    cacheWritePer1MTokens: 18.75,
-    webSearchPer1kRequests: 10,
-  },
-  "anthropic/claude-sonnet-4": {
-    inputPer1MTokens: 3,
-    outputPer1MTokens: 15,
-    cacheReadPer1MTokens: 0.3,
-    cacheWritePer1MTokens: 3.75,
-    webSearchPer1kRequests: 10,
-  },
+  "anthropic/claude-opus-4": anthropicClaudeOpus41Pricing,
+  "anthropic/claude-sonnet-4": anthropicClaudeSonnet46Pricing,
   "google/gemma-3n-e4b-it": {
     inputPer1MTokens: 0.06,
     outputPer1MTokens: 0.12,
   },
-  "mistralai/mistral-medium-3": {
-    inputPer1MTokens: 0.4,
-    outputPer1MTokens: 2,
-    cacheReadPer1MTokens: 0.04,
-  },
-  "google/gemini-2.5-pro-preview-05-06": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.125,
-    cacheWritePer1MTokens: 0.375,
-    reasoningPer1MTokens: 10,
-    webSearchPer1kRequests: 14,
-  },
+  "mistralai/mistral-medium-3": mistralaiDevstral2512Pricing,
+  "google/gemini-2.5-pro-preview-05-06": googleGemini25ProPricing,
   "meta-llama/llama-guard-4-12b": {
     inputPer1MTokens: 0.18,
     outputPer1MTokens: 0.18,
@@ -1085,24 +979,9 @@ export const openrouterPricing: ProviderPricing = {
     inputPer1MTokens: 0.455,
     outputPer1MTokens: 1.82,
   },
-  "openai/o4-mini-high": {
-    inputPer1MTokens: 1.1,
-    outputPer1MTokens: 4.4,
-    cacheReadPer1MTokens: 0.275,
-    webSearchPer1kRequests: 10,
-  },
-  "openai/o3": {
-    inputPer1MTokens: 2,
-    outputPer1MTokens: 8,
-    cacheReadPer1MTokens: 0.5,
-    webSearchPer1kRequests: 10,
-  },
-  "openai/o4-mini": {
-    inputPer1MTokens: 1.1,
-    outputPer1MTokens: 4.4,
-    cacheReadPer1MTokens: 0.275,
-    webSearchPer1kRequests: 10,
-  },
+  "openai/o4-mini-high": openaiO4MiniHighPricing,
+  "openai/o3": openaiO4MiniDeepResearchPricing,
+  "openai/o4-mini": openaiO4MiniHighPricing,
   "openai/gpt-4.1": {
     inputPer1MTokens: 2,
     outputPer1MTokens: 8,
@@ -1120,18 +999,8 @@ export const openrouterPricing: ProviderPricing = {
     cacheReadPer1MTokens: 0.025,
     webSearchPer1kRequests: 10,
   },
-  "x-ai/grok-3-mini-beta": {
-    inputPer1MTokens: 0.3,
-    outputPer1MTokens: 0.5,
-    cacheReadPer1MTokens: 0.075,
-    webSearchPer1kRequests: 5,
-  },
-  "x-ai/grok-3-beta": {
-    inputPer1MTokens: 3,
-    outputPer1MTokens: 15,
-    cacheReadPer1MTokens: 0.75,
-    webSearchPer1kRequests: 5,
-  },
+  "x-ai/grok-3-mini-beta": xAiGrok3MiniPricing,
+  "x-ai/grok-3-beta": xAiGrok4Pricing,
   "meta-llama/llama-4-maverick": {
     inputPer1MTokens: 0.15,
     outputPer1MTokens: 0.6,
@@ -1161,10 +1030,7 @@ export const openrouterPricing: ProviderPricing = {
     inputPer1MTokens: 0.04,
     outputPer1MTokens: 0.13,
   },
-  "cohere/command-a": {
-    inputPer1MTokens: 2.5,
-    outputPer1MTokens: 10,
-  },
+  "cohere/command-a": cohereCommandAPricing,
   "openai/gpt-4o-mini-search-preview": {
     inputPer1MTokens: 0.15,
     outputPer1MTokens: 0.6,
@@ -1201,13 +1067,7 @@ export const openrouterPricing: ProviderPricing = {
     reasoningPer1MTokens: 0.3,
     webSearchPer1kRequests: 14,
   },
-  "anthropic/claude-3.7-sonnet": {
-    inputPer1MTokens: 3,
-    outputPer1MTokens: 15,
-    cacheReadPer1MTokens: 0.3,
-    cacheWritePer1MTokens: 3.75,
-    webSearchPer1kRequests: 10,
-  },
+  "anthropic/claude-3.7-sonnet": anthropicClaudeSonnet46Pricing,
   "mistralai/mistral-saba": {
     inputPer1MTokens: 0.2,
     outputPer1MTokens: 0.6,
@@ -1217,11 +1077,7 @@ export const openrouterPricing: ProviderPricing = {
     inputPer1MTokens: 0.48,
     outputPer1MTokens: 0.03,
   },
-  "openai/o3-mini-high": {
-    inputPer1MTokens: 1.1,
-    outputPer1MTokens: 4.4,
-    cacheReadPer1MTokens: 0.55,
-  },
+  "openai/o3-mini-high": openaiO3MiniHighPricing,
   "google/gemini-2.0-flash-001": {
     inputPer1MTokens: 0.1,
     outputPer1MTokens: 0.4,
@@ -1259,11 +1115,7 @@ export const openrouterPricing: ProviderPricing = {
     outputPer1MTokens: 4.16,
     cacheReadPer1MTokens: 0.208,
   },
-  "openai/o3-mini": {
-    inputPer1MTokens: 1.1,
-    outputPer1MTokens: 4.4,
-    cacheReadPer1MTokens: 0.55,
-  },
+  "openai/o3-mini": openaiO3MiniHighPricing,
   "mistralai/mistral-small-24b-instruct-2501": {
     inputPer1MTokens: 0.05,
     outputPer1MTokens: 0.08,
@@ -1318,26 +1170,10 @@ export const openrouterPricing: ProviderPricing = {
     inputPer1MTokens: 0.8,
     outputPer1MTokens: 3.2,
   },
-  "openai/gpt-4o-2024-11-20": {
-    inputPer1MTokens: 2.5,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 1.25,
-  },
-  "mistralai/mistral-large-2411": {
-    inputPer1MTokens: 2,
-    outputPer1MTokens: 6,
-    cacheReadPer1MTokens: 0.2,
-  },
-  "mistralai/mistral-large-2407": {
-    inputPer1MTokens: 2,
-    outputPer1MTokens: 6,
-    cacheReadPer1MTokens: 0.2,
-  },
-  "mistralai/pixtral-large-2411": {
-    inputPer1MTokens: 2,
-    outputPer1MTokens: 6,
-    cacheReadPer1MTokens: 0.2,
-  },
+  "openai/gpt-4o-2024-11-20": openaiGpt4o20241120Pricing,
+  "mistralai/mistral-large-2411": mistralaiMistralLarge2411Pricing,
+  "mistralai/mistral-large-2407": mistralaiMistralLarge2411Pricing,
+  "mistralai/pixtral-large-2411": mistralaiMistralLarge2411Pricing,
   "qwen/qwen-2.5-coder-32b-instruct": {
     inputPer1MTokens: 0.66,
     outputPer1MTokens: 1,
@@ -1353,14 +1189,8 @@ export const openrouterPricing: ProviderPricing = {
     inputPer1MTokens: 0.04,
     outputPer1MTokens: 0.1,
   },
-  "inflection/inflection-3-productivity": {
-    inputPer1MTokens: 2.5,
-    outputPer1MTokens: 10,
-  },
-  "inflection/inflection-3-pi": {
-    inputPer1MTokens: 2.5,
-    outputPer1MTokens: 10,
-  },
+  "inflection/inflection-3-productivity": inflectionInflection3ProductivityPricing,
+  "inflection/inflection-3-pi": inflectionInflection3ProductivityPricing,
   "meta-llama/llama-3.2-3b-instruct": {
     inputPer1MTokens: 0.051,
     outputPer1MTokens: 0.34,
@@ -1377,10 +1207,7 @@ export const openrouterPricing: ProviderPricing = {
     inputPer1MTokens: 0.36,
     outputPer1MTokens: 0.4,
   },
-  "cohere/command-r-plus-08-2024": {
-    inputPer1MTokens: 2.5,
-    outputPer1MTokens: 10,
-  },
+  "cohere/command-r-plus-08-2024": cohereCommandAPricing,
   "cohere/command-r-08-2024": {
     inputPer1MTokens: 0.15,
     outputPer1MTokens: 0.6,
@@ -1393,11 +1220,7 @@ export const openrouterPricing: ProviderPricing = {
     inputPer1MTokens: 1,
     outputPer1MTokens: 1,
   },
-  "openai/gpt-4o-2024-08-06": {
-    inputPer1MTokens: 2.5,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 1.25,
-  },
+  "openai/gpt-4o-2024-08-06": openaiGpt4o20241120Pricing,
   "meta-llama/llama-3.1-8b-instruct": {
     inputPer1MTokens: 0.02,
     outputPer1MTokens: 0.05,
@@ -1410,16 +1233,8 @@ export const openrouterPricing: ProviderPricing = {
     inputPer1MTokens: 0.02,
     outputPer1MTokens: 0.03,
   },
-  "openai/gpt-4o-mini-2024-07-18": {
-    inputPer1MTokens: 0.15,
-    outputPer1MTokens: 0.6,
-    cacheReadPer1MTokens: 0.075,
-  },
-  "openai/gpt-4o-mini": {
-    inputPer1MTokens: 0.15,
-    outputPer1MTokens: 0.6,
-    cacheReadPer1MTokens: 0.075,
-  },
+  "openai/gpt-4o-mini-2024-07-18": openaiGpt4oMini20240718Pricing,
+  "openai/gpt-4o-mini": openaiGpt4oMini20240718Pricing,
   "google/gemma-2-27b-it": {
     inputPer1MTokens: 0.65,
     outputPer1MTokens: 0.65,
@@ -1432,10 +1247,7 @@ export const openrouterPricing: ProviderPricing = {
     inputPer1MTokens: 5,
     outputPer1MTokens: 15,
   },
-  "openai/gpt-4o": {
-    inputPer1MTokens: 2.5,
-    outputPer1MTokens: 10,
-  },
+  "openai/gpt-4o": openaiGptAudioPricing,
   "meta-llama/llama-3-8b-instruct": {
     inputPer1MTokens: 0.04,
     outputPer1MTokens: 0.04,
@@ -1444,42 +1256,25 @@ export const openrouterPricing: ProviderPricing = {
     inputPer1MTokens: 0.51,
     outputPer1MTokens: 0.74,
   },
-  "mistralai/mixtral-8x22b-instruct": {
-    inputPer1MTokens: 2,
-    outputPer1MTokens: 6,
-    cacheReadPer1MTokens: 0.2,
-  },
+  "mistralai/mixtral-8x22b-instruct": mistralaiMistralLarge2411Pricing,
   "microsoft/wizardlm-2-8x22b": {
     inputPer1MTokens: 0.62,
     outputPer1MTokens: 0.62,
   },
-  "openai/gpt-4-turbo": {
-    inputPer1MTokens: 10,
-    outputPer1MTokens: 30,
-  },
+  "openai/gpt-4-turbo": openaiGpt4TurboPricing,
   "anthropic/claude-3-haiku": {
     inputPer1MTokens: 0.25,
     outputPer1MTokens: 1.25,
     cacheReadPer1MTokens: 0.03,
     cacheWritePer1MTokens: 0.3,
   },
-  "mistralai/mistral-large": {
-    inputPer1MTokens: 2,
-    outputPer1MTokens: 6,
-    cacheReadPer1MTokens: 0.2,
-  },
-  "openai/gpt-4-turbo-preview": {
-    inputPer1MTokens: 10,
-    outputPer1MTokens: 30,
-  },
+  "mistralai/mistral-large": mistralaiMistralLarge2411Pricing,
+  "openai/gpt-4-turbo-preview": openaiGpt4TurboPricing,
   "openai/gpt-3.5-turbo-0613": {
     inputPer1MTokens: 1,
     outputPer1MTokens: 2,
   },
-  "openai/gpt-4-1106-preview": {
-    inputPer1MTokens: 10,
-    outputPer1MTokens: 30,
-  },
+  "openai/gpt-4-1106-preview": openaiGpt4TurboPricing,
   "openai/gpt-3.5-turbo-instruct": {
     inputPer1MTokens: 1.5,
     outputPer1MTokens: 2,
@@ -1492,14 +1287,8 @@ export const openrouterPricing: ProviderPricing = {
     inputPer1MTokens: 3,
     outputPer1MTokens: 4,
   },
-  "openai/gpt-4-0314": {
-    inputPer1MTokens: 30,
-    outputPer1MTokens: 60,
-  },
-  "openai/gpt-4": {
-    inputPer1MTokens: 30,
-    outputPer1MTokens: 60,
-  },
+  "openai/gpt-4-0314": openaiGpt40314Pricing,
+  "openai/gpt-4": openaiGpt40314Pricing,
   "openai/gpt-3.5-turbo": {
     inputPer1MTokens: 0.5,
     outputPer1MTokens: 1.5,

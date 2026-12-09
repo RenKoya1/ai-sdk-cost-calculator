@@ -1,4 +1,4 @@
-import type { ProviderPricing } from "../types";
+import type { ModelPricing, ProviderPricing } from "../types";
 
 // Source: https://dev.meta.ai/docs/pricing-rate-limits , https://dev.meta.ai/docs/models
 // (verified 2026-12-09). Meta Model API, base URL https://api.meta.ai/v1
@@ -11,6 +11,20 @@ import type { ProviderPricing } from "../types";
 // Not priced: sam-3.1 ($2.50/1k images, $0.20/1k video frames; no matching
 // field). Muse Spark Open and Muse Glimmer are self-hosted only; see the
 // Together / Fireworks / OpenRouter tables for hosted rates.
+const museSparkPricing: ModelPricing = {
+  inputPer1MTokens: 1.25,
+  outputPer1MTokens: 4.25,
+  cacheReadPer1MTokens: 0.15,
+  webSearchPer1kRequests: 2.5,
+};
+
+const museSparkContributorPricing: ModelPricing = {
+  inputPer1MTokens: 0.1,
+  outputPer1MTokens: 0.2,
+  cacheReadPer1MTokens: 0.002,
+  webSearchPer1kRequests: 2.5,
+};
+
 export const metaPricing: ProviderPricing = {
   // Muse Wonder (preview). Standard mode only; one rate across 1M context.
   "muse-wonder-1.0": {
@@ -21,38 +35,13 @@ export const metaPricing: ProviderPricing = {
   },
   // Muse Spark, Standard mode. 1.3 is the recommended version; 1.2 and 1.1
   // bill the same rates. One rate across 1M context.
-  "muse-spark-1.3": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 4.25,
-    cacheReadPer1MTokens: 0.15,
-    webSearchPer1kRequests: 2.5,
-  },
-  "muse-spark-1.2": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 4.25,
-    cacheReadPer1MTokens: 0.15,
-    webSearchPer1kRequests: 2.5,
-  },
-  "muse-spark-1.1": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 4.25,
-    cacheReadPer1MTokens: 0.15,
-    webSearchPer1kRequests: 2.5,
-  },
+  "muse-spark-1.3": museSparkPricing,
+  "muse-spark-1.2": museSparkPricing,
+  "muse-spark-1.1": museSparkPricing,
   // Muse Spark, Contributor mode (Meta may train on prompts and outputs).
   // Offered for 1.3 and 1.2 only.
-  "muse-spark-1.3-contributor": {
-    inputPer1MTokens: 0.1,
-    outputPer1MTokens: 0.2,
-    cacheReadPer1MTokens: 0.002,
-    webSearchPer1kRequests: 2.5,
-  },
-  "muse-spark-1.2-contributor": {
-    inputPer1MTokens: 0.1,
-    outputPer1MTokens: 0.2,
-    cacheReadPer1MTokens: 0.002,
-    webSearchPer1kRequests: 2.5,
-  },
+  "muse-spark-1.3-contributor": museSparkContributorPricing,
+  "muse-spark-1.2-contributor": museSparkContributorPricing,
   // Muse Ember 1.1 (released 2026-12-08). Free on the Model API until
   // 2026-12-15 23:59 PT; these are the list prices that apply afterwards,
   // so pass customPricing with zero rates to cost free-period requests.

@@ -1,4 +1,4 @@
-import type { ProviderPricing } from "../types";
+import type { ModelPricing, ProviderPricing } from "../types";
 
 // Source: https://docs.x.ai/developers/models, https://docs.x.ai/developers/pricing (2026-11-10)
 // Tool Pricing (per 1,000 calls):
@@ -13,7 +13,101 @@ import type { ProviderPricing } from "../types";
 // calculator classifies that Vercel AI SDK tool as document search.
 // Speech-to-speech: https://docs.x.ai/developers/models/speech-to-speech
 // Charge audio sent + received separately, and billable text events (not tokens).
-const grokVoicePricing = {
+const xaiTools = {
+  webSearchPer1kRequests: 5,
+  xSearchPer1kPosts: 5,
+  xSearchPer1kUserProfiles: 10,
+  codeExecutionPer1kRequests: 5,
+  documentSearchPer1kRequests: 2.5,
+  collectionsSearchPer1kRequests: 2.5,
+} as const;
+
+const xaiLegacyTools = {
+  ...xaiTools,
+  xSearchPer1kRequests: 5, // Legacy estimate; fetched counts take precedence.
+} as const;
+
+const grok45Pricing: ModelPricing = {
+  inputPer1MTokens: 2,
+  outputPer1MTokens: 6,
+  cacheReadPer1MTokens: 0.3,
+  longContextThreshold: 200000,
+  longContextThresholdInclusive: true,
+  longContextInputPer1MTokens: 4,
+  longContextOutputPer1MTokens: 12,
+  longContextCacheReadPer1MTokens: 0.6,
+  ...xaiLegacyTools,
+};
+
+const grok43Pricing: ModelPricing = {
+  inputPer1MTokens: 1.25,
+  outputPer1MTokens: 2.5,
+  cacheReadPer1MTokens: 0.2,
+  longContextThreshold: 200000,
+  longContextThresholdInclusive: true,
+  longContextInputPer1MTokens: 2.5,
+  longContextOutputPer1MTokens: 5,
+  longContextCacheReadPer1MTokens: 0.4,
+  ...xaiLegacyTools,
+};
+
+const grok4Pricing: ModelPricing = {
+  inputPer1MTokens: 3,
+  outputPer1MTokens: 15,
+  cacheReadPer1MTokens: 0.75,
+  ...xaiLegacyTools,
+};
+
+const grok4FastPricing: ModelPricing = {
+  inputPer1MTokens: 0.2,
+  outputPer1MTokens: 0.5,
+  cacheReadPer1MTokens: 0.05,
+  longContextThreshold: 128000,
+  longContextInputPer1MTokens: 0.4,
+  longContextOutputPer1MTokens: 1.0,
+  ...xaiLegacyTools,
+};
+
+const grokBuildPricing: ModelPricing = {
+  inputPer1MTokens: 1,
+  outputPer1MTokens: 2,
+  cacheReadPer1MTokens: 0.2,
+  longContextThreshold: 200000,
+  longContextThresholdInclusive: true,
+  longContextInputPer1MTokens: 2,
+  longContextOutputPer1MTokens: 4,
+  longContextCacheReadPer1MTokens: 0.4,
+};
+
+const grok3MiniPricing: ModelPricing = {
+  inputPer1MTokens: 0.3,
+  outputPer1MTokens: 0.5,
+  cacheReadPer1MTokens: 0.075,
+  ...xaiLegacyTools,
+};
+
+const grok2Pricing: ModelPricing = {
+  inputPer1MTokens: 2,
+  outputPer1MTokens: 10,
+  cacheReadPer1MTokens: 0.5,
+};
+
+const grokImagineRetiredPricing: ModelPricing = {
+  inputPer1MTokens: 0,
+  outputPer1MTokens: 0,
+  imageGenerationPerImage: 0.04,
+  imageInputPerImage: 0.01,
+  imageGenerationPricing: { "1K": 0.04, "1.5K": 0.05, "2K": 0.06 },
+};
+
+const grokVoiceTranscribePricing: ModelPricing = {
+  inputPer1MTokens: 0,
+  outputPer1MTokens: 0,
+  transcriptionPerMinute: 0.1 / 60,
+  transcriptionStreamingPerMinute: 0.2 / 60,
+};
+
+const grokVoicePricing: ModelPricing = {
   inputPer1MTokens: 0,
   outputPer1MTokens: 0,
   audioInputPerMinute: 0.08,
@@ -38,12 +132,7 @@ export const xaiPricing: ProviderPricing = {
     longContextInputPer1MTokens: 4,
     longContextOutputPer1MTokens: 12,
     longContextCacheReadPer1MTokens: 1,
-    webSearchPer1kRequests: 5,
-    xSearchPer1kPosts: 5,
-    xSearchPer1kUserProfiles: 10,
-    codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 2.5,
-    collectionsSearchPer1kRequests: 2.5,
+    ...xaiTools,
   },
   // Grok 4.6 — flagship since 2026-08 (500K context). Cache read $0.50, higher
   // than Grok 4.5's $0.30; >=200K-token requests bill 2x input / 2x output.
@@ -58,457 +147,54 @@ export const xaiPricing: ProviderPricing = {
     longContextInputPer1MTokens: 4,
     longContextOutputPer1MTokens: 12,
     longContextCacheReadPer1MTokens: 1,
-    webSearchPer1kRequests: 5,
-    xSearchPer1kRequests: 5, // Legacy estimate; fetched counts take precedence.
-    xSearchPer1kPosts: 5,
-    xSearchPer1kUserProfiles: 10,
-    codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 2.5,
-    collectionsSearchPer1kRequests: 2.5,
+    ...xaiLegacyTools,
   },
   // Grok 4.5 — flagship since 2026-07-08. Cache read cut to $0.30 (was $0.50);
   // >200K-token requests bill 2x input / 2x output (published 2026-08).
-  "grok-4.5": {
-    inputPer1MTokens: 2,
-    outputPer1MTokens: 6,
-    cacheReadPer1MTokens: 0.3,
-    longContextThreshold: 200000,
-    longContextThresholdInclusive: true,
-    longContextInputPer1MTokens: 4,
-    longContextOutputPer1MTokens: 12,
-    longContextCacheReadPer1MTokens: 0.6,
-    webSearchPer1kRequests: 5,
-    xSearchPer1kRequests: 5, // Legacy estimate; fetched counts take precedence.
-    xSearchPer1kPosts: 5,
-    xSearchPer1kUserProfiles: 10,
-    codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 2.5,
-    collectionsSearchPer1kRequests: 2.5,
-  },
-  "grok-4.5-latest": {
-    inputPer1MTokens: 2,
-    outputPer1MTokens: 6,
-    cacheReadPer1MTokens: 0.3,
-    longContextThreshold: 200000,
-    longContextThresholdInclusive: true,
-    longContextInputPer1MTokens: 4,
-    longContextOutputPer1MTokens: 12,
-    longContextCacheReadPer1MTokens: 0.6,
-    webSearchPer1kRequests: 5,
-    xSearchPer1kRequests: 5, // Legacy estimate; fetched counts take precedence.
-    xSearchPer1kPosts: 5,
-    xSearchPer1kUserProfiles: 10,
-    codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 2.5,
-    collectionsSearchPer1kRequests: 2.5,
-  },
+  "grok-4.5": grok45Pricing,
+  "grok-4.5-latest": grok45Pricing,
   // grok-build-latest aliases Grok 4.5 (xAI's recommended coding model)
-  "grok-build-latest": {
-    inputPer1MTokens: 2,
-    outputPer1MTokens: 6,
-    cacheReadPer1MTokens: 0.3,
-    longContextThreshold: 200000,
-    longContextThresholdInclusive: true,
-    longContextInputPer1MTokens: 4,
-    longContextOutputPer1MTokens: 12,
-    longContextCacheReadPer1MTokens: 0.6,
-    webSearchPer1kRequests: 5,
-    xSearchPer1kRequests: 5, // Legacy estimate; fetched counts take precedence.
-    xSearchPer1kPosts: 5,
-    xSearchPer1kUserProfiles: 10,
-    codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 2.5,
-    collectionsSearchPer1kRequests: 2.5,
-  },
-  // Grok 4.3 (1M context; >200K premium published 2026-08)
-  "grok-4.3": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 2.5,
-    cacheReadPer1MTokens: 0.2,
-    longContextThreshold: 200000,
-    longContextThresholdInclusive: true,
-    longContextInputPer1MTokens: 2.5,
-    longContextOutputPer1MTokens: 5,
-    longContextCacheReadPer1MTokens: 0.4,
-    webSearchPer1kRequests: 5,
-    xSearchPer1kRequests: 5, // Legacy estimate; fetched counts take precedence.
-    xSearchPer1kPosts: 5,
-    xSearchPer1kUserProfiles: 10,
-    codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 2.5,
-    collectionsSearchPer1kRequests: 2.5,
-  },
-  "grok-4.3-latest": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 2.5,
-    cacheReadPer1MTokens: 0.2,
-    longContextThreshold: 200000,
-    longContextThresholdInclusive: true,
-    longContextInputPer1MTokens: 2.5,
-    longContextOutputPer1MTokens: 5,
-    longContextCacheReadPer1MTokens: 0.4,
-    webSearchPer1kRequests: 5,
-    xSearchPer1kRequests: 5, // Legacy estimate; fetched counts take precedence.
-    xSearchPer1kPosts: 5,
-    xSearchPer1kUserProfiles: 10,
-    codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 2.5,
-    collectionsSearchPer1kRequests: 2.5,
-  },
-  // Grok 4.20 (1M context; >200K premium published 2026-08)
-  "grok-4.20-reasoning": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 2.5,
-    cacheReadPer1MTokens: 0.2,
-    longContextThreshold: 200000,
-    longContextThresholdInclusive: true,
-    longContextInputPer1MTokens: 2.5,
-    longContextOutputPer1MTokens: 5,
-    longContextCacheReadPer1MTokens: 0.4,
-    webSearchPer1kRequests: 5,
-    xSearchPer1kRequests: 5, // Legacy estimate; fetched counts take precedence.
-    xSearchPer1kPosts: 5,
-    xSearchPer1kUserProfiles: 10,
-    codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 2.5,
-    collectionsSearchPer1kRequests: 2.5,
-  },
-  "grok-4.20-0309-reasoning": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 2.5,
-    cacheReadPer1MTokens: 0.2,
-    longContextThreshold: 200000,
-    longContextThresholdInclusive: true,
-    longContextInputPer1MTokens: 2.5,
-    longContextOutputPer1MTokens: 5,
-    longContextCacheReadPer1MTokens: 0.4,
-    webSearchPer1kRequests: 5,
-    xSearchPer1kRequests: 5, // Legacy estimate; fetched counts take precedence.
-    xSearchPer1kPosts: 5,
-    xSearchPer1kUserProfiles: 10,
-    codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 2.5,
-    collectionsSearchPer1kRequests: 2.5,
-  },
-  "grok-4.20-non-reasoning": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 2.5,
-    cacheReadPer1MTokens: 0.2,
-    longContextThreshold: 200000,
-    longContextThresholdInclusive: true,
-    longContextInputPer1MTokens: 2.5,
-    longContextOutputPer1MTokens: 5,
-    longContextCacheReadPer1MTokens: 0.4,
-    webSearchPer1kRequests: 5,
-    xSearchPer1kRequests: 5, // Legacy estimate; fetched counts take precedence.
-    xSearchPer1kPosts: 5,
-    xSearchPer1kUserProfiles: 10,
-    codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 2.5,
-    collectionsSearchPer1kRequests: 2.5,
-  },
-  "grok-4.20-0309-non-reasoning": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 2.5,
-    cacheReadPer1MTokens: 0.2,
-    longContextThreshold: 200000,
-    longContextThresholdInclusive: true,
-    longContextInputPer1MTokens: 2.5,
-    longContextOutputPer1MTokens: 5,
-    longContextCacheReadPer1MTokens: 0.4,
-    webSearchPer1kRequests: 5,
-    xSearchPer1kRequests: 5, // Legacy estimate; fetched counts take precedence.
-    xSearchPer1kPosts: 5,
-    xSearchPer1kUserProfiles: 10,
-    codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 2.5,
-    collectionsSearchPer1kRequests: 2.5,
-  },
-  "grok-4.20-multi-agent-0309": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 2.5,
-    cacheReadPer1MTokens: 0.2,
-    longContextThreshold: 200000,
-    longContextThresholdInclusive: true,
-    longContextInputPer1MTokens: 2.5,
-    longContextOutputPer1MTokens: 5,
-    longContextCacheReadPer1MTokens: 0.4,
-    webSearchPer1kRequests: 5,
-    xSearchPer1kRequests: 5, // Legacy estimate; fetched counts take precedence.
-    xSearchPer1kPosts: 5,
-    xSearchPer1kUserProfiles: 10,
-    codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 2.5,
-    collectionsSearchPer1kRequests: 2.5,
-  },
-  "grok-4.20-multi-agent": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 2.5,
-    cacheReadPer1MTokens: 0.2,
-    longContextThreshold: 200000,
-    longContextThresholdInclusive: true,
-    longContextInputPer1MTokens: 2.5,
-    longContextOutputPer1MTokens: 5,
-    longContextCacheReadPer1MTokens: 0.4,
-    webSearchPer1kRequests: 5,
-    xSearchPer1kRequests: 5, // Legacy estimate; fetched counts take precedence.
-    xSearchPer1kPosts: 5,
-    xSearchPer1kUserProfiles: 10,
-    codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 2.5,
-    collectionsSearchPer1kRequests: 2.5,
-  },
+  "grok-build-latest": grok45Pricing,
+  // Grok 4.3 & Grok 4.20 (1M context; >200K premium published 2026-08)
+  "grok-4.3": grok43Pricing,
+  "grok-4.3-latest": grok43Pricing,
+  "grok-4.20-reasoning": grok43Pricing,
+  "grok-4.20-0309-reasoning": grok43Pricing,
+  "grok-4.20-non-reasoning": grok43Pricing,
+  "grok-4.20-0309-non-reasoning": grok43Pricing,
+  "grok-4.20-multi-agent-0309": grok43Pricing,
+  "grok-4.20-multi-agent": grok43Pricing,
   // Grok 4 - Flagship model (256K context, tools: $5/1k each)
-  "grok-4": {
-    inputPer1MTokens: 3,
-    outputPer1MTokens: 15,
-    cacheReadPer1MTokens: 0.75,
-    webSearchPer1kRequests: 5,
-    xSearchPer1kRequests: 5, // Legacy estimate; fetched counts take precedence.
-    xSearchPer1kPosts: 5,
-    xSearchPer1kUserProfiles: 10,
-    codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 2.5,
-    collectionsSearchPer1kRequests: 2.5,
-  },
-  "grok-4-0709": {
-    inputPer1MTokens: 3,
-    outputPer1MTokens: 15,
-    cacheReadPer1MTokens: 0.75,
-    webSearchPer1kRequests: 5,
-    xSearchPer1kRequests: 5, // Legacy estimate; fetched counts take precedence.
-    xSearchPer1kPosts: 5,
-    xSearchPer1kUserProfiles: 10,
-    codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 2.5,
-    collectionsSearchPer1kRequests: 2.5,
-  },
-  // Grok 4 Fast - Reasoning mode (2M context, tools: $5/1k each)
-  "grok-4-fast-reasoning": {
-    inputPer1MTokens: 0.2,
-    outputPer1MTokens: 0.5,
-    cacheReadPer1MTokens: 0.05,
-    longContextThreshold: 128000,
-    longContextInputPer1MTokens: 0.4,
-    longContextOutputPer1MTokens: 1.0,
-    webSearchPer1kRequests: 5,
-    xSearchPer1kRequests: 5, // Legacy estimate; fetched counts take precedence.
-    xSearchPer1kPosts: 5,
-    xSearchPer1kUserProfiles: 10,
-    codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 2.5,
-    collectionsSearchPer1kRequests: 2.5,
-  },
-  // Grok 4 Fast - Non-reasoning mode (2M context, tools: $5/1k each)
-  "grok-4-fast-non-reasoning": {
-    inputPer1MTokens: 0.2,
-    outputPer1MTokens: 0.5,
-    cacheReadPer1MTokens: 0.05,
-    longContextThreshold: 128000,
-    longContextInputPer1MTokens: 0.4,
-    longContextOutputPer1MTokens: 1.0,
-    webSearchPer1kRequests: 5,
-    xSearchPer1kRequests: 5, // Legacy estimate; fetched counts take precedence.
-    xSearchPer1kPosts: 5,
-    xSearchPer1kUserProfiles: 10,
-    codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 2.5,
-    collectionsSearchPer1kRequests: 2.5,
-  },
-  // Grok 4.1 Fast - Reasoning mode (2M context, tools: $5/1k each)
-  "grok-4-1-fast-reasoning": {
-    inputPer1MTokens: 0.2,
-    outputPer1MTokens: 0.5,
-    cacheReadPer1MTokens: 0.05,
-    longContextThreshold: 128000,
-    longContextInputPer1MTokens: 0.4,
-    longContextOutputPer1MTokens: 1.0,
-    webSearchPer1kRequests: 5,
-    xSearchPer1kRequests: 5, // Legacy estimate; fetched counts take precedence.
-    xSearchPer1kPosts: 5,
-    xSearchPer1kUserProfiles: 10,
-    codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 2.5,
-    collectionsSearchPer1kRequests: 2.5,
-  },
-  // Grok 4.1 Fast - Non-reasoning mode (2M context, tools: $5/1k each)
-  "grok-4-1-fast-non-reasoning": {
-    inputPer1MTokens: 0.2,
-    outputPer1MTokens: 0.5,
-    cacheReadPer1MTokens: 0.05,
-    longContextThreshold: 128000,
-    longContextInputPer1MTokens: 0.4,
-    longContextOutputPer1MTokens: 1.0,
-    webSearchPer1kRequests: 5,
-    xSearchPer1kRequests: 5, // Legacy estimate; fetched counts take precedence.
-    xSearchPer1kPosts: 5,
-    xSearchPer1kUserProfiles: 10,
-    codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 2.5,
-    collectionsSearchPer1kRequests: 2.5,
-  },
+  "grok-4": grok4Pricing,
+  "grok-4-0709": grok4Pricing,
+  // Grok 4 / 4.1 Fast - Reasoning & Non-reasoning modes (2M context, tools: $5/1k each)
+  "grok-4-fast-reasoning": grok4FastPricing,
+  "grok-4-fast-non-reasoning": grok4FastPricing,
+  "grok-4-1-fast-reasoning": grok4FastPricing,
+  "grok-4-1-fast-non-reasoning": grok4FastPricing,
   // Grok Build 0.1 (256K context) — coding/agentic model. Reached end of life
   // on 2026-11-19 and is no longer served; kept for historical usage, along
   // with grok-code-fast-1 / grok-code-fast, which routed here. xAI has not
   // said whether those aliases now error or route elsewhere.
-  "grok-build-0.1": {
-    inputPer1MTokens: 1,
-    outputPer1MTokens: 2,
-    cacheReadPer1MTokens: 0.2,
-    longContextThreshold: 200000,
-    longContextThresholdInclusive: true,
-    longContextInputPer1MTokens: 2,
-    longContextOutputPer1MTokens: 4,
-    longContextCacheReadPer1MTokens: 0.4,
-  },
-  "grok-code-fast-1": {
-    inputPer1MTokens: 1,
-    outputPer1MTokens: 2,
-    cacheReadPer1MTokens: 0.2,
-    longContextThreshold: 200000,
-    longContextThresholdInclusive: true,
-    longContextInputPer1MTokens: 2,
-    longContextOutputPer1MTokens: 4,
-    longContextCacheReadPer1MTokens: 0.4,
-  },
-  "grok-code-fast": {
-    inputPer1MTokens: 1,
-    outputPer1MTokens: 2,
-    cacheReadPer1MTokens: 0.2,
-    longContextThreshold: 200000,
-    longContextThresholdInclusive: true,
-    longContextInputPer1MTokens: 2,
-    longContextOutputPer1MTokens: 4,
-    longContextCacheReadPer1MTokens: 0.4,
-  },
+  "grok-build-0.1": grokBuildPricing,
+  "grok-code-fast-1": grokBuildPricing,
+  "grok-code-fast": grokBuildPricing,
   // Grok 3 - Previous generation (131K context, tools: $5/1k each)
-  "grok-3": {
-    inputPer1MTokens: 3,
-    outputPer1MTokens: 15,
-    cacheReadPer1MTokens: 0.75,
-    webSearchPer1kRequests: 5,
-    xSearchPer1kRequests: 5, // Legacy estimate; fetched counts take precedence.
-    xSearchPer1kPosts: 5,
-    xSearchPer1kUserProfiles: 10,
-    codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 2.5,
-    collectionsSearchPer1kRequests: 2.5,
-  },
-  "grok-3-latest": {
-    inputPer1MTokens: 3,
-    outputPer1MTokens: 15,
-    cacheReadPer1MTokens: 0.75,
-    webSearchPer1kRequests: 5,
-    xSearchPer1kRequests: 5, // Legacy estimate; fetched counts take precedence.
-    xSearchPer1kPosts: 5,
-    xSearchPer1kUserProfiles: 10,
-    codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 2.5,
-    collectionsSearchPer1kRequests: 2.5,
-  },
-  "grok-3-fast": {
-    inputPer1MTokens: 3,
-    outputPer1MTokens: 15,
-    cacheReadPer1MTokens: 0.75,
-    webSearchPer1kRequests: 5,
-    xSearchPer1kRequests: 5, // Legacy estimate; fetched counts take precedence.
-    xSearchPer1kPosts: 5,
-    xSearchPer1kUserProfiles: 10,
-    codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 2.5,
-    collectionsSearchPer1kRequests: 2.5,
-  },
-  "grok-3-fast-latest": {
-    inputPer1MTokens: 3,
-    outputPer1MTokens: 15,
-    cacheReadPer1MTokens: 0.75,
-    webSearchPer1kRequests: 5,
-    xSearchPer1kRequests: 5, // Legacy estimate; fetched counts take precedence.
-    xSearchPer1kPosts: 5,
-    xSearchPer1kUserProfiles: 10,
-    codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 2.5,
-    collectionsSearchPer1kRequests: 2.5,
-  },
-  "grok-3-mini": {
-    inputPer1MTokens: 0.3,
-    outputPer1MTokens: 0.5,
-    cacheReadPer1MTokens: 0.075,
-    webSearchPer1kRequests: 5,
-    xSearchPer1kRequests: 5, // Legacy estimate; fetched counts take precedence.
-    xSearchPer1kPosts: 5,
-    xSearchPer1kUserProfiles: 10,
-    codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 2.5,
-    collectionsSearchPer1kRequests: 2.5,
-  },
-  "grok-3-mini-latest": {
-    inputPer1MTokens: 0.3,
-    outputPer1MTokens: 0.5,
-    cacheReadPer1MTokens: 0.075,
-    webSearchPer1kRequests: 5,
-    xSearchPer1kRequests: 5, // Legacy estimate; fetched counts take precedence.
-    xSearchPer1kPosts: 5,
-    xSearchPer1kUserProfiles: 10,
-    codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 2.5,
-    collectionsSearchPer1kRequests: 2.5,
-  },
-  "grok-3-mini-fast": {
-    inputPer1MTokens: 0.3,
-    outputPer1MTokens: 0.5,
-    cacheReadPer1MTokens: 0.075,
-    webSearchPer1kRequests: 5,
-    xSearchPer1kRequests: 5, // Legacy estimate; fetched counts take precedence.
-    xSearchPer1kPosts: 5,
-    xSearchPer1kUserProfiles: 10,
-    codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 2.5,
-    collectionsSearchPer1kRequests: 2.5,
-  },
-  "grok-3-mini-fast-latest": {
-    inputPer1MTokens: 0.3,
-    outputPer1MTokens: 0.5,
-    cacheReadPer1MTokens: 0.075,
-    webSearchPer1kRequests: 5,
-    xSearchPer1kRequests: 5, // Legacy estimate; fetched counts take precedence.
-    xSearchPer1kPosts: 5,
-    xSearchPer1kUserProfiles: 10,
-    codeExecutionPer1kRequests: 5,
-    documentSearchPer1kRequests: 2.5,
-    collectionsSearchPer1kRequests: 2.5,
-  },
+  "grok-3": grok4Pricing,
+  "grok-3-latest": grok4Pricing,
+  "grok-3-fast": grok4Pricing,
+  "grok-3-fast-latest": grok4Pricing,
+  "grok-3-mini": grok3MiniPricing,
+  "grok-3-mini-latest": grok3MiniPricing,
+  "grok-3-mini-fast": grok3MiniPricing,
+  "grok-3-mini-fast-latest": grok3MiniPricing,
   // Grok 2 - Legacy models (32K context)
-  "grok-2": {
-    inputPer1MTokens: 2,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.5,
-  },
-  "grok-2-latest": {
-    inputPer1MTokens: 2,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.5,
-  },
-  "grok-2-1212": {
-    inputPer1MTokens: 2,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.5,
-  },
-  "grok-2-vision": {
-    inputPer1MTokens: 2,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.5,
-  },
-  "grok-2-vision-latest": {
-    inputPer1MTokens: 2,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.5,
-  },
-  "grok-2-vision-1212": {
-    inputPer1MTokens: 2,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.5,
-  },
+  "grok-2": grok2Pricing,
+  "grok-2-latest": grok2Pricing,
+  "grok-2-1212": grok2Pricing,
+  "grok-2-vision": grok2Pricing,
+  "grok-2-vision-latest": grok2Pricing,
+  "grok-2-vision-1212": grok2Pricing,
   // Grok 2 Image - Image generation (pricing TBD)
   "grok-2-image": {
     inputPer1MTokens: 0,
@@ -543,40 +229,18 @@ export const xaiPricing: ProviderPricing = {
   // $0.01 per input image on edits), per the xAI release notes and the
   // imagine-image-quality-nov-2 migration guide (verified 2026-12-09). The
   // guide omits 1.5K, so 2.0's low-1.5K rate is used.
-  "grok-imagine-image-quality": {
-    inputPer1MTokens: 0,
-    outputPer1MTokens: 0,
-    imageGenerationPerImage: 0.04,
-    imageInputPerImage: 0.01,
-    imageGenerationPricing: { "1K": 0.04, "1.5K": 0.05, "2K": 0.06 },
-  },
-  "grok-imagine-image-pro": {
-    inputPer1MTokens: 0,
-    outputPer1MTokens: 0,
-    imageGenerationPerImage: 0.04,
-    imageInputPerImage: 0.01,
-    imageGenerationPricing: { "1K": 0.04, "1.5K": 0.05, "2K": 0.06 },
-  },
+  "grok-imagine-image-quality": grokImagineRetiredPricing,
+  "grok-imagine-image-pro": grokImagineRetiredPricing,
   // REST $0.10/hour; WebSocket streaming $0.20/hour for both STT versions.
-  "grok-voice-transcribe-2.0": {
-    inputPer1MTokens: 0,
-    outputPer1MTokens: 0,
-    transcriptionPerMinute: 0.1 / 60,
-    transcriptionStreamingPerMinute: 0.2 / 60,
-  },
-  "grok-voice-transcribe-1.0": {
-    inputPer1MTokens: 0,
-    outputPer1MTokens: 0,
-    transcriptionPerMinute: 0.1 / 60,
-    transcriptionStreamingPerMinute: 0.2 / 60,
-  },
+  "grok-voice-transcribe-2.0": grokVoiceTranscribePricing,
+  "grok-voice-transcribe-1.0": grokVoiceTranscribePricing,
   // grok-voice-latest routes to 3.0 since 2026-10-14, at the same price as the
   // now-deprecated 2.0. Keep the legacy library ID.
-  "grok-voice-3.0": { ...grokVoicePricing },
-  "grok-voice-2.0": { ...grokVoicePricing },
-  "grok-voice-think-fast-2.0": { ...grokVoicePricing },
-  "grok-voice-latest": { ...grokVoicePricing },
-  "grok-voice": { ...grokVoicePricing },
+  "grok-voice-3.0": grokVoicePricing,
+  "grok-voice-2.0": grokVoicePricing,
+  "grok-voice-think-fast-2.0": grokVoicePricing,
+  "grok-voice-latest": grokVoicePricing,
+  "grok-voice": grokVoicePricing,
   // Text to speech, billed per input character.
   "grok-tts": {
     inputPer1MTokens: 0,

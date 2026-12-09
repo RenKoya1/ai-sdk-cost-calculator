@@ -1,4 +1,4 @@
-import type { PricingSchedule, ProviderPricing } from "../types";
+import type { ModelPricing, PricingSchedule, ProviderPricing } from "../types";
 
 // Source: https://api-docs.deepseek.com/quick_start/pricing (verified 2026-12-09)
 // DeepSeek uses cache hit/miss pricing plus time-of-day pricing: peak hours are
@@ -21,25 +21,40 @@ const peakHours: PricingSchedule = {
   outside: { multiplier: 0.5 },
 };
 
+const flashBasePricing: ModelPricing = {
+  inputPer1MTokens: 0.3,
+  outputPer1MTokens: 1.2,
+  cacheReadPer1MTokens: 0.006,
+};
+
+const flashScheduledPricing: ModelPricing = {
+  ...flashBasePricing,
+  schedule: peakHours,
+};
+
+const v3Pricing: ModelPricing = {
+  inputPer1MTokens: 0.28,
+  outputPer1MTokens: 0.42,
+  cacheReadPer1MTokens: 0.028,
+};
+
+const r1Pricing: ModelPricing = {
+  inputPer1MTokens: 0.56,
+  outputPer1MTokens: 2.19,
+  cacheReadPer1MTokens: 0.14,
+  reasoningPer1MTokens: 2.19,
+};
+
 export const deepseekPricing: ProviderPricing = {
   // DeepSeek V4.1 Flash — served on the `deepseek-flash` route (released
   // 2026-09-10; upgraded in place to DeepSeek-V4.1-Flash-1017 at the same
   // rates). 1M context, 384K max output, native image input; thinking and
   // non-thinking are the same price. Cache hit $0.006 peak / $0.003 off-peak.
-  "deepseek-flash": {
-    inputPer1MTokens: 0.3,
-    outputPer1MTokens: 1.2,
-    cacheReadPer1MTokens: 0.006,
-    schedule: peakHours,
-  },
+  "deepseek-flash": flashScheduledPricing,
   // Not a native API id — gateways (OpenRouter et al.) expose the same model
   // under its version number, so price it identically to `deepseek-flash`.
   // Gateways set their own prices, so DeepSeek's peak schedule is not attached.
-  "deepseek-v4.1-flash": {
-    inputPer1MTokens: 0.3,
-    outputPer1MTokens: 1.2,
-    cacheReadPer1MTokens: 0.006,
-  },
+  "deepseek-v4.1-flash": flashBasePricing,
   // The pricing page lists this route as DeepSeek-V4-Pro-0813 (1M context,
   // 384K max output, no vision). The 2026-09-10 news post announced a Flash
   // redirect, but the pricing page and changelog keep V4 Pro billing.
@@ -51,58 +66,20 @@ export const deepseekPricing: ProviderPricing = {
   },
   // Retired V4 routes. Still accepted by the API and served by (and billed as)
   // the current Flash model.
-  "deepseek-v4-flash": {
-    inputPer1MTokens: 0.3,
-    outputPer1MTokens: 1.2,
-    cacheReadPer1MTokens: 0.006,
-    schedule: peakHours,
-  },
-  "deepseek-v4-flash-vision-exp": {
-    inputPer1MTokens: 0.3,
-    outputPer1MTokens: 1.2,
-    cacheReadPer1MTokens: 0.006,
-    schedule: peakHours,
-  },
+  "deepseek-v4-flash": flashScheduledPricing,
+  "deepseek-v4-flash-vision-exp": flashScheduledPricing,
   // deepseek-chat / deepseek-reasoner: retired 2026-07-24 and off the official
   // page; kept as legacy aliases at Flash rates for old call sites
-  "deepseek-chat": {
-    inputPer1MTokens: 0.3,
-    outputPer1MTokens: 1.2,
-    cacheReadPer1MTokens: 0.006,
-  },
+  "deepseek-chat": flashBasePricing,
   "deepseek-reasoner": {
-    inputPer1MTokens: 0.3,
-    outputPer1MTokens: 1.2,
-    cacheReadPer1MTokens: 0.006,
+    ...flashBasePricing,
     reasoningPer1MTokens: 1.2,
   },
-  "deepseek-v3": {
-    inputPer1MTokens: 0.28,
-    outputPer1MTokens: 0.42,
-    cacheReadPer1MTokens: 0.028,
-  },
-  "deepseek-v3.2": {
-    inputPer1MTokens: 0.28,
-    outputPer1MTokens: 0.42,
-    cacheReadPer1MTokens: 0.028,
-  },
-  "deepseek-v3.2-exp": {
-    inputPer1MTokens: 0.28,
-    outputPer1MTokens: 0.42,
-    cacheReadPer1MTokens: 0.028,
-  },
-  "deepseek-r1": {
-    inputPer1MTokens: 0.56,
-    outputPer1MTokens: 2.19,
-    cacheReadPer1MTokens: 0.14,
-    reasoningPer1MTokens: 2.19,
-  },
-  "deepseek-r1-0528": {
-    inputPer1MTokens: 0.56,
-    outputPer1MTokens: 2.19,
-    cacheReadPer1MTokens: 0.14,
-    reasoningPer1MTokens: 2.19,
-  },
+  "deepseek-v3": v3Pricing,
+  "deepseek-v3.2": v3Pricing,
+  "deepseek-v3.2-exp": v3Pricing,
+  "deepseek-r1": r1Pricing,
+  "deepseek-r1-0528": r1Pricing,
   // DeepSeek R1 Distill variants
   "deepseek-r1-distill-llama-70b": {
     inputPer1MTokens: 0.56,

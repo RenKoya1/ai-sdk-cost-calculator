@@ -1,28 +1,221 @@
-import type { ProviderPricing } from "../types";
+import type { ModelPricing, ProviderPricing } from "../types";
 
 // Source: https://developers.openai.com/api/docs/pricing (2026-12-09)
 // The Responses API native web-search tool is $10/1k calls for supported
 // models, plus search-content tokens at the model's input-token rate.
 const nativeWebSearch = { webSearchPer1kRequests: 10 } as const;
 
+const gptLive1Pricing: ModelPricing = {
+  inputPer1MTokens: 0,
+  outputPer1MTokens: 0,
+  sessionPerMinute: 0.05,
+};
+
+const gpt62SolPricing: ModelPricing = {
+  inputPer1MTokens: 2,
+  outputPer1MTokens: 10,
+  cacheReadPer1MTokens: 0.1,
+  cacheWritePer1MTokens: 2.5,
+  longContextThreshold: 272000,
+  longContextInputPer1MTokens: 4,
+  longContextOutputPer1MTokens: 15,
+  longContextCacheReadPer1MTokens: 0.2,
+  longContextCacheWritePer1MTokens: 5,
+  ...nativeWebSearch,
+};
+
+const gpt56SolPricing: ModelPricing = {
+  inputPer1MTokens: 5,
+  outputPer1MTokens: 30,
+  cacheReadPer1MTokens: 0.5,
+  cacheWritePer1MTokens: 6.25,
+  longContextThreshold: 272000,
+  longContextInputPer1MTokens: 10,
+  longContextOutputPer1MTokens: 45,
+  longContextCacheReadPer1MTokens: 1,
+  longContextCacheWritePer1MTokens: 12.5,
+  ...nativeWebSearch,
+};
+
+const gpt6AstraLawPricing: ModelPricing = {
+  inputPer1MTokens: 10,
+  outputPer1MTokens: 50,
+  cacheReadPer1MTokens: 1,
+  longContextThreshold: 272000,
+  longContextInputPer1MTokens: 20,
+  longContextOutputPer1MTokens: 75,
+  longContextCacheReadPer1MTokens: 2,
+};
+
+const gpt62AstraLawPricing: ModelPricing = {
+  inputPer1MTokens: 8,
+  outputPer1MTokens: 40,
+  cacheReadPer1MTokens: 0.4,
+  cacheWritePer1MTokens: 10,
+  longContextThreshold: 272000,
+  longContextInputPer1MTokens: 16,
+  longContextOutputPer1MTokens: 60,
+  longContextCacheReadPer1MTokens: 0.8,
+  longContextCacheWritePer1MTokens: 20,
+};
+
+const gpt56CyberPricing: ModelPricing = {
+  inputPer1MTokens: 12.5,
+  outputPer1MTokens: 75,
+  cacheReadPer1MTokens: 1.25,
+  cacheWritePer1MTokens: 15.625,
+  ...nativeWebSearch,
+};
+
+const gptRosalindResearchPricing: ModelPricing = {
+  inputPer1MTokens: 5,
+  outputPer1MTokens: 25,
+  cacheReadPer1MTokens: 0.5,
+};
+
+const gpt55ProPricing: ModelPricing = {
+  inputPer1MTokens: 30,
+  outputPer1MTokens: 180,
+  longContextThreshold: 272000,
+  longContextInputPer1MTokens: 60,
+  longContextOutputPer1MTokens: 270,
+  ...nativeWebSearch,
+};
+
+const gpt51Pricing: ModelPricing = {
+  inputPer1MTokens: 1.25,
+  outputPer1MTokens: 10,
+  cacheReadPer1MTokens: 0.125,
+  ...nativeWebSearch,
+};
+
+const gpt52ChatLatestPricing: ModelPricing = {
+  inputPer1MTokens: 1.75,
+  outputPer1MTokens: 14,
+  cacheReadPer1MTokens: 0.175,
+};
+
+const gpt51ChatLatestPricing: ModelPricing = {
+  inputPer1MTokens: 1.25,
+  outputPer1MTokens: 10,
+  cacheReadPer1MTokens: 0.125,
+};
+
+const gpt4oPricing: ModelPricing = {
+  inputPer1MTokens: 2.5,
+  outputPer1MTokens: 10,
+  cacheReadPer1MTokens: 1.25,
+  webSearchPer1kRequests: 10,
+};
+
+const gpt4oAudioPreviewPricing: ModelPricing = {
+  inputPer1MTokens: 2.5,
+  outputPer1MTokens: 10,
+};
+
+const gpt4oMiniPricing: ModelPricing = {
+  inputPer1MTokens: 0.15,
+  outputPer1MTokens: 0.6,
+  cacheReadPer1MTokens: 0.075,
+  webSearchPer1kRequests: 10,
+  webSearchTokensPerRequest: 8000,
+};
+
+const gpt4TurboPricing: ModelPricing = {
+  inputPer1MTokens: 10,
+  outputPer1MTokens: 30,
+};
+
+const gpt35TurboPricing: ModelPricing = {
+  inputPer1MTokens: 0.5,
+  outputPer1MTokens: 1.5,
+};
+
+const gptRealtime15Pricing: ModelPricing = {
+  inputPer1MTokens: 4,
+  outputPer1MTokens: 16,
+  cacheReadPer1MTokens: 0.4,
+  audioInputPer1MTokens: 32,
+  audioOutputPer1MTokens: 64,
+};
+
+const gptAudio15Pricing: ModelPricing = {
+  inputPer1MTokens: 2.5,
+  outputPer1MTokens: 10,
+  audioInputPer1MTokens: 32,
+  audioOutputPer1MTokens: 64,
+};
+
+const o1Pricing: ModelPricing = {
+  inputPer1MTokens: 15,
+  outputPer1MTokens: 60,
+  cacheReadPer1MTokens: 7.5,
+  reasoningPer1MTokens: 60,
+};
+
+const o1MiniPricing: ModelPricing = {
+  inputPer1MTokens: 1.1,
+  outputPer1MTokens: 4.4,
+  cacheReadPer1MTokens: 0.55,
+  reasoningPer1MTokens: 4.4,
+};
+
+const o3Pricing: ModelPricing = {
+  inputPer1MTokens: 2,
+  outputPer1MTokens: 8,
+  cacheReadPer1MTokens: 0.5,
+  reasoningPer1MTokens: 8,
+  ...nativeWebSearch,
+};
+
+const gptImage25SunburstPricing: ModelPricing = {
+  inputPer1MTokens: 5,
+  outputPer1MTokens: 0,
+  cacheReadPer1MTokens: 1.25,
+  imageInputPer1MTokens: 8,
+  imageCacheReadPer1MTokens: 2,
+  imageOutputPer1MTokens: 30,
+  imageOutputOnly: true,
+};
+
+const gptImage15Pricing: ModelPricing = {
+  inputPer1MTokens: 5,
+  outputPer1MTokens: 0,
+  cacheReadPer1MTokens: 1.25,
+  imageInputPer1MTokens: 8,
+  imageCacheReadPer1MTokens: 2,
+  imageOutputPer1MTokens: 32,
+  imageGenerationPerImage: 0.034, // Default: medium 1024x1024
+  imageGenerationPricing: {
+    "low-1024x1024": 0.009, "1024x1024": 0.034, "medium-1024x1024": 0.034, "high-1024x1024": 0.133,
+    "low-1024x1536": 0.013, "1024x1536": 0.050, "medium-1024x1536": 0.050, "high-1024x1536": 0.200,
+    "low-1536x1024": 0.013, "1536x1024": 0.050, "medium-1536x1024": 0.050, "high-1536x1024": 0.200,
+    "auto": 0.034,
+  },
+};
+
+const gptLiveTranscribePricing: ModelPricing = {
+  inputPer1MTokens: 0,
+  outputPer1MTokens: 0,
+  transcriptionPerMinute: 0.017,
+};
+
+const gpt4oTranscribePricing: ModelPricing = {
+  inputPer1MTokens: 2.5,
+  outputPer1MTokens: 10,
+  audioInputPer1MTokens: 6,
+};
+
 export const openaiPricing: ProviderPricing = {
   // Verified 2026-09-22: https://developers.openai.com/api/docs/pricing
   // Voice-session duration only; delegated backend model/tool costs are separate.
   // Deprecated 2026-12-01 (shutdown 2027-06-01) in favor of gpt-live-1.1.
-  "gpt-live-1": {
-    inputPer1MTokens: 0,
-    outputPer1MTokens: 0,
-    sessionPerMinute: 0.05,
-  },
+  "gpt-live-1": gptLive1Pricing,
   // GPT-Live 1.1 (2026-11-19): $0.05 per active minute, billed per second.
   // WebRTC standby while inference is paused costs $0.02/min (also on
   // gpt-live-1); it is not modeled, so pass active seconds only and add
   // standby separately. https://developers.openai.com/api/docs/models/gpt-live-1.1
-  "gpt-live-1.1": {
-    inputPer1MTokens: 0,
-    outputPer1MTokens: 0,
-    sessionPerMinute: 0.05,
-  },
+  "gpt-live-1.1": gptLive1Pricing,
   // GPT-6 Astra — >272K input tokens applies the premium to the full request.
   // https://developers.openai.com/api/docs/models/gpt-6-astra
   "gpt-6-astra": {
@@ -56,32 +249,10 @@ export const openaiPricing: ProviderPricing = {
   // GPT-6.2 Sol — same rates as GPT-6.1 Sol. Cache write is the 30-minute
   // rate (12-hour is $5).
   // https://developers.openai.com/api/docs/models/gpt-6.2-sol (2026-11-19)
-  "gpt-6.2-sol": {
-    inputPer1MTokens: 2,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.1,
-    cacheWritePer1MTokens: 2.5,
-    longContextThreshold: 272000,
-    longContextInputPer1MTokens: 4,
-    longContextOutputPer1MTokens: 15,
-    longContextCacheReadPer1MTokens: 0.2,
-    longContextCacheWritePer1MTokens: 5,
-    ...nativeWebSearch,
-  },
+  "gpt-6.2-sol": gpt62SolPricing,
   // GPT-6.1 Sol — cache hits are 5% of input, versus 10% on GPT-6 Sol.
   // https://developers.openai.com/api/docs/models/gpt-6.1-sol
-  "gpt-6.1-sol": {
-    inputPer1MTokens: 2,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.1,
-    cacheWritePer1MTokens: 2.5,
-    longContextThreshold: 272000,
-    longContextInputPer1MTokens: 4,
-    longContextOutputPer1MTokens: 15,
-    longContextCacheReadPer1MTokens: 0.2,
-    longContextCacheWritePer1MTokens: 5,
-    ...nativeWebSearch,
-  },
+  "gpt-6.1-sol": gpt62SolPricing,
   // GPT-6.1 Terra — half of GPT-6.1 Sol's rates with the same >272K premium.
   // https://developers.openai.com/api/docs/models/gpt-6.1-terra (2026-10-26)
   "gpt-6.1-terra": {
@@ -130,31 +301,9 @@ export const openaiPricing: ProviderPricing = {
   // Sol's $4 / $20 promotional pricing ended 2026-11-30; list rates apply
   // from 2026-12-01 (cache write 30-minute rate; 12-hour is $12.50).
   // https://developers.openai.com/api/docs/models/gpt-5.6-sol (2026-12-09)
-  "gpt-5.6-sol": {
-    inputPer1MTokens: 5,
-    outputPer1MTokens: 30,
-    cacheReadPer1MTokens: 0.5,
-    cacheWritePer1MTokens: 6.25,
-    longContextThreshold: 272000,
-    longContextInputPer1MTokens: 10,
-    longContextOutputPer1MTokens: 45,
-    longContextCacheReadPer1MTokens: 1,
-    longContextCacheWritePer1MTokens: 12.5,
-    ...nativeWebSearch,
-  },
+  "gpt-5.6-sol": gpt56SolPricing,
   // Official alias for GPT-5.6 Sol.
-  "gpt-5.6": {
-    inputPer1MTokens: 5,
-    outputPer1MTokens: 30,
-    cacheReadPer1MTokens: 0.5,
-    cacheWritePer1MTokens: 6.25,
-    longContextThreshold: 272000,
-    longContextInputPer1MTokens: 10,
-    longContextOutputPer1MTokens: 45,
-    longContextCacheReadPer1MTokens: 1,
-    longContextCacheWritePer1MTokens: 12.5,
-    ...nativeWebSearch,
-  },
+  "gpt-5.6": gpt56SolPricing,
   "gpt-5.6-terra": {
     inputPer1MTokens: 2,
     outputPer1MTokens: 12,
@@ -216,31 +365,13 @@ export const openaiPricing: ProviderPricing = {
   // are now listed; the row gives no threshold, so it uses GPT-6 Astra's
   // >272K whole-request rule. Web search is not priced.
   // https://developers.openai.com/api/docs/pricing (2026-11-19)
-  "gpt-6-astra-law": {
-    inputPer1MTokens: 10,
-    outputPer1MTokens: 50,
-    cacheReadPer1MTokens: 1,
-    longContextThreshold: 272000,
-    longContextInputPer1MTokens: 20,
-    longContextOutputPer1MTokens: 75,
-    longContextCacheReadPer1MTokens: 2,
-  },
+  "gpt-6-astra-law": gpt6AstraLawPricing,
   // GPT-6.2 Astra for Law — promotional pricing through at least 2026-12-31,
   // at GPT-6.2 Astra's rates. Cache write is the 30-minute rate (12-hour is
   // $20; long context $40). There is no model page listing tools, so web
   // search is not priced.
   // https://developers.openai.com/api/docs/pricing (2026-11-19)
-  "gpt-6.2-astra-law": {
-    inputPer1MTokens: 8,
-    outputPer1MTokens: 40,
-    cacheReadPer1MTokens: 0.4,
-    cacheWritePer1MTokens: 10,
-    longContextThreshold: 272000,
-    longContextInputPer1MTokens: 16,
-    longContextOutputPer1MTokens: 60,
-    longContextCacheReadPer1MTokens: 0.8,
-    longContextCacheWritePer1MTokens: 20,
-  },
+  "gpt-6.2-astra-law": gpt62AstraLawPricing,
   // Healthcare configurations (2026-11-24, Responses API only) — promotional
   // pricing through at least 2026-12-31 at the base models' rates, with the
   // page-wide >272K whole-request rule. Cache write is the 30-minute rate
@@ -248,17 +379,7 @@ export const openaiPricing: ProviderPricing = {
   // for 6 Astra and 6.1 Sol). Search uses a dedicated medical index with no
   // published fee, so web search is not priced.
   // https://developers.openai.com/api/docs/pricing (2026-12-09)
-  "gpt-6.2-astra-healthcare": {
-    inputPer1MTokens: 8,
-    outputPer1MTokens: 40,
-    cacheReadPer1MTokens: 0.4,
-    cacheWritePer1MTokens: 10,
-    longContextThreshold: 272000,
-    longContextInputPer1MTokens: 16,
-    longContextOutputPer1MTokens: 60,
-    longContextCacheReadPer1MTokens: 0.8,
-    longContextCacheWritePer1MTokens: 20,
-  },
+  "gpt-6.2-astra-healthcare": gpt62AstraLawPricing,
   "gpt-6.2-sol-healthcare": {
     inputPer1MTokens: 2,
     outputPer1MTokens: 10,
@@ -270,15 +391,7 @@ export const openaiPricing: ProviderPricing = {
     longContextCacheReadPer1MTokens: 0.2,
     longContextCacheWritePer1MTokens: 5,
   },
-  "gpt-6-astra-healthcare": {
-    inputPer1MTokens: 10,
-    outputPer1MTokens: 50,
-    cacheReadPer1MTokens: 1,
-    longContextThreshold: 272000,
-    longContextInputPer1MTokens: 20,
-    longContextOutputPer1MTokens: 75,
-    longContextCacheReadPer1MTokens: 2,
-  },
+  "gpt-6-astra-healthcare": gpt6AstraLawPricing,
   "gpt-6.1-sol-healthcare": {
     inputPer1MTokens: 2,
     outputPer1MTokens: 10,
@@ -289,13 +402,7 @@ export const openaiPricing: ProviderPricing = {
     longContextCacheReadPer1MTokens: 0.2,
   },
   // GPT-5.6 Cyber — approval-gated offensive/defensive security (2026-08-07)
-  "gpt-5.6-cyber": {
-    inputPer1MTokens: 12.5,
-    outputPer1MTokens: 75,
-    cacheReadPer1MTokens: 1.25,
-    cacheWritePer1MTokens: 15.625,
-    ...nativeWebSearch,
-  },
+  "gpt-5.6-cyber": gpt56CyberPricing,
   // GPT-5.5 Cyber — approval-gated; cache-write and long-context rates are
   // not published. No model page lists tools, so web search is not priced.
   "gpt-5.5-cyber": {
@@ -307,37 +414,12 @@ export const openaiPricing: ProviderPricing = {
   // does not apply; research billing began 2026-10-05. Data-residency
   // endpoints add a 10% uplift that is not modeled here. No model page lists
   // tools, so web search is not priced.
-  "gpt-rosalind-research": {
-    inputPer1MTokens: 5,
-    outputPer1MTokens: 25,
-    cacheReadPer1MTokens: 0.5,
-  },
-  "gpt-rosalind-discovery": {
-    inputPer1MTokens: 5,
-    outputPer1MTokens: 25,
-    cacheReadPer1MTokens: 0.5,
-  },
+  "gpt-rosalind-research": gptRosalindResearchPricing,
+  "gpt-rosalind-discovery": gptRosalindResearchPricing,
   // Daybreak aliases currently route to GPT-5.6 Sol / Cyber (Blue is
   // deprecated but still routes to Sol at its post-promotion rates).
-  "daybreak-blue-latest": {
-    inputPer1MTokens: 5,
-    outputPer1MTokens: 30,
-    cacheReadPer1MTokens: 0.5,
-    cacheWritePer1MTokens: 6.25,
-    longContextThreshold: 272000,
-    longContextInputPer1MTokens: 10,
-    longContextOutputPer1MTokens: 45,
-    longContextCacheReadPer1MTokens: 1,
-    longContextCacheWritePer1MTokens: 12.5,
-    ...nativeWebSearch,
-  },
-  "daybreak-red-latest": {
-    inputPer1MTokens: 12.5,
-    outputPer1MTokens: 75,
-    cacheReadPer1MTokens: 1.25,
-    cacheWritePer1MTokens: 15.625,
-    ...nativeWebSearch,
-  },
+  "daybreak-blue-latest": gpt56SolPricing,
+  "daybreak-red-latest": gpt56CyberPricing,
   // GPT-5.5 Series
   "gpt-5.5": {
     inputPer1MTokens: 5,
@@ -349,14 +431,7 @@ export const openaiPricing: ProviderPricing = {
     longContextCacheReadPer1MTokens: 1.0,
     ...nativeWebSearch,
   },
-  "gpt-5.5-pro": {
-    inputPer1MTokens: 30,
-    outputPer1MTokens: 180,
-    longContextThreshold: 272000,
-    longContextInputPer1MTokens: 60,
-    longContextOutputPer1MTokens: 270,
-    ...nativeWebSearch,
-  },
+  "gpt-5.5-pro": gpt55ProPricing,
   // GPT-5.4 Series
   "gpt-5.4": {
     inputPer1MTokens: 2.5,
@@ -380,14 +455,7 @@ export const openaiPricing: ProviderPricing = {
     cacheReadPer1MTokens: 0.02,
     ...nativeWebSearch,
   },
-  "gpt-5.4-pro": {
-    inputPer1MTokens: 30,
-    outputPer1MTokens: 180,
-    longContextThreshold: 272000,
-    longContextInputPer1MTokens: 60,
-    longContextOutputPer1MTokens: 270,
-    ...nativeWebSearch,
-  },
+  "gpt-5.4-pro": gpt55ProPricing,
   // GPT-5 Series
   "gpt-5.2": {
     inputPer1MTokens: 1.75,
@@ -395,21 +463,11 @@ export const openaiPricing: ProviderPricing = {
     cacheReadPer1MTokens: 0.175,
     ...nativeWebSearch,
   },
-  "gpt-5.1": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.125,
-    ...nativeWebSearch,
-  },
+  "gpt-5.1": gpt51Pricing,
   // gpt-5, gpt-5-mini, gpt-5-nano, gpt-5-pro, o3 and o3-pro (and their dated
   // snapshots) shut down on 2026-12-11 with no reroute; kept for historical
   // usage.
-  "gpt-5": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.125,
-    ...nativeWebSearch,
-  },
+  "gpt-5": gpt51Pricing,
   "gpt-5-mini": {
     inputPer1MTokens: 0.25,
     outputPer1MTokens: 2,
@@ -436,52 +494,20 @@ export const openaiPricing: ProviderPricing = {
     outputPer1MTokens: 30,
     cacheReadPer1MTokens: 0.5,
   },
-  "gpt-5.2-chat-latest": {
-    inputPer1MTokens: 1.75,
-    outputPer1MTokens: 14,
-    cacheReadPer1MTokens: 0.175,
-  },
-  "gpt-5.1-chat-latest": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.125,
-  },
-  "gpt-5-chat-latest": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.125,
-  },
+  "gpt-5.2-chat-latest": gpt52ChatLatestPricing,
+  "gpt-5.1-chat-latest": gpt51ChatLatestPricing,
+  "gpt-5-chat-latest": gpt51ChatLatestPricing,
   // GPT-5 Codex variants
-  "gpt-5.3-codex": {
-    inputPer1MTokens: 1.75,
-    outputPer1MTokens: 14,
-    cacheReadPer1MTokens: 0.175,
-  },
-  "gpt-5.2-codex": {
-    inputPer1MTokens: 1.75,
-    outputPer1MTokens: 14,
-    cacheReadPer1MTokens: 0.175,
-  },
-  "gpt-5.1-codex-max": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.125,
-  },
-  "gpt-5.1-codex": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.125,
-  },
+  "gpt-5.3-codex": gpt52ChatLatestPricing,
+  "gpt-5.2-codex": gpt52ChatLatestPricing,
+  "gpt-5.1-codex-max": gpt51ChatLatestPricing,
+  "gpt-5.1-codex": gpt51ChatLatestPricing,
   "gpt-5.1-codex-mini": {
     inputPer1MTokens: 0.25,
     outputPer1MTokens: 2,
     cacheReadPer1MTokens: 0.025,
   },
-  "gpt-5-codex": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.125,
-  },
+  "gpt-5-codex": gpt51ChatLatestPricing,
   "codex-mini-latest": {
     inputPer1MTokens: 1.5,
     outputPer1MTokens: 6,
@@ -499,31 +525,11 @@ export const openaiPricing: ProviderPricing = {
     ...nativeWebSearch,
   },
   // GPT-5 Search
-  "gpt-5-search-api": {
-    inputPer1MTokens: 1.25,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 0.125,
-    ...nativeWebSearch,
-  },
+  "gpt-5-search-api": gpt51Pricing,
   // GPT-4o (web search: $10/1k calls + tokens at model rate)
-  "gpt-4o": {
-    inputPer1MTokens: 2.5,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 1.25,
-    webSearchPer1kRequests: 10,
-  },
-  "gpt-4o-2024-11-20": {
-    inputPer1MTokens: 2.5,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 1.25,
-    webSearchPer1kRequests: 10,
-  },
-  "gpt-4o-2024-08-06": {
-    inputPer1MTokens: 2.5,
-    outputPer1MTokens: 10,
-    cacheReadPer1MTokens: 1.25,
-    webSearchPer1kRequests: 10,
-  },
+  "gpt-4o": gpt4oPricing,
+  "gpt-4o-2024-11-20": gpt4oPricing,
+  "gpt-4o-2024-08-06": gpt4oPricing,
   "gpt-4o-2024-05-13": {
     inputPer1MTokens: 5,
     outputPer1MTokens: 15,
@@ -537,14 +543,8 @@ export const openaiPricing: ProviderPricing = {
     webSearchPer1kRequests: 25,
   },
   // GPT-4o Audio Preview
-  "gpt-4o-audio-preview": {
-    inputPer1MTokens: 2.5,
-    outputPer1MTokens: 10,
-  },
-  "gpt-4o-audio-preview-2024-10-01": {
-    inputPer1MTokens: 2.5,
-    outputPer1MTokens: 10,
-  },
+  "gpt-4o-audio-preview": gpt4oAudioPreviewPricing,
+  "gpt-4o-audio-preview-2024-10-01": gpt4oAudioPreviewPricing,
   // GPT-4o Realtime Preview
   "gpt-4o-realtime-preview": {
     inputPer1MTokens: 5,
@@ -552,20 +552,8 @@ export const openaiPricing: ProviderPricing = {
     cacheReadPer1MTokens: 2.5,
   },
   // GPT-4o-mini (web search: $10/1k calls + fixed 8k tokens per call)
-  "gpt-4o-mini": {
-    inputPer1MTokens: 0.15,
-    outputPer1MTokens: 0.6,
-    cacheReadPer1MTokens: 0.075,
-    webSearchPer1kRequests: 10,
-    webSearchTokensPerRequest: 8000,
-  },
-  "gpt-4o-mini-2024-07-18": {
-    inputPer1MTokens: 0.15,
-    outputPer1MTokens: 0.6,
-    cacheReadPer1MTokens: 0.075,
-    webSearchPer1kRequests: 10,
-    webSearchTokensPerRequest: 8000,
-  },
+  "gpt-4o-mini": gpt4oMiniPricing,
+  "gpt-4o-mini-2024-07-18": gpt4oMiniPricing,
   // GPT-4o-mini variants
   "gpt-4o-mini-search-preview": {
     inputPer1MTokens: 0.15,
@@ -607,14 +595,8 @@ export const openaiPricing: ProviderPricing = {
     outputPer1MTokens: 150,
   },
   // GPT-4 Turbo
-  "gpt-4-turbo": {
-    inputPer1MTokens: 10,
-    outputPer1MTokens: 30,
-  },
-  "gpt-4-turbo-2024-04-09": {
-    inputPer1MTokens: 10,
-    outputPer1MTokens: 30,
-  },
+  "gpt-4-turbo": gpt4TurboPricing,
+  "gpt-4-turbo-2024-04-09": gpt4TurboPricing,
   // GPT-4
   "gpt-4": {
     inputPer1MTokens: 30,
@@ -625,14 +607,8 @@ export const openaiPricing: ProviderPricing = {
     outputPer1MTokens: 120,
   },
   // GPT-3.5 Turbo
-  "gpt-3.5-turbo": {
-    inputPer1MTokens: 0.5,
-    outputPer1MTokens: 1.5,
-  },
-  "gpt-3.5-turbo-0125": {
-    inputPer1MTokens: 0.5,
-    outputPer1MTokens: 1.5,
-  },
+  "gpt-3.5-turbo": gpt35TurboPricing,
+  "gpt-3.5-turbo-0125": gpt35TurboPricing,
   // GPT Realtime (audio streaming)
   // gpt-realtime-2.1 / -mini (2026-07-06): text 4/24 (mini 0.6/2.4),
   // audio 32/64 (mini 10/20), image input 5 (mini 0.8)
@@ -660,20 +636,8 @@ export const openaiPricing: ProviderPricing = {
     audioInputPer1MTokens: 32,
     audioOutputPer1MTokens: 64,
   },
-  "gpt-realtime-1.5": {
-    inputPer1MTokens: 4,
-    outputPer1MTokens: 16,
-    cacheReadPer1MTokens: 0.4,
-    audioInputPer1MTokens: 32,
-    audioOutputPer1MTokens: 64,
-  },
-  "gpt-realtime": {
-    inputPer1MTokens: 4,
-    outputPer1MTokens: 16,
-    cacheReadPer1MTokens: 0.4,
-    audioInputPer1MTokens: 32,
-    audioOutputPer1MTokens: 64,
-  },
+  "gpt-realtime-1.5": gptRealtime15Pricing,
+  "gpt-realtime": gptRealtime15Pricing,
   "gpt-realtime-mini": {
     inputPer1MTokens: 0.6,
     outputPer1MTokens: 2.4,
@@ -682,18 +646,8 @@ export const openaiPricing: ProviderPricing = {
     audioOutputPer1MTokens: 20,
   },
   // GPT Audio
-  "gpt-audio-1.5": {
-    inputPer1MTokens: 2.5,
-    outputPer1MTokens: 10,
-    audioInputPer1MTokens: 32,
-    audioOutputPer1MTokens: 64,
-  },
-  "gpt-audio": {
-    inputPer1MTokens: 2.5,
-    outputPer1MTokens: 10,
-    audioInputPer1MTokens: 32,
-    audioOutputPer1MTokens: 64,
-  },
+  "gpt-audio-1.5": gptAudio15Pricing,
+  "gpt-audio": gptAudio15Pricing,
   "gpt-audio-mini": {
     inputPer1MTokens: 0.6,
     outputPer1MTokens: 2.4,
@@ -706,48 +660,22 @@ export const openaiPricing: ProviderPricing = {
     outputPer1MTokens: 12,
   },
   // o1
-  "o1": {
-    inputPer1MTokens: 15,
-    outputPer1MTokens: 60,
-    cacheReadPer1MTokens: 7.5,
-    reasoningPer1MTokens: 60,
-  },
-  "o1-2024-12-17": {
-    inputPer1MTokens: 15,
-    outputPer1MTokens: 60,
-    cacheReadPer1MTokens: 7.5,
-    reasoningPer1MTokens: 60,
-  },
+  "o1": o1Pricing,
+  "o1-2024-12-17": o1Pricing,
   "o1-preview": {
     inputPer1MTokens: 15,
     outputPer1MTokens: 60,
     reasoningPer1MTokens: 60,
   },
-  "o1-mini": {
-    inputPer1MTokens: 1.1,
-    outputPer1MTokens: 4.4,
-    cacheReadPer1MTokens: 0.55,
-    reasoningPer1MTokens: 4.4,
-  },
+  "o1-mini": o1MiniPricing,
   "o1-pro": {
     inputPer1MTokens: 150,
     outputPer1MTokens: 600,
     reasoningPer1MTokens: 600,
   },
   // o3 (80% price reduction applied June 2025)
-  "o3": {
-    inputPer1MTokens: 2,
-    outputPer1MTokens: 8,
-    cacheReadPer1MTokens: 0.5,
-    reasoningPer1MTokens: 8,
-    ...nativeWebSearch,
-  },
-  "o3-mini": {
-    inputPer1MTokens: 1.1,
-    outputPer1MTokens: 4.4,
-    cacheReadPer1MTokens: 0.55,
-    reasoningPer1MTokens: 4.4,
-  },
+  "o3": o3Pricing,
+  "o3-mini": o1MiniPricing,
   "o3-pro": {
     inputPer1MTokens: 20,
     outputPer1MTokens: 80,
@@ -769,13 +697,7 @@ export const openaiPricing: ProviderPricing = {
     reasoningPer1MTokens: 4.4,
     ...nativeWebSearch,
   },
-  "o4-mini-deep-research": {
-    inputPer1MTokens: 2,
-    outputPer1MTokens: 8,
-    cacheReadPer1MTokens: 0.5,
-    reasoningPer1MTokens: 8,
-    ...nativeWebSearch,
-  },
+  "o4-mini-deep-research": o3Pricing,
   // DALL-E 3
   "dall-e-3": {
     inputPer1MTokens: 0,
@@ -805,43 +727,11 @@ export const openaiPricing: ProviderPricing = {
   // GPT Image 2.5 uses actual output token usage; quality and size alone do not
   // determine the cost. Both models share rates, but consume different tokens.
   // Source: https://developers.openai.com/api/docs/pricing#image-generation
-  "gpt-image-2.5-sunburst": {
-    inputPer1MTokens: 5,
-    outputPer1MTokens: 0,
-    cacheReadPer1MTokens: 1.25,
-    imageInputPer1MTokens: 8,
-    imageCacheReadPer1MTokens: 2,
-    imageOutputPer1MTokens: 30,
-    imageOutputOnly: true,
-  },
-  "gpt-image-2.5-flare": {
-    inputPer1MTokens: 5,
-    outputPer1MTokens: 0,
-    cacheReadPer1MTokens: 1.25,
-    imageInputPer1MTokens: 8,
-    imageCacheReadPer1MTokens: 2,
-    imageOutputPer1MTokens: 30,
-    imageOutputOnly: true,
-  },
+  "gpt-image-2.5-sunburst": gptImage25SunburstPricing,
+  "gpt-image-2.5-flare": gptImage25SunburstPricing,
   // GPT Image 2.6 — same token rates as 2.5 (https://developers.openai.com/api/docs/pricing, 2026-11-10).
-  "gpt-image-2.6-sunburst": {
-    inputPer1MTokens: 5,
-    outputPer1MTokens: 0,
-    cacheReadPer1MTokens: 1.25,
-    imageInputPer1MTokens: 8,
-    imageCacheReadPer1MTokens: 2,
-    imageOutputPer1MTokens: 30,
-    imageOutputOnly: true,
-  },
-  "gpt-image-2.6-flare": {
-    inputPer1MTokens: 5,
-    outputPer1MTokens: 0,
-    cacheReadPer1MTokens: 1.25,
-    imageInputPer1MTokens: 8,
-    imageCacheReadPer1MTokens: 2,
-    imageOutputPer1MTokens: 30,
-    imageOutputOnly: true,
-  },
+  "gpt-image-2.6-sunburst": gptImage25SunburstPricing,
+  "gpt-image-2.6-flare": gptImage25SunburstPricing,
   // Earlier models retain per-image estimates unless imageOutputTokens is
   // supplied. Keys in imageGenerationPricing are quality-prefixed per size
   // (`low-`/`medium-`/`high-`); bare sizes and `auto` estimate medium quality for
@@ -869,37 +759,9 @@ export const openaiPricing: ProviderPricing = {
   // gpt-image-1-mini shut down on 2026-12-01 with no reroute; kept for
   // historical usage.
   // gpt-image-1.5: text in $5, image in $8, image out $32 /1M.
-  "gpt-image-1.5": {
-    inputPer1MTokens: 5,
-    outputPer1MTokens: 0,
-    cacheReadPer1MTokens: 1.25,
-    imageInputPer1MTokens: 8,
-    imageCacheReadPer1MTokens: 2,
-    imageOutputPer1MTokens: 32,
-    imageGenerationPerImage: 0.034, // Default: medium 1024x1024
-    imageGenerationPricing: {
-      "low-1024x1024": 0.009, "1024x1024": 0.034, "medium-1024x1024": 0.034, "high-1024x1024": 0.133,
-      "low-1024x1536": 0.013, "1024x1536": 0.050, "medium-1024x1536": 0.050, "high-1024x1536": 0.200,
-      "low-1536x1024": 0.013, "1536x1024": 0.050, "medium-1536x1024": 0.050, "high-1536x1024": 0.200,
-      "auto": 0.034,
-    },
-  },
+  "gpt-image-1.5": gptImage15Pricing,
   // chatgpt-image-latest tracks the latest GPT Image model (currently 1.5-class).
-  "chatgpt-image-latest": {
-    inputPer1MTokens: 5,
-    outputPer1MTokens: 0,
-    cacheReadPer1MTokens: 1.25,
-    imageInputPer1MTokens: 8,
-    imageCacheReadPer1MTokens: 2,
-    imageOutputPer1MTokens: 32,
-    imageGenerationPerImage: 0.034,
-    imageGenerationPricing: {
-      "low-1024x1024": 0.009, "1024x1024": 0.034, "medium-1024x1024": 0.034, "high-1024x1024": 0.133,
-      "low-1024x1536": 0.013, "1024x1536": 0.050, "medium-1024x1536": 0.050, "high-1024x1536": 0.200,
-      "low-1536x1024": 0.013, "1536x1024": 0.050, "medium-1536x1024": 0.050, "high-1536x1024": 0.200,
-      "auto": 0.034,
-    },
-  },
+  "chatgpt-image-latest": gptImage15Pricing,
   // gpt-image-1: text in $5, image out $40 /1M. Shut down 2026-10-23.
   "gpt-image-1": {
     inputPer1MTokens: 5,
@@ -973,16 +835,8 @@ export const openaiPricing: ProviderPricing = {
     outputPer1MTokens: 0,
     transcriptionPerMinute: 0.0045,
   },
-  "gpt-live-transcribe": {
-    inputPer1MTokens: 0,
-    outputPer1MTokens: 0,
-    transcriptionPerMinute: 0.017,
-  },
-  "gpt-realtime-whisper": {
-    inputPer1MTokens: 0,
-    outputPer1MTokens: 0,
-    transcriptionPerMinute: 0.017,
-  },
+  "gpt-live-transcribe": gptLiveTranscribePricing,
+  "gpt-realtime-whisper": gptLiveTranscribePricing,
   "gpt-realtime-translate": {
     inputPer1MTokens: 0,
     outputPer1MTokens: 0,
@@ -993,16 +847,8 @@ export const openaiPricing: ProviderPricing = {
     outputPer1MTokens: 0,
     transcriptionPerMinute: 0.006,
   },
-  "gpt-4o-transcribe": {
-    inputPer1MTokens: 2.5,
-    outputPer1MTokens: 10,
-    audioInputPer1MTokens: 6,
-  },
-  "gpt-4o-transcribe-diarize": {
-    inputPer1MTokens: 2.5,
-    outputPer1MTokens: 10,
-    audioInputPer1MTokens: 6,
-  },
+  "gpt-4o-transcribe": gpt4oTranscribePricing,
+  "gpt-4o-transcribe-diarize": gpt4oTranscribePricing,
   "gpt-4o-mini-transcribe": {
     inputPer1MTokens: 1.25,
     outputPer1MTokens: 5,

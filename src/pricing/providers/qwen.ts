@@ -1,10 +1,103 @@
-import type { ProviderPricing } from "../types";
+import type { ModelPricing, ProviderPricing } from "../types";
 
 // Source: https://www.alibabacloud.com/help/en/model-studio/model-pricing
 // (International/Singapore endpoint, USD, snapshot 2026-12-09)
 // Tiered pricing simplified to base (lowest input-length) tier.
 // Cache rates follow the documented model/mode; request-specific modes may
 // require customPricing. See https://www.alibabacloud.com/help/en/model-studio/context-cache
+const qwenAudio31AsrFlashPricing: ModelPricing = {
+  inputPer1MTokens: 0.15,
+  audioInputPer1MTokens: 0.15,
+  outputPer1MTokens: 0.47,
+};
+
+const qwenAudio31AsrFlashMessagePricing: ModelPricing = {
+  inputPer1MTokens: 0.93,
+  audioInputPer1MTokens: 0.93,
+  outputPer1MTokens: 0.7,
+};
+
+const qwen38Max0902Pricing: ModelPricing = {
+  inputPer1MTokens: 2,
+  outputPer1MTokens: 6,
+  cacheReadPer1MTokens: 0.2,
+  cacheWritePer1MTokens: 2.5,
+};
+
+const qwen3MaxPricing: ModelPricing = {
+  inputPer1MTokens: 1.2,
+  outputPer1MTokens: 6,
+  cacheReadPer1MTokens: 0.12,
+};
+
+const qwenPlusPricing: ModelPricing = {
+  inputPer1MTokens: 0.4,
+  outputPer1MTokens: 1.2,
+};
+
+const qwenFlashPricing: ModelPricing = {
+  inputPer1MTokens: 0.05,
+  outputPer1MTokens: 0.4,
+  cacheReadPer1MTokens: 0.005,
+};
+
+const qwenTurboPricing: ModelPricing = {
+  inputPer1MTokens: 0.05,
+  outputPer1MTokens: 0.2,
+  cacheReadPer1MTokens: 0.025,
+};
+
+const qwenLongPricing: ModelPricing = {
+  inputPer1MTokens: 0.072,
+  outputPer1MTokens: 0.287,
+};
+
+const qwqPlusPricing: ModelPricing = {
+  inputPer1MTokens: 0.8,
+  outputPer1MTokens: 2.4,
+  reasoningPer1MTokens: 2.4,
+};
+
+const qwenVlMaxPricing: ModelPricing = {
+  inputPer1MTokens: 0.52,
+  outputPer1MTokens: 2.08,
+};
+
+const qwen2532bInstructPricing: ModelPricing = {
+  inputPer1MTokens: 0.28,
+  outputPer1MTokens: 0.56,
+};
+
+const qwenImagePricing: ModelPricing = {
+  inputPer1MTokens: 0,
+  outputPer1MTokens: 0,
+  imageGenerationPerImage: 0.035,
+};
+
+const qwenImagePlusPricing: ModelPricing = {
+  inputPer1MTokens: 0,
+  outputPer1MTokens: 0,
+  imageGenerationPerImage: 0.03,
+};
+
+const qwenImageMaxPricing: ModelPricing = {
+  inputPer1MTokens: 0,
+  outputPer1MTokens: 0,
+  imageGenerationPerImage: 0.075,
+};
+
+const wan22T2iPlusPricing: ModelPricing = {
+  inputPer1MTokens: 0,
+  outputPer1MTokens: 0,
+  imageGenerationPerImage: 0.05,
+};
+
+const wan22T2iFlashPricing: ModelPricing = {
+  inputPer1MTokens: 0,
+  outputPer1MTokens: 0,
+  imageGenerationPerImage: 0.025,
+};
+
 export const qwenPricing: ProviderPricing = {
   // Verified 2026-10-01 against Model Studio pricing and context-cache docs.
   // Open weights: flat pricing across the full 1M context window. The 27B
@@ -45,26 +138,10 @@ export const qwenPricing: ProviderPricing = {
   },
   // Qwen Audio 3.1 ASR bills actual input audio and output text tokens,
   // instead of the previous generation's duration-based rates.
-  "qwen-audio-3.1-asr-flash": {
-    inputPer1MTokens: 0.15,
-    audioInputPer1MTokens: 0.15,
-    outputPer1MTokens: 0.47,
-  },
-  "qwen-audio-3.1-asr-flash-filetrans": {
-    inputPer1MTokens: 0.15,
-    audioInputPer1MTokens: 0.15,
-    outputPer1MTokens: 0.47,
-  },
-  "qwen-audio-3.1-asr-flash-message": {
-    inputPer1MTokens: 0.93,
-    audioInputPer1MTokens: 0.93,
-    outputPer1MTokens: 0.7,
-  },
-  "qwen-audio-3.1-asr-flash-streaming": {
-    inputPer1MTokens: 0.93,
-    audioInputPer1MTokens: 0.93,
-    outputPer1MTokens: 0.7,
-  },
+  "qwen-audio-3.1-asr-flash": qwenAudio31AsrFlashPricing,
+  "qwen-audio-3.1-asr-flash-filetrans": qwenAudio31AsrFlashPricing,
+  "qwen-audio-3.1-asr-flash-message": qwenAudio31AsrFlashMessagePricing,
+  "qwen-audio-3.1-asr-flash-streaming": qwenAudio31AsrFlashMessagePricing,
   // Input-only decision model, free during its preview, which goes offline
   // on 2026-12-14 in favor of decision-model.
   "decision-model-preview": {
@@ -108,20 +185,10 @@ export const qwenPricing: ProviderPricing = {
     cacheWritePer1MTokens: 1.875,
   },
   // Official September snapshot; verified against Model Studio pricing 2026-09-22.
-  "qwen3.8-max-0902": {
-    inputPer1MTokens: 2,
-    outputPer1MTokens: 6,
-    cacheReadPer1MTokens: 0.2,
-    cacheWritePer1MTokens: 2.5,
-  },
+  "qwen3.8-max-0902": qwen38Max0902Pricing,
   // Qwen3.8 Max — current flagship (flat pricing; cache read = 10% of input,
   // cache creation = 125% of input on the Singapore endpoint)
-  "qwen3.8-max": {
-    inputPer1MTokens: 2,
-    outputPer1MTokens: 6,
-    cacheReadPer1MTokens: 0.2,
-    cacheWritePer1MTokens: 2.5,
-  },
+  "qwen3.8-max": qwen38Max0902Pricing,
   // Qwen3.8 Flash — 1M context, flat pricing (cache read = 10% of input)
   "qwen3.8-flash": {
     inputPer1MTokens: 0.15,
@@ -169,16 +236,8 @@ export const qwenPricing: ProviderPricing = {
     outputPer1MTokens: 3.6,
   },
   // Qwen3 Max
-  "qwen3-max": {
-    inputPer1MTokens: 1.2,
-    outputPer1MTokens: 6,
-    cacheReadPer1MTokens: 0.12,
-  },
-  "qwen3-max-preview": {
-    inputPer1MTokens: 1.2,
-    outputPer1MTokens: 6,
-    cacheReadPer1MTokens: 0.12,
-  },
+  "qwen3-max": qwen3MaxPricing,
+  "qwen3-max-preview": qwen3MaxPricing,
 
   // Qwen3.5 Plus / Flash
   "qwen3.5-plus": {
@@ -192,37 +251,13 @@ export const qwenPricing: ProviderPricing = {
   },
 
   // Qwen Plus / Flash / Turbo / Long
-  "qwen-plus": {
-    inputPer1MTokens: 0.4,
-    outputPer1MTokens: 1.2,
-  },
-  "qwen-plus-latest": {
-    inputPer1MTokens: 0.4,
-    outputPer1MTokens: 1.2,
-  },
-  "qwen-flash": {
-    inputPer1MTokens: 0.05,
-    outputPer1MTokens: 0.4,
-    cacheReadPer1MTokens: 0.005,
-  },
-  "qwen-turbo": {
-    inputPer1MTokens: 0.05,
-    outputPer1MTokens: 0.2,
-    cacheReadPer1MTokens: 0.025,
-  },
-  "qwen-turbo-latest": {
-    inputPer1MTokens: 0.05,
-    outputPer1MTokens: 0.2,
-    cacheReadPer1MTokens: 0.025,
-  },
-  "qwen-long": {
-    inputPer1MTokens: 0.072,
-    outputPer1MTokens: 0.287,
-  },
-  "qwen-long-latest": {
-    inputPer1MTokens: 0.072,
-    outputPer1MTokens: 0.287,
-  },
+  "qwen-plus": qwenPlusPricing,
+  "qwen-plus-latest": qwenPlusPricing,
+  "qwen-flash": qwenFlashPricing,
+  "qwen-turbo": qwenTurboPricing,
+  "qwen-turbo-latest": qwenTurboPricing,
+  "qwen-long": qwenLongPricing,
+  "qwen-long-latest": qwenLongPricing,
   // International list price (verified 2026-10-28); cache read keeps the 20%
   // implicit-cache ratio.
   "qwen-max": {
@@ -237,16 +272,8 @@ export const qwenPricing: ProviderPricing = {
   },
 
   // QwQ reasoning
-  "qwq-plus": {
-    inputPer1MTokens: 0.8,
-    outputPer1MTokens: 2.4,
-    reasoningPer1MTokens: 2.4,
-  },
-  "qwq-plus-latest": {
-    inputPer1MTokens: 0.8,
-    outputPer1MTokens: 2.4,
-    reasoningPer1MTokens: 2.4,
-  },
+  "qwq-plus": qwqPlusPricing,
+  "qwq-plus-latest": qwqPlusPricing,
 
   // Vision-Language
   "qwen3-vl-plus": {
@@ -254,24 +281,14 @@ export const qwenPricing: ProviderPricing = {
     outputPer1MTokens: 1.6,
     cacheReadPer1MTokens: 0.02,
   },
-  "qwen3-vl-flash": {
-    inputPer1MTokens: 0.05,
-    outputPer1MTokens: 0.4,
-    cacheReadPer1MTokens: 0.005,
-  },
+  "qwen3-vl-flash": qwenFlashPricing,
   "qwen-vl-plus": {
     inputPer1MTokens: 0.1365,
     outputPer1MTokens: 0.4095,
     cacheReadPer1MTokens: 0.0273,
   },
-  "qwen-vl-max": {
-    inputPer1MTokens: 0.52,
-    outputPer1MTokens: 2.08,
-  },
-  "qwen-vl-max-latest": {
-    inputPer1MTokens: 0.52,
-    outputPer1MTokens: 2.08,
-  },
+  "qwen-vl-max": qwenVlMaxPricing,
+  "qwen-vl-max-latest": qwenVlMaxPricing,
 
   // Omni (multimodal)
   "qwen3.5-omni-plus": {
@@ -307,14 +324,8 @@ export const qwenPricing: ProviderPricing = {
     inputPer1MTokens: 0.36,
     outputPer1MTokens: 0.4,
   },
-  "qwen2.5-32b-instruct": {
-    inputPer1MTokens: 0.28,
-    outputPer1MTokens: 0.56,
-  },
-  "qwen2.5-14b-instruct": {
-    inputPer1MTokens: 0.28,
-    outputPer1MTokens: 0.56,
-  },
+  "qwen2.5-32b-instruct": qwen2532bInstructPricing,
+  "qwen2.5-14b-instruct": qwen2532bInstructPricing,
   "qwen2.5-7b-instruct": {
     inputPer1MTokens: 0.04,
     outputPer1MTokens: 0.1,
@@ -327,31 +338,11 @@ export const qwenPricing: ProviderPricing = {
   // Image generation — per Alibaba Model Studio docs (International/Singapore, USD)
   // Billed per successfully generated image; uniform across resolution/aspect ratio.
   // Multi-image fusion same rate as single; cost scales linearly with output count.
-  "qwen-image": {
-    inputPer1MTokens: 0,
-    outputPer1MTokens: 0,
-    imageGenerationPerImage: 0.035,
-  },
-  "qwen-image-plus": {
-    inputPer1MTokens: 0,
-    outputPer1MTokens: 0,
-    imageGenerationPerImage: 0.03,
-  },
-  "qwen-image-max": {
-    inputPer1MTokens: 0,
-    outputPer1MTokens: 0,
-    imageGenerationPerImage: 0.075,
-  },
-  "qwen-image-2.0": {
-    inputPer1MTokens: 0,
-    outputPer1MTokens: 0,
-    imageGenerationPerImage: 0.035,
-  },
-  "qwen-image-2.0-pro": {
-    inputPer1MTokens: 0,
-    outputPer1MTokens: 0,
-    imageGenerationPerImage: 0.075,
-  },
+  "qwen-image": qwenImagePricing,
+  "qwen-image-plus": qwenImagePlusPricing,
+  "qwen-image-max": qwenImageMaxPricing,
+  "qwen-image-2.0": qwenImagePricing,
+  "qwen-image-2.0-pro": qwenImageMaxPricing,
 
   // Image editing
   "qwen-image-edit": {
@@ -359,56 +350,16 @@ export const qwenPricing: ProviderPricing = {
     outputPer1MTokens: 0,
     imageGenerationPerImage: 0.045,
   },
-  "qwen-image-edit-plus": {
-    inputPer1MTokens: 0,
-    outputPer1MTokens: 0,
-    imageGenerationPerImage: 0.03,
-  },
-  "qwen-image-edit-max": {
-    inputPer1MTokens: 0,
-    outputPer1MTokens: 0,
-    imageGenerationPerImage: 0.075,
-  },
+  "qwen-image-edit-plus": qwenImagePlusPricing,
+  "qwen-image-edit-max": qwenImageMaxPricing,
 
   // Wan (Tongyi Wanxiang) — Text-to-Image
-  "wan2.6-t2i": {
-    inputPer1MTokens: 0,
-    outputPer1MTokens: 0,
-    imageGenerationPerImage: 0.03,
-  },
-  "wan2.6-image": {
-    inputPer1MTokens: 0,
-    outputPer1MTokens: 0,
-    imageGenerationPerImage: 0.03,
-  },
-  "wan2.5-t2i-preview": {
-    inputPer1MTokens: 0,
-    outputPer1MTokens: 0,
-    imageGenerationPerImage: 0.03,
-  },
-  "wan2.5-i2i-preview": {
-    inputPer1MTokens: 0,
-    outputPer1MTokens: 0,
-    imageGenerationPerImage: 0.03,
-  },
-  "wan2.2-t2i-plus": {
-    inputPer1MTokens: 0,
-    outputPer1MTokens: 0,
-    imageGenerationPerImage: 0.05,
-  },
-  "wan2.2-t2i-flash": {
-    inputPer1MTokens: 0,
-    outputPer1MTokens: 0,
-    imageGenerationPerImage: 0.025,
-  },
-  "wan2.1-t2i-plus": {
-    inputPer1MTokens: 0,
-    outputPer1MTokens: 0,
-    imageGenerationPerImage: 0.05,
-  },
-  "wan2.1-t2i-turbo": {
-    inputPer1MTokens: 0,
-    outputPer1MTokens: 0,
-    imageGenerationPerImage: 0.025,
-  },
+  "wan2.6-t2i": qwenImagePlusPricing,
+  "wan2.6-image": qwenImagePlusPricing,
+  "wan2.5-t2i-preview": qwenImagePlusPricing,
+  "wan2.5-i2i-preview": qwenImagePlusPricing,
+  "wan2.2-t2i-plus": wan22T2iPlusPricing,
+  "wan2.2-t2i-flash": wan22T2iFlashPricing,
+  "wan2.1-t2i-plus": wan22T2iPlusPricing,
+  "wan2.1-t2i-turbo": wan22T2iFlashPricing,
 };
