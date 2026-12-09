@@ -1,23 +1,59 @@
 {
   "name": "ai-sdk-cost-calculator",
   "version": "7.1.11",
-  "description": "Cost calculator for Vercel AI SDK token usage. Supports OpenAI, Anthropic, Google, xAI (Grok), and DeepSeek with long context pricing, prompt caching, and reasoning tokens.",
+  "description": "Cost calculator for Vercel AI SDK token, audio, image, video, and embedding usage across 17+ providers (OpenAI, Anthropic, Google, xAI, DeepSeek, Mistral, Groq, OpenRouter, Meta, Qwen, GLM, and more) with long context pricing, prompt caching, reasoning tokens, and tool-call auto-detection.",
+  "sideEffects": false,
   "main": "dist/index.js",
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.js"
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "./detect": {
+      "import": {
+        "types": "./dist/detect.d.mts",
+        "default": "./dist/detect.mjs"
+      },
+      "require": {
+        "types": "./dist/detect.d.ts",
+        "default": "./dist/detect.js"
+      }
+    },
+    "./pricing": {
+      "import": {
+        "types": "./dist/pricing/index.d.mts",
+        "default": "./dist/pricing/index.mjs"
+      },
+      "require": {
+        "types": "./dist/pricing/index.d.ts",
+        "default": "./dist/pricing/index.js"
+      }
+    },
+    "./pricing/*": {
+      "import": {
+        "types": "./dist/pricing/*.d.mts",
+        "default": "./dist/pricing/*.mjs"
+      },
+      "require": {
+        "types": "./dist/pricing/*.d.ts",
+        "default": "./dist/pricing/*.js"
+      }
     }
   },
   "files": [
     "dist"
   ],
   "scripts": {
-    "build": "tsup src/index.ts --format cjs,esm --dts --clean",
-    "dev": "tsup src/index.ts --format cjs,esm --dts --watch",
+    "build": "tsup",
+    "dev": "tsup --watch",
     "test": "vitest",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "npm run build",
@@ -40,6 +76,14 @@
     "xai",
     "grok",
     "deepseek",
+    "mistral",
+    "groq",
+    "openrouter",
+    "perplexity",
+    "cohere",
+    "qwen",
+    "glm",
+    "meta",
     "llm",
     "gpt",
     "chatgpt"
